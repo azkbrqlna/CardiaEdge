@@ -1,0 +1,61 @@
+services:
+  # 1. Database: PostgreSQL 16 (Pure SQL & Persistent Volume)
+  db:
+    image: postgres:16-alpine
+    container_name: detoxnet-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-detoxnet}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-detoxnet_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-detoxnet_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-detoxnet} -d ${POSTGRES_DB:-detoxnet_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Backend API: FastAPI (Python + ML + Gemini)
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: detoxnet-api
+    restart: unless-stopped
+    environment:
+      PORT: 8000
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-detoxnet}:${POSTGRES_PASSWORD:-detoxnet_secret}@db:5432/${POSTGRES_DB:-detoxnet_db}
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      RATE_LIMIT_PLAN_PER_MINUTE: ${RATE_LIMIT_PLAN_PER_MINUTE:-10}
+      RATE_LIMIT_ANALYZE_PER_MINUTE: ${RATE_LIMIT_ANALYZE_PER_MINUTE:-60}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 3. Frontend Web: Next.js 15 (Tailwind + Recharts)
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_APP_URL: http://localhost:3000
+        NEXT_PUBLIC_USE_MOCK_API: "false"
+    container_name: detoxnet-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
