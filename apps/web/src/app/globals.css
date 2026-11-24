@@ -9,17 +9,17 @@
 }
 
 :root {
-  /* Warm Soft Cream Palette */
-  --bg: #FAF7F2;
+  /* Warm Ivory Palette (#FDFCE8) */
+  --bg: #FDFCE8;
   --surface: #FFFFFF;
-  --surface-border: #E8E3DA;
-  --hairline: #E8E3DA;
-  --ink: #1C1917;
-  --ink-muted: #78716C;
+  --surface-border: #EBEAD0;
+  --hairline: #EBEAD0;
+  --ink: #1A1A16;
+  --ink-muted: #707062;
   --ocean: #0F3A47;
   --primary: #0F766E;
   --primary-strong: #115E59;
-  --mist: #F2ECE1;
+  --mist: #F6F5DC;
   --secondary: #0284C7;
   --accent: #E06D53;
   --abyss: #0C0E12;
