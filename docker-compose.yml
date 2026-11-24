@@ -62,10 +62,14 @@ services:
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       NEXT_PUBLIC_USE_MOCK_API: "true"
       WATCHPACK_POLLING: "true"
+      # Route Handlers auth butuh akses DB + penandatangan JWT (server only)
+      DATABASE_URL: postgresql://${POSTGRES_USER:-detoxnet}:${POSTGRES_PASSWORD:-detoxnet_secret}@db:5432/${POSTGRES_DB:-detoxnet_db}
+      AUTH_SECRET: ${AUTH_SECRET:-dev-only-secret-change-me-min-32-characters-long}
     ports:
       - "3000:3000"
     depends_on:
       - api
+      - db
 
 volumes:
   postgres_data:

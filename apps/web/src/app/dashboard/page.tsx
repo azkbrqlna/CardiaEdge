@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { storageService } from '@/lib/storage';
+import { useSession } from '@/lib/useSession';
 import { AnalysisInput, AnalysisResult, RiskLevel } from '@/lib/types';
 import { RiskBadge } from '@/components/ui/RiskBadge';
 import {
@@ -25,45 +26,36 @@ import {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { status, user, signOut } = useSession();
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [userMode, setUserMode] = useState<'guest' | 'authenticated'>('guest');
-  const [userName, setUserName] = useState<string>('Tamu');
+  const userMode = status === 'authenticated' ? 'authenticated' : 'guest';
+  const userName = user?.full_name ?? (status === 'guest' ? 'Mode Tamu' : 'Tamu');
   const [data, setData] = useState<{
     input: AnalysisInput | null;
     result: AnalysisResult | null;
   }>({ input: null, result: null });
 
   useEffect(() => {
-    const token = localStorage.getItem('detoxnet_auth_token');
-    const guest = localStorage.getItem('detoxnet_guest_session');
+    if (status === 'loading') return;
 
-    // Jika tidak ada token dan bukan guest, arahkan ke auth
-    if (!token && !guest) {
-      router.replace('/auth?redirect=/dashboard');
+    // Tanpa sesi dan tanpa Mode Tamu: arahkan ke /auth (rancangan.md §4.1)
+    if (status === 'anonymous') {
+      router.replace('/auth?next=/dashboard&reason=required');
       return;
-    }
-
-    if (token) {
-      setUserMode('authenticated');
-      setUserName(localStorage.getItem('detoxnet_user_name') || 'Pengguna');
-    } else {
-      setUserMode('guest');
-      setUserName('Mode Tamu');
     }
 
     storageService.getLatestAssessment().then((res) => {
       setData(res);
       setIsLoading(false);
     });
-  }, [router]);
+  }, [router, status]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('detoxnet_auth_token');
-    localStorage.removeItem('detoxnet_guest_session');
+  const handleLogout = async () => {
+    await signOut();
     router.push('/');
   };
 
-  if (isLoading) {
+  if (isLoading || status === 'loading' || status === 'anonymous') {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
         <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-wider text-[var(--ink-muted)]">
@@ -125,7 +117,7 @@ export default function DashboardPage() {
               <ShieldCheck className="w-4 h-4 shrink-0 text-amber-700 dark:text-amber-400" />
               <span>Mode Tamu: Data ini tersimpan lokal di peramban Anda dan tidak disinkronkan ke server.</span>
             </div>
-            <a href="/auth?redirect=/dashboard" className="underline font-semibold hover:text-amber-950 dark:hover:text-amber-100 shrink-0 ml-4">
+            <a href="/auth?next=/dashboard" className="underline font-semibold hover:text-[var(--ink)] shrink-0 ml-4">
               Buat Akun untuk Simpan Permanen
             </a>
           </div>

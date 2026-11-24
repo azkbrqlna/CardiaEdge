@@ -25,6 +25,8 @@
   --secondary: #225240;
   --accent: #B3482C;
   --abyss: #0E1013;
+  --on-primary: #FFFFFF;
+  --on-accent: #FFFFFF;
 
   /* Risk status tokens */
   --risk-low: #1B563A;
@@ -47,6 +49,8 @@
   --secondary: #38BDF8;
   --accent: #F43F5E;
   --abyss: #060709;
+  --on-primary: #0E1013;
+  --on-accent: #0E1013;
 }
 
 body {

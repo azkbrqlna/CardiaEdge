@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/api';
 import { storageService } from '@/lib/storage';
+import { useSession } from '@/lib/useSession';
 import { AnalysisInput, PrimaryPlatform } from '@/lib/types';
 import { DEMO_PRESETS, DemoPreset } from '@/data/demoPresets';
 import {
@@ -45,35 +46,22 @@ const PLATFORMS: { id: PrimaryPlatform; label: string; desc: string }[] = [
 
 export default function AssessmentPage() {
   const router = useRouter();
-  const [isAuthChecked, setIsAuthChecked] = useState<boolean>(false);
-  const [userMode, setUserMode] = useState<'guest' | 'authenticated'>('guest');
-  const [userName, setUserName] = useState<string>('Tamu');
+  const { status, user } = useSession();
+  const isAuthChecked = status !== 'loading';
+  const userMode: 'guest' | 'authenticated' = status === 'authenticated' ? 'authenticated' : 'guest';
+  const userName = user?.full_name ?? (status === 'guest' ? 'Mode Tamu' : 'Tamu');
 
   const [step, setStep] = useState<number>(1);
   const [form, setForm] = useState<AnalysisInput>(INITIAL_INPUT);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // 1. Auth Guard Sesuai Rancangan: Jika belum login dan belum guest, lempar ke /auth
+  // 1. Penjaga halaman (rancangan.md §4.1): tanpa sesi & tanpa Mode Tamu → /auth
   useEffect(() => {
-    const token = localStorage.getItem('detoxnet_auth_token');
-    const guest = localStorage.getItem('detoxnet_guest_session');
-
-    if (!token && !guest) {
-      router.replace('/auth?redirect=/assessment');
-      return;
+    if (status === 'anonymous') {
+      router.replace('/auth?next=/assessment&reason=required');
     }
-
-    if (token) {
-      setUserMode('authenticated');
-      setUserName(localStorage.getItem('detoxnet_user_name') || 'Pengguna');
-    } else {
-      setUserMode('guest');
-      setUserName('Mode Tamu');
-    }
-
-    setIsAuthChecked(true);
-  }, [router]);
+  }, [status, router]);
 
   // Handler auto-clamping pada screen time
   const handleDailyScreenChange = (val: number) => {
@@ -121,7 +109,7 @@ export default function AssessmentPage() {
     }
   };
 
-  if (!isAuthChecked) {
+  if (!isAuthChecked || status === 'anonymous') {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
         <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-wider text-[var(--ink-muted)]">
@@ -164,7 +152,7 @@ export default function AssessmentPage() {
               <ShieldCheck className="w-4 h-4 shrink-0 text-amber-700 dark:text-amber-400" />
               <span>Mode Tamu: Data evaluasi tersimpan 100% lokal di browsermu tanpa pengiriman ke database server.</span>
             </div>
-            <a href="/auth?redirect=/assessment" className="underline font-semibold hover:text-amber-950 dark:hover:text-amber-100 shrink-0 ml-4">
+            <a href="/auth?next=/assessment" className="underline font-semibold hover:text-[var(--ink)] shrink-0 ml-4">
               Daftar Akun
             </a>
           </div>

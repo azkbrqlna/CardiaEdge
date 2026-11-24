@@ -91,6 +91,18 @@ export interface UserProfile {
 
 export type UserMode = 'guest' | 'authenticated';
 
+/** Profil pemilik sesi dari `/api/auth/me` (tanpa data sensitif). */
+export interface SessionUser {
+  id: string;
+  email: string;
+  full_name: string;
+  created_at: string;
+}
+
+export interface ApiErrorBody {
+  error: { code: string; message: string };
+}
+
 export interface HealthCheckResponse {
   status: string;
   models_loaded: boolean;

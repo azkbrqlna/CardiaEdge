@@ -58,10 +58,13 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-detoxnet}:${POSTGRES_PASSWORD:-detoxnet_secure_prod_password}@db:5432/${POSTGRES_DB:-detoxnet_db}
+      AUTH_SECRET: ${AUTH_SECRET}
     expose:
       - "3000"
     depends_on:
       - api
+      - db
     networks:
       - detoxnet-network
 
