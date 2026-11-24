@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { RiskLevel } from '@/lib/types';
 import { CheckCircle2, Info, AlertTriangle, AlertOctagon } from 'lucide-react';
 

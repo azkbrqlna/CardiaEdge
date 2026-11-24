@@ -1,16 +1,19 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Compass, Moon, Sun, ArrowUpRight, Menu, X, User } from 'lucide-react';
-import { apiClient } from '@/lib/api';
+import { Compass, Moon, Sun, Menu, X, ArrowRight, User } from 'lucide-react';
 
 export function Navbar() {
   const [isDark, setIsDark] = useState<boolean>(false);
-  const [apiStatus, setApiStatus] = useState<string>('Privasi Lokal');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [userState, setUserState] = useState<{ isLoggedIn: boolean; name: string }>({
+    isLoggedIn: false,
+    name: '',
+  });
 
   useEffect(() => {
+    // Membaca preferensi tema
     const savedTheme = localStorage.getItem('detoxnet_theme');
     if (savedTheme === 'dark') {
       document.documentElement.classList.add('dark');
@@ -20,27 +23,19 @@ export function Navbar() {
       setIsDark(false);
     }
 
+    // Membaca status login
+    const token = localStorage.getItem('detoxnet_auth_token');
+    const userName = localStorage.getItem('detoxnet_user_name');
+    if (token) {
+      setUserState({ isLoggedIn: true, name: userName || 'Akun Saya' });
+    }
+
     const handleScroll = () => {
-      // Saat lembaran tirai mulai menutupi hero (> 40px scroll)
-      setIsScrolled(window.scrollY > 40);
+      setIsScrolled(window.scrollY > 20);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-
-    apiClient
-      .checkHealth()
-      .then((res) => {
-        if (res.status === 'ok') {
-          setApiStatus(res.models_loaded ? 'Mesin AI Siap' : 'Aktif');
-        } else {
-          setApiStatus('Privasi Lokal');
-        }
-      })
-      .catch(() => {
-        setApiStatus('Privasi Lokal');
-      });
-
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -56,168 +51,154 @@ export function Navbar() {
     }
   };
 
-  // Kelas dinamis berdasarkan posisi scroll
-  const navContainerClasses = isScrolled
-    ? 'bg-[var(--bg)]/95 backdrop-blur-md border-b hairline-border shadow-sm text-[var(--ink)]'
-    : 'bg-stone-950/20 backdrop-blur-sm border-b border-white/10 text-white';
-
-  const brandTextClasses = isScrolled ? 'text-[var(--ink)]' : 'text-white';
-  const iconBorderClasses = isScrolled
-    ? 'border-[#1D4A38]/30 text-[#1D4A38] dark:text-teal-400 bg-[var(--surface)] shadow-xs'
-    : 'border-white/30 text-white bg-white/10';
-  const navLinkClasses = isScrolled
-    ? 'text-[var(--ink-muted)] hover:text-[#1D4A38] dark:hover:text-teal-400 font-medium'
-    : 'text-stone-200 hover:text-white font-medium';
-  const badgeClasses = isScrolled
-    ? 'border hairline-border bg-[var(--surface)] text-[var(--ink-muted)]'
-    : 'border border-white/20 bg-black/40 text-stone-100';
-  const ctaClasses = isScrolled
-    ? 'bg-[#1D4A38] text-white hover:bg-[#15382B]'
-    : 'bg-white text-stone-950 hover:bg-stone-100 shadow-md';
-
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${navContainerClasses}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-18 sm:h-20 flex items-center justify-between gap-6">
-        {/* Brand */}
-        <div className="flex items-center gap-3 shrink-0">
-          <a href="/" className="flex items-center gap-3 group">
-            <div className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-300 group-hover:scale-105 ${iconBorderClasses}`}>
-              <Compass className="w-4 h-4" />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className={`font-display font-extrabold text-xl tracking-tight transition-colors ${brandTextClasses}`}>
-                DETOXNET
-              </span>
-            </div>
-          </a>
-        </div>
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled
+          ? 'bg-[var(--bg)]/90 backdrop-blur-md border-b hairline-border shadow-xs py-3'
+          : 'bg-transparent py-4 sm:py-5'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
+        {/* Logo & Identitas */}
+        <a href="/" className="flex items-center gap-2.5 group shrink-0">
+          <div className="w-8 h-8 rounded-full bg-[#141716] dark:bg-white text-white dark:text-[#141716] flex items-center justify-center shadow-xs transition-transform duration-200 group-hover:scale-105">
+            <Compass className="w-4 h-4" />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[var(--ink)] leading-none">
+              DetoxNet
+            </span>
+          </div>
+        </a>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-7 lg:gap-9 text-xs font-medium tracking-wide shrink-0">
-          <a href="/#evidence" className={`transition-colors ${navLinkClasses}`}>
-            Audit Ilmiah
+        {/* Menu Navigasi Desktop (Floating Center Pill Bergaya Mindly) */}
+        <nav className="hidden md:flex items-center gap-7 text-xs font-medium px-6 py-2 rounded-full border hairline-border bg-white/75 dark:bg-stone-900/75 backdrop-blur-md shadow-xs text-[var(--ink-muted)]">
+          <a
+            href="/#evidence"
+            className="hover:text-[var(--ink)] transition-colors"
+          >
+            Kenapa Penting?
           </a>
-          <a href="/#personas" className={`transition-colors ${navLinkClasses}`}>
-            Empat Arketipe
+          <a
+            href="/#pola"
+            className="hover:text-[var(--ink)] transition-colors"
+          >
+            4 Pola Layar
           </a>
-          <a href="/#demo" className={`transition-colors ${navLinkClasses}`}>
-            Uji Coba Cepat
+          <a
+            href="/assessment"
+            className="hover:text-[var(--ink)] transition-colors"
+          >
+            Evaluasi Mandiri
           </a>
-          <a href="/#manifesto" className={`transition-colors ${navLinkClasses}`}>
-            Etika &amp; Privasi
+          <a
+            href="/auth"
+            className="hover:text-[var(--ink)] transition-colors"
+          >
+            Masuk Akun
           </a>
         </nav>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-3 shrink-0">
-          {/* Status badge */}
-          <div className={`hidden lg:flex items-center gap-2 text-[11px] font-mono px-3 py-1 rounded-full transition-colors ${badgeClasses}`}>
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span>{apiStatus}</span>
-          </div>
-
-          {/* Link Masuk / Akun */}
-          <a
-            href="/auth"
-            className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${
-              isScrolled
-                ? 'border-transparent text-[var(--ink-muted)] hover:text-[#1D4A38] hover:bg-stone-200/50 dark:hover:bg-stone-800'
-                : 'border-white/20 text-stone-200 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <User className="w-3.5 h-3.5" />
-            <span>Masuk</span>
-          </a>
-
-          {/* Theme switcher */}
+        {/* Aksi Kanan */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Tombol Tema */}
           <button
             type="button"
             onClick={toggleDarkMode}
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 ${
-              isScrolled
-                ? 'border hairline-border bg-[var(--surface)] text-[var(--ink)] hover:border-[#1D4A38]/50 shadow-xs'
-                : 'border border-white/20 bg-black/30 text-white hover:bg-black/50'
-            }`}
-            aria-label="Toggle tema gelap"
+            className="w-9 h-9 rounded-full border hairline-border bg-white/75 dark:bg-stone-900/75 hover:bg-[var(--mist)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Ganti tema gelap atau terang"
           >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            {isDark ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          {/* CTA Button */}
+          {/* Tombol Akun / Dashboard */}
+          {userState.isLoggedIn ? (
+            <a
+              href="/dashboard"
+              className="hidden sm:flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-full border hairline-border bg-[var(--surface)] text-[var(--ink)] hover:border-[#141716] transition-colors"
+            >
+              <User className="w-3.5 h-3.5 text-[#1D4A38] dark:text-emerald-400" />
+              <span className="max-w-[100px] truncate">{userState.name}</span>
+            </a>
+          ) : (
+            <a
+              href="/auth"
+              className="hidden sm:inline-flex text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] px-3 py-2 transition-colors"
+            >
+              Masuk
+            </a>
+          )}
+
+          {/* Tombol Utama Mulai Tes (Mindly Rounded Full CTA) */}
           <a
             href="/assessment"
-            className={`hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-full transition-all duration-300 active:scale-95 ${ctaClasses}`}
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#141716] hover:bg-black dark:bg-white dark:hover:bg-stone-200 text-white dark:text-[#141716] text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-[0.98] cursor-pointer"
           >
-            <span>Mulai Evaluasi</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <span>Mulai Tes</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </a>
 
-          {/* Mobile menu button */}
+          {/* Hamburger Mobile */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`md:hidden p-2 rounded-lg border transition-colors ${
-              isScrolled ? 'hairline-border text-[var(--ink)]' : 'border-white/20 text-white'
-            }`}
-            aria-label="Menu navigasi"
+            className="md:hidden w-9 h-9 rounded-xl border hairline-border bg-[var(--surface)] text-[var(--ink)] flex items-center justify-center cursor-pointer"
+            aria-label="Buka navigasi menu"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Menu Dropdown Mobile */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t hairline-border bg-[var(--surface)] text-[var(--ink)] px-6 py-6 space-y-4 shadow-xl">
-          <nav className="flex flex-col space-y-3 text-sm font-medium">
+        <div className="md:hidden border-b hairline-border bg-[var(--surface)] px-6 py-5 mt-3 space-y-4 shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
+          <nav className="flex flex-col space-y-3 text-sm font-medium text-[var(--ink)]">
             <a
               href="/#evidence"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 border-b hairline-border"
+              className="py-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
-              Audit Ilmiah
+              Kenapa Penting?
             </a>
             <a
-              href="/#personas"
+              href="/#pola"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 border-b hairline-border"
+              className="py-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
-              Empat Arketipe Persona
+              4 Pola Layar
             </a>
             <a
-              href="/#demo"
+              href="/assessment"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 border-b hairline-border"
+              className="py-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
-              Uji Coba Cepat
-            </a>
-            <a
-              href="/#manifesto"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2 border-b hairline-border"
-            >
-              Etika &amp; Privasi
+              Evaluasi Mandiri
             </a>
             <a
               href="/auth"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 flex items-center gap-2 text-[#1D4A38] dark:text-teal-400 font-semibold"
+              className="py-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
-              <User className="w-4 h-4" />
-              <span>Masuk ke Akun</span>
+              Masuk Akun
             </a>
           </nav>
-          <div className="pt-2">
+
+          <div className="pt-3 border-t hairline-border flex items-center justify-between">
+            <a
+              href="/auth"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            >
+              {userState.isLoggedIn ? 'Dashboard Saya' : 'Masuk ke Akun'}
+            </a>
             <a
               href="/assessment"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-3 rounded-xl bg-[#1D4A38] text-white font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+              className="px-4 py-2 rounded-lg bg-[#1D4A38] text-white text-xs font-semibold"
             >
-              <span>Mulai Evaluasi Diri</span>
-              <ArrowUpRight className="w-4 h-4" />
+              Mulai Tes Sekarang
             </a>
           </div>
         </div>

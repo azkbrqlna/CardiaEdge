@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -82,7 +82,7 @@ export default function DashboardPage() {
       <header className="border-b hairline-border bg-[var(--surface)]/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-18 flex items-center justify-between gap-4">
           <a href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-8 h-8 rounded-full border border-[#1D4A38]/30 flex items-center justify-center text-[#1D4A38] dark:text-teal-400 group-hover:scale-105 transition-all">
+            <div className="w-8 h-8 rounded-full border border-[#1D4A38]/30 flex items-center justify-center text-[#1D4A38] dark:text-[#2DD4BF] group-hover:scale-105 transition-all">
               <Compass className="w-4 h-4" />
             </div>
             <span className="font-display font-extrabold text-lg tracking-tight text-[var(--ink)]">
@@ -92,13 +92,13 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-2 text-[11px] font-mono px-3 py-1 rounded-full border hairline-border bg-[var(--bg)] text-[var(--ink-muted)]">
-              <span className={`w-1.5 h-1.5 rounded-full ${userMode === 'authenticated' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${userMode === 'authenticated' ? 'bg-[#6A9E96]' : 'bg-amber-500'}`} />
               <span>{userName}</span>
             </div>
 
             <a
               href="/assessment"
-              className="px-4 py-2 rounded-full bg-[#1D4A38] hover:bg-[#15382B] text-white text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95"
+              className="px-4 py-2 rounded-full bg-[#1D4A38] hover:bg-[#15382B] text-white text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 shadow-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Evaluasi Ulang</span>
@@ -134,7 +134,7 @@ export default function DashboardPage() {
         {/* Empty State: Belum Ada Evaluasi */}
         {!result ? (
           <div className="max-w-md mx-auto p-8 rounded-3xl border hairline-border bg-[var(--surface)] text-center space-y-5 my-12 shadow-xs">
-            <div className="w-12 h-12 rounded-full bg-[#1D4A38]/10 text-[#1D4A38] dark:text-teal-400 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-[#1D4A38]/10 text-[#1D4A38] dark:text-[#2DD4BF] flex items-center justify-center mx-auto">
               <Compass className="w-6 h-6" />
             </div>
             <div className="space-y-2">
@@ -160,7 +160,7 @@ export default function DashboardPage() {
               {/* Kolom Kiri: Persona & Ringkasan */}
               <div className="lg:col-span-8 space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-[11px] font-mono uppercase tracking-widest text-[#1D4A38] dark:text-teal-400 font-bold">
+                  <span className="text-[11px] font-mono uppercase tracking-widest text-[#1D4A38] dark:text-[#2DD4BF] font-bold">
                     Hasil Analisis Model AI
                   </span>
                   <RiskBadge level={result.risk_level} />
@@ -238,13 +238,13 @@ export default function DashboardPage() {
                 <div className="p-5 rounded-2xl border hairline-border bg-[var(--surface)] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[var(--ink)]">Kontrol Layar</span>
-                    <Smartphone className="w-4 h-4 text-[#1D4A38] dark:text-teal-400" />
+                    <Smartphone className="w-4 h-4 text-[#1D4A38] dark:text-[#2DD4BF]" />
                   </div>
                   <div className="font-display font-extrabold text-3xl text-[var(--ink)]">
                     {result.radar_metrics.screen_control} <span className="text-xs font-normal text-[var(--ink-muted)]">/ 100</span>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
-                    <div className="h-full bg-[#1D4A38] dark:bg-teal-400 rounded-full" style={{ width: `${result.radar_metrics.screen_control}%` }} />
+                    <div className="h-full bg-[#1D4A38] dark:bg-[#2DD4BF] rounded-full" style={{ width: `${result.radar_metrics.screen_control}%` }} />
                   </div>
                 </div>
 
@@ -317,7 +317,7 @@ export default function DashboardPage() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <span className="text-xs font-mono uppercase tracking-wider text-[#1D4A38] dark:text-teal-400 font-bold block">
+                    <span className="text-xs font-mono uppercase tracking-wider text-[#1D4A38] dark:text-[#2DD4BF] font-bold block">
                       Rekomendasi Pemulihan
                     </span>
                     <h4 className="font-display font-bold text-base text-[var(--ink)]">
@@ -333,7 +333,7 @@ export default function DashboardPage() {
                   href="/assessment"
                   className="w-full py-3 rounded-full border hairline-border hover:border-[#1D4A38] bg-[var(--bg)] text-xs font-display font-bold uppercase tracking-wider text-[var(--ink)] flex items-center justify-center gap-2 transition-all active:scale-95"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#1D4A38] dark:text-teal-400" />
+                  <RotateCcw className="w-3.5 h-3.5 text-[#1D4A38] dark:text-[#2DD4BF]" />
                   <span>Uji Ulang dengan Skenario Baru</span>
                 </a>
               </div>
@@ -349,7 +349,7 @@ export default function DashboardPage() {
 
       {/* Footer Minimalis */}
       <footer className="max-w-6xl mx-auto w-full px-4 sm:px-8 py-6 text-center text-xs text-[var(--ink-muted)] border-t hairline-border">
-        <span>© 2026 DetoxNet — AI-Powered Digital Wellbeing Companion. Menjaga privasi data Anda.</span>
+        <span>© 2026 DetoxNet: AI-Powered Digital Wellbeing Companion. Menjaga privasi data Anda.</span>
       </footer>
     </div>
   );

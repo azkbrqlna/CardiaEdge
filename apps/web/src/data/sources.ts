@@ -1,4 +1,4 @@
-export interface SourceStat {
+﻿export interface SourceStat {
   id: string;
   metric: string;
   description: string;

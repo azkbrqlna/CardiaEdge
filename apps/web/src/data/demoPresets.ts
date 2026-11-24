@@ -1,4 +1,4 @@
-import { AnalysisInput } from '../lib/types';
+﻿import { AnalysisInput } from '../lib/types';
 
 export interface DemoPreset {
   id: string;

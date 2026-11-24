@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -138,7 +138,7 @@ export default function AssessmentPage() {
       <header className="border-b hairline-border bg-[var(--surface)]/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-4xl mx-auto px-4 sm:px-8 h-18 flex items-center justify-between">
           <a href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-full border border-[#1D4A38]/30 flex items-center justify-center text-[#1D4A38] dark:text-teal-400 group-hover:scale-105 transition-all">
+            <div className="w-8 h-8 rounded-full border border-[#1D4A38]/30 flex items-center justify-center text-[#1D4A38] dark:text-[#2DD4BF] group-hover:scale-105 transition-all">
               <Compass className="w-4 h-4" />
             </div>
             <span className="font-display font-extrabold text-lg tracking-tight text-[var(--ink)]">
@@ -148,7 +148,7 @@ export default function AssessmentPage() {
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 text-[11px] font-mono px-3 py-1 rounded-full border hairline-border bg-[var(--bg)] text-[var(--ink-muted)]">
-              <span className={`w-1.5 h-1.5 rounded-full ${userMode === 'authenticated' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${userMode === 'authenticated' ? 'bg-[#6A9E96]' : 'bg-amber-500'}`} />
               <span>{userName}</span>
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function AssessmentPage() {
         <div className="space-y-2.5">
           <div className="flex items-center justify-between text-xs text-[var(--ink-muted)]">
             <span className="font-semibold uppercase tracking-wider text-[11px] font-mono flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#1D4A38] dark:text-teal-400" />
+              <Sparkles className="w-3.5 h-3.5 text-[#1D4A38] dark:text-[#2DD4BF]" />
               <span>Uji Coba Cepat (Preset Demo Juri &lt; 30 Detik)</span>
             </span>
             <span className="text-[11px]">Klik untuk isi otomatis</span>
@@ -189,7 +189,7 @@ export default function AssessmentPage() {
                 className="p-3 rounded-2xl border hairline-border bg-[var(--surface)] hover:border-[#1D4A38]/50 hover:shadow-xs transition-all text-left space-y-1 group active:scale-[0.98]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--ink)] group-hover:text-[#1D4A38] dark:group-hover:text-teal-400 transition-colors">
+                  <span className="text-xs font-bold text-[var(--ink)] group-hover:text-[#1D4A38] dark:group-hover:text-[#2DD4BF] transition-colors">
                     {preset.name}
                   </span>
                   <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-[var(--bg)] border hairline-border text-[var(--ink-muted)]">
@@ -207,7 +207,7 @@ export default function AssessmentPage() {
         {/* Step Progress Bar */}
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-mono uppercase tracking-wider text-[#1D4A38] dark:text-teal-400 font-bold">
+            <span className="font-mono uppercase tracking-wider text-[#1D4A38] dark:text-[#2DD4BF] font-bold">
               Langkah {step} dari 4
             </span>
             <span className="text-[var(--ink-muted)]">
@@ -219,7 +219,7 @@ export default function AssessmentPage() {
           </div>
           <div className="h-1.5 w-full bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#1D4A38] dark:bg-teal-400 transition-all duration-300 rounded-full"
+              className="h-full bg-[#1D4A38] dark:bg-[#2DD4BF] transition-all duration-300 rounded-full"
               style={{ width: `${(step / 4) * 100}%` }}
             />
           </div>
@@ -250,7 +250,7 @@ export default function AssessmentPage() {
               <div className="p-4 rounded-2xl border hairline-border bg-[var(--bg)] space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-[#1D4A38] dark:text-teal-400" />
+                    <Smartphone className="w-4 h-4 text-[#1D4A38] dark:text-[#2DD4BF]" />
                     <span className="text-xs font-semibold text-[var(--ink)]">Total Waktu Layar Harian</span>
                   </div>
                   <span className="font-display font-extrabold text-lg text-[var(--ink)]">
@@ -318,7 +318,7 @@ export default function AssessmentPage() {
               <div className="p-4 rounded-2xl border hairline-border bg-[var(--bg)] space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#1D4A38] dark:text-teal-400" />
+                    <Clock className="w-4 h-4 text-[#1D4A38] dark:text-[#2DD4BF]" />
                     <span className="text-xs font-semibold text-[var(--ink)]">Durasi Tidur Malam Rata-rata</span>
                   </div>
                   <span className="font-display font-extrabold text-lg text-[var(--ink)]">
@@ -486,8 +486,8 @@ export default function AssessmentPage() {
                     onClick={() => setForm({ ...form, primary_platform: item.id })}
                     className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 ${
                       form.primary_platform === item.id
-                        ? 'border-[#1D4A38] bg-[#1D4A38]/5 dark:bg-teal-950/20 ring-1 ring-[#1D4A38]'
-                        : 'hairline-border bg-[var(--bg)] hover:border-stone-400'
+                        ? 'border-[#1D4A38] bg-[#1D4A38]/10 dark:bg-[#1D4A38]/20 ring-1 ring-[#1D4A38]'
+                        : 'hairline-border bg-[var(--bg)] hover:border-[#1D4A38]/40'
                     }`}
                   >
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
@@ -569,7 +569,7 @@ export default function AssessmentPage() {
                 ) : (
                   <>
                     <span>Mulai Analisis Kebiasaan Saya</span>
-                    <Sparkles className="w-4 h-4 text-emerald-300" />
+                    <Sparkles className="w-4 h-4 text-sky-200" />
                   </>
                 )}
               </button>

@@ -1,4 +1,4 @@
-import {
+﻿import {
   AnalysisInput,
   AnalysisResult,
   DetoxPlanResponse,

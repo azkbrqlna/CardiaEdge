@@ -11,22 +11,25 @@
 }
 
 :root {
-  /* Warm Linen & Botanical Pine Palette */
-  --bg: #F6F4EF;
-  --surface: #FFFFFF;
-  --surface-border: #E5E0D8;
-  --hairline: #E5E0D8;
-  --ink: #191A19;
-  --ink-muted: #6B6861;
-  --ocean: #133E35;
-  --primary: #1D4A38;
-  --primary-strong: #15382B;
-  --mist: #EDE9E0;
-  --secondary: #2D5A46;
-  --accent: #C86749;
+  /* ========================================================
+     Warm Linen & Botanical Pine Palette (Desain Awal)
+     Kanvas cream linen alami, teks charcoal tegas, aksen pine
+     ======================================================== */
+  --bg: #F7F5F0;                 /* 60% Cream linen hangat yang tenang */
+  --surface: #FFFFFF;            /* 60% Kartu putih bersih */
+  --surface-border: #E8E4DC;     /* Garis batas hangat lembut */
+  --hairline: #E8E4DC;           /* Garis pemisah hairline */
+  --ink: #141716;                /* 30% Teks utama charcoal black */
+  --ink-muted: #66635B;          /* 30% Teks sekunder abu hangat (WCAG AAA/AA) */
+  --ocean: #133E35;              /* Deep botanical forest */
+  --primary: #1D4A38;            /* 30% Botanical pine utama */
+  --primary-strong: #143628;     /* Hover tombol utama */
+  --mist: #EDEAE1;               /* Linen mist lembut */
+  --secondary: #2D5A46;          /* Sage daun alami */
+  --accent: #C86749;             /* 10% Terracotta hangat */
   --abyss: #0E1013;
 
-  /* Risk status tokens */
+  /* Status risiko WCAG AA */
   --risk-low: #1E5E41;
   --risk-moderate: #B46E1B;
   --risk-high: #C85A32;
@@ -34,13 +37,16 @@
 }
 
 .dark {
+  /* ========================================================
+     Deep Night Studio (Mode Gelap Tenang & Elegan)
+     ======================================================== */
   --bg: #0E1013;
   --surface: #161920;
   --surface-border: rgba(255, 255, 255, 0.08);
   --hairline: rgba(255, 255, 255, 0.08);
   --ink: #F4F4F5;
   --ink-muted: #A1A1AA;
-  --ocean: #38BDF8;
+  --ocean: #2DD4BF;
   --primary: #2DD4BF;
   --primary-strong: #14B8A6;
   --mist: #112328;
@@ -55,12 +61,13 @@ body {
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-/* Tipografi Editorial Awwwards: Plus Jakarta Sans + Playfair Display */
+/* Tipografi Humanis & Editorial */
 .font-display {
   font-family: var(--font-heading), sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .font-editorial {
@@ -75,9 +82,38 @@ body {
   font-family: var(--font-sans), sans-serif;
 }
 
-/* Hairline Grid & Rules */
 .hairline-border {
   border-color: var(--hairline);
+}
+
+/* Kartu Keramik Bersih Bergaya Awwwards */
+.glass-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 10px 30px -10px rgba(28, 43, 60, 0.05);
+}
+
+.dark .glass-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.4);
+}
+
+/* Ambient glow bernuansa hydrangea lembut */
+.glow-ambient-hydrangea {
+  background: radial-gradient(circle at 50% 50%, rgba(130, 169, 209, 0.18), transparent 70%);
+}
+
+.dark .glow-ambient-hydrangea {
+  background: radial-gradient(circle at 50% 50%, rgba(148, 188, 228, 0.15), transparent 70%);
+}
+
+.glow-ambient-sage {
+  background: radial-gradient(circle at 50% 50%, rgba(106, 158, 150, 0.14), transparent 70%);
+}
+
+.dark .glow-ambient-sage {
+  background: radial-gradient(circle at 50% 50%, rgba(130, 179, 170, 0.12), transparent 70%);
 }
 
 /* Accessible focus ring */

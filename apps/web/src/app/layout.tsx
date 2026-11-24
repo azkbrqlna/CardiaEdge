@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans, Syne, Playfair_Display } from 'next/font/google';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import './globals.css';
@@ -32,7 +32,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'DetoxNet — AI-Powered Digital Wellbeing & Detox Companion',
+  title: 'DetoxNet: AI-Powered Digital Wellbeing & Detox Companion',
   description: 'Pahami pola kebiasaan layarmu, temukan persona digitalmu, dan rancang rencana detoks 7 hari yang realistis tanpa rasa bersalah.',
 };
 
