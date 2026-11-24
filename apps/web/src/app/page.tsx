@@ -170,10 +170,10 @@ export default function HomePage() {
           </div>
 
           {/* Hero Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-start">
-            {/* Left Column: Monumental Headline (7 Cols) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+            {/* Left Column: Headline (7 Cols) */}
             <div className="lg:col-span-7 space-y-8">
-              <h1 className="font-display font-extrabold uppercase text-5xl sm:text-7xl md:text-8xl lg:text-[6.2rem] tracking-tight leading-[0.92] text-[var(--ink)]">
+              <h1 className="font-display font-extrabold uppercase text-4xl sm:text-5xl md:text-6xl lg:text-[4.2rem] xl:text-[4.8rem] tracking-tight leading-[0.96] text-[var(--ink)]">
                 Menyelami <br />
                 <span className="font-editorial italic font-normal tracking-tight text-teal-600 dark:text-teal-400 lowercase">
                   kebiasaan layar,
@@ -184,12 +184,12 @@ export default function HomePage() {
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-xl font-normal pt-2">
+              <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-xl font-normal pt-1">
                 Gawai mencatat durasi layarmu secara angka tanpa memahami kelelahan batinmu. DetoxNet membedah pola interaksi digital lewat model pembelajaran mesin, memetakan arketipe kebiasaan yang jujur, dan memandumu menata ulang ritme istirahat tanpa rasa bersalah.
               </p>
 
               {/* Action Buttons */}
-              <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 <a
                   href="#demo"
                   className="px-8 py-4 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-teal-600/20 active:scale-[0.98]"
@@ -215,7 +215,7 @@ export default function HomePage() {
             </div>
 
             {/* Right Column: Interactive Circadian Clock & Digital Noise Visual (5 Cols) */}
-            <div className="lg:col-span-5 relative">
+            <div className="lg:col-span-5 relative lg:pt-2">
               <div className="p-6 sm:p-8 rounded-3xl border hairline-border bg-[var(--surface)] shadow-xl space-y-6">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b hairline-border pb-4">

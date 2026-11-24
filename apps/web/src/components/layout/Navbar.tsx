@@ -47,52 +47,50 @@ export function Navbar() {
 
   return (
     <header className="border-b hairline-border bg-[var(--bg)]/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
-        {/* Brand & Editorial Title */}
-        <div className="flex items-center gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+        {/* Brand */}
+        <div className="flex items-center gap-3 shrink-0">
           <a href="#" className="flex items-center gap-3 group">
             <div className="w-8 h-8 rounded-full border border-teal-500/40 flex items-center justify-center text-teal-600 dark:text-teal-400 group-hover:scale-105 transition-all duration-300">
               <Compass className="w-4 h-4" />
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-baseline gap-2">
-                <span className="font-display font-extrabold text-xl tracking-tight text-[var(--ink)]">
-                  DETOXNET
-                </span>
-                <span className="text-[10px] font-mono tracking-widest text-teal-600 dark:text-teal-400 uppercase">
-                  2027
-                </span>
-              </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-display font-extrabold text-xl tracking-tight text-[var(--ink)]">
+                DETOXNET
+              </span>
+              <span className="text-[10px] font-mono tracking-widest text-teal-600 dark:text-teal-400 uppercase">
+                2027
+              </span>
             </div>
           </a>
 
-          <div className="hidden lg:block h-4 w-[1px] bg-slate-300 dark:bg-slate-800" />
+          <div className="hidden xl:block h-4 w-[1px] bg-slate-300 dark:bg-slate-800 ml-3" />
 
-          <div className="hidden lg:flex items-center gap-3 text-[11px] font-sans tracking-wide text-[var(--ink-muted)]">
+          <div className="hidden xl:flex items-center gap-2 text-[11px] font-sans tracking-wide text-[var(--ink-muted)]">
             <span>Inisiatif Kesejahteraan Digital</span>
             <span>•</span>
-            <span>Techcomfest 2027</span>
+            <span>Techcomfest</span>
           </div>
         </div>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-8 text-xs font-medium tracking-wide text-[var(--ink-muted)]">
-          <a href="#evidence" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+        <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-medium tracking-wide text-[var(--ink-muted)] shrink-0">
+          <a href="#evidence" className="hover:text-teal-600 dark:text-teal-400 transition-colors">
             Audit Ilmiah
           </a>
-          <a href="#personas" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+          <a href="#personas" className="hover:text-teal-600 dark:text-teal-400 transition-colors">
             Empat Arketipe
           </a>
-          <a href="#demo" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+          <a href="#demo" className="hover:text-teal-600 dark:text-teal-400 transition-colors">
             Uji Coba Cepat
           </a>
-          <a href="#manifesto" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+          <a href="#manifesto" className="hover:text-teal-600 dark:text-teal-400 transition-colors">
             Etika &amp; Privasi
           </a>
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           {/* Status badge */}
           <div className="hidden sm:flex items-center gap-2 text-[11px] font-sans text-[var(--ink-muted)] px-3 py-1 rounded-full border hairline-border bg-[var(--surface)]">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />

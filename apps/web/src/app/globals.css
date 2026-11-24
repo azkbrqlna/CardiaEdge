@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: var(--font-syne), var(--font-heading), sans-serif;
+  --font-display: var(--font-heading), sans-serif;
   --font-serif: var(--font-serif), Georgia, serif;
+  --font-editorial: var(--font-serif), Georgia, serif;
   --font-heading: var(--font-heading), sans-serif;
   --font-sans: var(--font-sans), sans-serif;
 }
@@ -53,9 +54,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tipografi Awwwards: Syne (Architectural display) + Playfair (Editorial luxury serif) */
+/* Tipografi Editorial Awwwards: Plus Jakarta Sans (Headings tegas) + Playfair Display (Aksen sastra italic) */
 .font-display {
-  font-family: var(--font-syne), var(--font-heading), sans-serif;
+  font-family: var(--font-heading), sans-serif;
+  letter-spacing: -0.025em;
 }
 
 .font-editorial {
