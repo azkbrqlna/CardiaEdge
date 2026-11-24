@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-display: var(--font-heading), sans-serif;
   --font-serif: var(--font-serif), Georgia, serif;

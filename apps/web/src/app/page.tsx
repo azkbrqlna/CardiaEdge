@@ -187,7 +187,7 @@ export default function HomePage() {
             1. HERO STAGE (Multi-Plane Parallax Scroll)
         ===================================================== */}
         <section
-          className="sticky top-0 h-screen min-h-[620px] max-h-[960px] w-full z-0 flex items-center overflow-hidden"
+          className="sticky top-0 h-screen min-h-screen w-full z-0 flex items-center overflow-hidden"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >

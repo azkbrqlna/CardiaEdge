@@ -56,24 +56,24 @@ export function Navbar() {
     }
   };
 
-  // Kelas dinamis berdasarkan posisi scroll terhadap tirai hero
+  // Kelas dinamis berdasarkan posisi scroll
   const navContainerClasses = isScrolled
-    ? 'bg-[#F6F4EF]/95 dark:bg-[#0E1013]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 shadow-[0_4px_24px_rgba(0,0,0,0.04)] text-[var(--ink)]'
-    : 'bg-stone-950/30 backdrop-blur-md border-b border-white/10 text-white';
+    ? 'bg-[var(--bg)]/95 backdrop-blur-md border-b hairline-border shadow-sm text-[var(--ink)]'
+    : 'bg-stone-950/20 backdrop-blur-sm border-b border-white/10 text-white';
 
   const brandTextClasses = isScrolled ? 'text-[var(--ink)]' : 'text-white';
   const iconBorderClasses = isScrolled
-    ? 'border-[#1D4A38]/30 text-[#1D4A38] dark:text-teal-400 bg-white dark:bg-stone-900 shadow-xs'
+    ? 'border-[#1D4A38]/30 text-[#1D4A38] dark:text-teal-400 bg-[var(--surface)] shadow-xs'
     : 'border-white/30 text-white bg-white/10';
   const navLinkClasses = isScrolled
-    ? 'text-[var(--ink-muted)] hover:text-[#1D4A38] dark:hover:text-teal-400'
-    : 'text-stone-300 hover:text-white';
+    ? 'text-[var(--ink-muted)] hover:text-[#1D4A38] dark:hover:text-teal-400 font-medium'
+    : 'text-stone-200 hover:text-white font-medium';
   const badgeClasses = isScrolled
     ? 'border hairline-border bg-[var(--surface)] text-[var(--ink-muted)]'
-    : 'border border-white/15 bg-black/30 text-stone-200';
+    : 'border border-white/20 bg-black/40 text-stone-100';
   const ctaClasses = isScrolled
     ? 'bg-[#1D4A38] text-white hover:bg-[#15382B]'
-    : 'bg-white text-stone-950 hover:bg-stone-100 shadow-lg';
+    : 'bg-white text-stone-950 hover:bg-stone-100 shadow-md';
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${navContainerClasses}`}>
