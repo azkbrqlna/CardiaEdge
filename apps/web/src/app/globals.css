@@ -3,15 +3,17 @@
 :root {
   --bg: #F8FAFC;
   --surface: #FFFFFF;
-  --surface-border: #E2E8F0;
-  --ink: #0F172A;
+  --surface-border: rgba(15, 23, 42, 0.08);
+  --hairline: rgba(15, 23, 42, 0.08);
+  --ink: #0A0F1D;
   --ink-muted: #64748B;
-  --ocean: #0B3B4C;
+  --ocean: #061B24;
   --primary: #0D9488;
   --primary-strong: #0F766E;
   --mist: #ECFEFF;
   --secondary: #0284C7;
   --accent: #FB7185;
+  --abyss: #040810;
 
   /* Risk status tokens */
   --risk-low: #10B981;
@@ -21,30 +23,55 @@
 }
 
 .dark {
-  --bg: #0F172A;
-  --surface: #1E293B;
-  --surface-border: #334155;
-  --ink: #F1F5F9;
+  --bg: #060A10;
+  --surface: #0B131F;
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --ink: #F8FAFC;
   --ink-muted: #94A3B8;
   --ocean: #38BDF8;
   --primary: #14B8A6;
   --primary-strong: #2DD4BF;
-  --mist: #134E4A;
+  --mist: #0A262E;
   --secondary: #38BDF8;
   --accent: #F43F5E;
+  --abyss: #020408;
 }
 
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading), var(--font-sans), sans-serif;
-  letter-spacing: -0.02em;
+/* Tipografi Awwwards: Syne (Architectural display) + Playfair (Editorial luxury serif) */
+.font-display {
+  font-family: var(--font-syne), var(--font-heading), sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+/* Hairline Grid & Crosshair */
+.hairline-border {
+  border-color: var(--hairline);
+}
+
+.crosshair-corner {
+  position: relative;
+}
+.crosshair-corner::before {
+  content: "+";
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--ink-muted);
+  opacity: 0.6;
 }
 
 /* Accessible focus ring */

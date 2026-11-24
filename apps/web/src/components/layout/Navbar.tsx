@@ -1,38 +1,36 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Compass, Moon, Sun, Activity, Menu, X } from 'lucide-react';
+import { Compass, Moon, Sun, ArrowUpRight, Menu, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 export function Navbar() {
-  const [isDark, setIsDark] = useState<boolean>(false);
-  const [apiStatus, setApiStatus] = useState<string>('Memeriksa...');
+  const [isDark, setIsDark] = useState<boolean>(true); // Default dark for oceanic Awwwards mood
+  const [apiStatus, setApiStatus] = useState<string>('ONLINE');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    // Sinkronkan preferensi tema dari localStorage atau sistem
     const savedTheme = localStorage.getItem('detoxnet_theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-      document.documentElement.classList.add('dark');
-      setIsDark(true);
-    } else {
+    // Default to dark mode for cinematic oceanic contrast
+    if (savedTheme === 'light') {
       document.documentElement.classList.remove('dark');
       setIsDark(false);
+    } else {
+      document.documentElement.classList.add('dark');
+      setIsDark(true);
     }
 
-    // Ping health check API di latar belakang (warm-up)
     apiClient
       .checkHealth()
       .then((res) => {
         if (res.status === 'ok') {
-          setApiStatus(res.models_loaded ? 'Mesin AI Siaga' : 'API Siap');
+          setApiStatus(res.models_loaded ? 'ENGINE READY' : 'ONLINE');
         } else {
-          setApiStatus('Mode Tamu (Lokal)');
+          setApiStatus('GUEST MODE');
         }
       })
       .catch(() => {
-        setApiStatus('Mode Tamu (Lokal)');
+        setApiStatus('GUEST MODE');
       });
   }, []);
 
@@ -49,108 +47,110 @@ export function Navbar() {
   };
 
   return (
-    <header className="border-b border-[var(--surface-border)] bg-[var(--surface)]/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        {/* Brand Logo */}
-        <a href="#" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-700 flex items-center justify-center text-white shadow-sm transition group-hover:scale-105">
-            <Compass className="w-5 h-5 text-teal-100" />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-lg text-[var(--ocean)] tracking-tight">DetoxNet</span>
-              <span className="hidden sm:inline-block text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 dark:bg-teal-950 dark:text-teal-300 dark:border-teal-800">
-                SDG 3
-              </span>
+    <header className="border-b hairline-border bg-[var(--bg)]/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
+        {/* Brand & Telemetry */}
+        <div className="flex items-center gap-6">
+          <a href="#" className="flex items-center gap-3 group">
+            <div className="w-8 h-8 rounded-full border border-teal-500/40 flex items-center justify-center text-teal-500 group-hover:scale-110 group-hover:border-teal-400 transition-all duration-300">
+              <Compass className="w-4 h-4 animate-[spin_12s_linear_infinite]" />
             </div>
-            <span className="text-[10px] text-[var(--ink-muted)] -mt-0.5 hidden sm:block">Digital Wellbeing Companion</span>
+            <div className="flex flex-col">
+              <div className="flex items-baseline gap-2">
+                <span className="font-display font-extrabold text-xl tracking-tight text-[var(--ink)]">
+                  DETOXNET
+                </span>
+                <span className="text-[9px] font-mono tracking-widest text-teal-600 dark:text-teal-400 uppercase">
+                  v2027
+                </span>
+              </div>
+            </div>
+          </a>
+
+          {/* Architectural divider */}
+          <div className="hidden lg:block h-5 w-[1px] bg-slate-300 dark:bg-slate-800" />
+
+          {/* Telemetry metadata */}
+          <div className="hidden lg:flex items-center gap-4 text-[10px] font-mono tracking-wider text-[var(--ink-muted)] uppercase">
+            <span>CORE // SDG 3 WELLBEING</span>
+            <span>DEPTH // BATHYMETRIC REFLECTION</span>
           </div>
-        </a>
+        </div>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--ink-muted)]">
-          <a href="#demo" className="hover:text-[var(--ocean)] transition">Data Demo</a>
-          <a href="#personas" className="hover:text-[var(--ocean)] transition">4 Persona</a>
-          <a href="#how-it-works" className="hover:text-[var(--ocean)] transition">Cara Kerja</a>
-          <a href="#sources" className="hover:text-[var(--ocean)] transition">Fakta Ilmiah</a>
+        <nav className="hidden md:flex items-center gap-8 text-xs font-mono tracking-widest uppercase text-[var(--ink-muted)]">
+          <a href="#demo" className="hover:text-teal-500 transition-colors flex items-center gap-1 group">
+            <span>[01] Demo Preset</span>
+            <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </a>
+          <a href="#personas" className="hover:text-teal-500 transition-colors flex items-center gap-1 group">
+            <span>[02] 4 Persona</span>
+            <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </a>
+          <a href="#evidence" className="hover:text-teal-500 transition-colors flex items-center gap-1 group">
+            <span>[03] Audit Ilmiah</span>
+            <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </a>
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
-          {/* Status Ping */}
-          <div className="hidden lg:flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-muted)] px-2.5 py-1 rounded-full bg-[var(--bg)] border border-[var(--surface-border)]">
-            <Activity className="w-3 h-3 text-teal-600 dark:text-teal-400 animate-pulse" />
+        <div className="flex items-center gap-3">
+          {/* Status badge */}
+          <div className="hidden sm:flex items-center gap-2 text-[10px] font-mono tracking-widest text-[var(--ink-muted)] px-3 py-1 rounded-full border hairline-border bg-[var(--surface)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-ping" />
             <span>{apiStatus}</span>
           </div>
 
-          {/* Dark Mode Toggle */}
+          {/* Theme switcher */}
           <button
             type="button"
             onClick={toggleDarkMode}
-            className="w-9 h-9 rounded-lg border border-[var(--surface-border)] bg-[var(--surface)] text-[var(--ink)] flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-95"
+            className="w-10 h-10 rounded-full border hairline-border bg-[var(--surface)] text-[var(--ink)] flex items-center justify-center hover:border-teal-500/50 transition-all active:scale-95"
             aria-label="Toggle tema gelap"
           >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
           </button>
 
-          {/* Primary CTA */}
+          {/* Editorial CTA */}
           <a
             href="#demo"
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-white hover:bg-[var(--primary-strong)] transition shadow-sm active:scale-95"
+            className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-teal-600 hover:text-white transition-all duration-300 shadow-sm active:scale-95"
           >
-            Mulai Refleksi
+            <span>Mulai Refleksi</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile hamburger */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden w-9 h-9 rounded-lg border border-[var(--surface-border)] flex items-center justify-center text-[var(--ink)]"
+            className="md:hidden w-10 h-10 rounded-full border hairline-border flex items-center justify-center text-[var(--ink)]"
             aria-label="Buka menu"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Nav Drawer */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[var(--surface-border)] bg-[var(--surface)] px-4 py-4 space-y-3">
-          <a
-            href="#demo"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-[var(--ink)] py-1.5"
-          >
-            Uji Coba Data Demo
+        <div className="md:hidden border-t hairline-border bg-[var(--bg)] px-6 py-6 space-y-4 font-mono text-xs uppercase tracking-widest">
+          <a href="#demo" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[var(--ink)] hover:text-teal-500">
+            [01] Demo Preset
           </a>
-          <a
-            href="#personas"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-[var(--ink)] py-1.5"
-          >
-            4 Persona Digital
+          <a href="#personas" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[var(--ink)] hover:text-teal-500">
+            [02] 4 Persona Digital
           </a>
-          <a
-            href="#how-it-works"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-[var(--ink)] py-1.5"
-          >
-            Bagaimana Ini Bekerja
+          <a href="#evidence" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[var(--ink)] hover:text-teal-500">
+            [03] Audit Ilmiah
           </a>
-          <a
-            href="#sources"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-[var(--ink)] py-1.5"
-          >
-            Mengapa Ini Penting (Fakta Ilmiah)
-          </a>
-          <div className="pt-2 border-t border-[var(--surface-border)]">
+          <div className="pt-4 border-t hairline-border">
             <a
               href="#demo"
               onClick={() => setMobileMenuOpen(false)}
-              className="block w-full text-center py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-white"
+              className="block w-full text-center py-3 rounded-full bg-teal-600 text-white font-bold"
             >
-              Mulai Refleksi Mandiri
+              Mulai Refleksi Sekarang
             </a>
           </div>
         </div>
