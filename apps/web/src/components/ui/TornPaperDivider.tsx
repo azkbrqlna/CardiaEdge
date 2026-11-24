@@ -10,6 +10,7 @@ interface TornPaperDividerProps {
   fillColor: string;
   darkFillColor?: string;
   className?: string;
+  heightClass?: string;
   flip?: boolean;
 }
 
@@ -20,6 +21,7 @@ export function TornPaperDivider({
   fillColor,
   darkFillColor,
   className = '',
+  heightClass = 'h-8 sm:h-10 md:h-14',
   flip = false,
 }: TornPaperDividerProps) {
   const selected = TORN_PATHS[variant] || TORN_PATHS.variant1;
@@ -43,7 +45,7 @@ export function TornPaperDivider({
       <svg
         viewBox="0 0 1440 48"
         preserveAspectRatio="none"
-        className="w-full h-8 sm:h-10 md:h-14 block"
+        className={`w-full ${heightClass} block`}
       >
         <defs>
           <filter id={`paper-roughness-${variant}`} x="-5%" y="-5%" width="110%" height="110%">

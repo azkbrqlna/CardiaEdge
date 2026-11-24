@@ -43,12 +43,12 @@ export function Navbar() {
 
   // Dynamic classes based on scroll state
   const navContainerClasses = isScrolled
-    ? 'bg-[#F5EFE3]/90 dark:bg-[#15181C]/95 backdrop-blur-md border-b border-[#DAC8B0]/80 dark:border-[#2D3540] shadow-xs text-[#241D17] dark:text-white'
+    ? 'bg-[#F5EFE3]/90 dark:bg-[#1E3328]/95 backdrop-blur-md border-b border-[#DAC8B0]/80 dark:border-[#2E4F3E] shadow-xs text-[#241D17] dark:text-white'
     : 'bg-stone-950/25 backdrop-blur-sm border-b border-white/10 text-white';
 
   const brandTextClasses = isScrolled ? 'text-[#241D17] dark:text-white' : 'text-white';
   const iconBorderClasses = isScrolled
-    ? 'border-[#184635]/30 text-[#184635] dark:border-teal-400/40 dark:text-teal-400 bg-white/70 dark:bg-[#1D222A] shadow-xs'
+    ? 'border-[#184635]/30 text-[#184635] dark:border-teal-400/40 dark:text-teal-400 bg-white/70 dark:bg-[#16271F] shadow-xs'
     : 'border-white/30 text-white bg-white/10';
   const navLinkClasses = isScrolled
     ? 'text-[#574738] hover:text-[#184635] dark:text-stone-300 dark:hover:text-teal-300 font-medium'
@@ -59,7 +59,7 @@ export function Navbar() {
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${navContainerClasses}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-18 sm:h-20 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 h-18 sm:h-20 flex items-center justify-between gap-6">
         {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
           <a href="/" className="flex items-center gap-3 group">

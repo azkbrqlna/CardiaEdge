@@ -3,8 +3,8 @@ import { Compass, ShieldCheck } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="bg-[#2A1B12] dark:bg-[#15181C] text-[#B8A793] text-xs transition-colors relative z-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16">
+    <footer className="bg-[#2A1B12] dark:bg-[#060907] text-[#B8A793] text-xs transition-colors relative z-20">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           {/* Kolom 1: Brand & Filosofi */}
           <div className="md:col-span-2 space-y-4">
@@ -17,7 +17,7 @@ export function Footer() {
             <p className="text-xs sm:text-sm leading-relaxed max-w-md text-[#D5C6B5]">
               DetoxNet adalah teman refleksi kebiasaan digital yang membantumu memahami pola penggunaan gadget dan menyusun rencana istirahat yang nyaman tanpa rasa bersalah.
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F130B] dark:bg-[#1D222A] text-[#E6D9C8] text-[11px] font-medium border border-[#4A3525] dark:border-[#2D3540]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F130B] dark:bg-[#0D1410] text-[#E6D9C8] text-[11px] font-medium border border-[#4A3525] dark:border-[#1A2620]">
               <span>Platform Refleksi Diri &amp; Pemulihan Kebiasaan Digital</span>
             </div>
           </div>
@@ -46,7 +46,7 @@ export function Footer() {
         </div>
 
         {/* Disclaimer Wajib Lomba */}
-        <div className="p-5 rounded-2xl bg-[#1F130B] dark:bg-[#1D222A] border border-[#4A3525] dark:border-[#2D3540] text-xs leading-relaxed flex items-start gap-3">
+        <div className="p-5 rounded-2xl bg-[#1F130B] dark:bg-[#0D1410] border border-[#4A3525] dark:border-[#1A2620] text-xs leading-relaxed flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <div className="text-[#D5C6B5]">
             <strong className="text-[#F5EFE6]">Pernyataan Etika &amp; Refleksi Mandiri:</strong> DetoxNet dirancang murni sebagai sarana refleksi kebiasaan sehari-hari dan edukasi gaya hidup digital, bukan vonis medis atau pengganti konsultasi psikolog klinis. Jika Anda merasa sangat tertekan atau mengalami stres berat, kami sangat menyarankan untuk berkonsultasi dengan psikolog, konselor kampus, atau layanan kesehatan terdekat.
@@ -54,7 +54,7 @@ export function Footer() {
         </div>
 
         {/* Baris Bawah */}
-        <div className="mt-8 pt-6 border-t border-[#4A3525] dark:border-[#2D3540] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#B8A793]">
+        <div className="mt-8 pt-6 border-t border-[#4A3525] dark:border-[#1A2620] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#B8A793]">
           <p>© 2026 Tim DetoxNet: Karya Web Application Competition Techcomfest 2027.</p>
           <div className="flex items-center gap-1.5">
             <span>Dirancang dengan perhatian untuk pelajar dan mahasiswa Indonesia</span>
