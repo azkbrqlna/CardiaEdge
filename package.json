@@ -1,0 +1,19 @@
+{
+  "name": "detoxnet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DetoxNet — AI-Powered Digital Wellbeing & Detox Companion Monorepo",
+  "scripts": {
+    "dev": "concurrently -n \"WEB,API\" -c \"cyan,magenta\" \"npm run dev:web\" \"npm run dev:api\"",
+    "dev:all": "npm run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:api": "uvicorn app.main:app --app-dir apps/api --reload --port 8000",
+    "build": "npm --prefix apps/web run build",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:rebuild": "docker compose build --no-cache && docker compose up -d"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
