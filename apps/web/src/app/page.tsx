@@ -187,7 +187,7 @@ export default function HomePage() {
             1. HERO STAGE (Multi-Plane Parallax Scroll)
         ===================================================== */}
         <section
-          className="sticky top-0 h-screen min-h-screen w-full z-0 flex items-center overflow-hidden"
+          className="sticky top-0 h-screen min-h-screen w-full z-0 flex flex-col justify-center overflow-hidden"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
@@ -210,9 +210,9 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Hero Content Container: Fades gently as bottom section rises */}
+          {/* Hero Content Container: Fades gently as bottom section rises (With generous top breathing room below navbar) */}
           <div
-            className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-10 pt-24 pb-20 md:pt-28 md:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10 will-change-transform"
+            className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-10 pt-36 sm:pt-40 md:pt-44 pb-16 md:pb-20 flex flex-col lg:flex-row lg:items-end justify-between gap-10 will-change-transform"
             style={{
               opacity: Math.max(0, 1 - scrollY / 450),
             }}
@@ -289,12 +289,6 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-          </div>
-
-          {/* Subtle Scroll Hint */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 hidden md:flex flex-col items-center gap-1.5 text-stone-300 text-[11px] font-mono tracking-widest uppercase opacity-75">
-            <span>Gulir ke Bawah</span>
-            <span className="inline-block animate-bounce text-xs">↓</span>
           </div>
         </section>
 
