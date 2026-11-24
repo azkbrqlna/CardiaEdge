@@ -5,18 +5,19 @@ import { Compass, Moon, Sun, ArrowUpRight, Menu, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 export function Navbar() {
-  const [isDark, setIsDark] = useState<boolean>(true);
+  const [isDark, setIsDark] = useState<boolean>(false);
   const [apiStatus, setApiStatus] = useState<string>('Privasi Lokal');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('detoxnet_theme');
-    if (savedTheme === 'light') {
-      document.documentElement.classList.remove('dark');
-      setIsDark(false);
-    } else {
+    // Default to light mode (Warm Soft Cream)
+    if (savedTheme === 'dark') {
       document.documentElement.classList.add('dark');
       setIsDark(true);
+    } else {
+      document.documentElement.classList.remove('dark');
+      setIsDark(false);
     }
 
     apiClient
@@ -47,44 +48,33 @@ export function Navbar() {
 
   return (
     <header className="border-b hairline-border bg-[var(--bg)]/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-6">
         {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
           <a href="#" className="flex items-center gap-3 group">
-            <div className="w-8 h-8 rounded-full border border-teal-500/40 flex items-center justify-center text-teal-600 dark:text-teal-400 group-hover:scale-105 transition-all duration-300">
+            <div className="w-8 h-8 rounded-full border border-teal-600/30 flex items-center justify-center text-teal-700 dark:text-teal-400 group-hover:scale-105 transition-all duration-300">
               <Compass className="w-4 h-4" />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="font-display font-extrabold text-xl tracking-tight text-[var(--ink)]">
                 DETOXNET
               </span>
-              <span className="text-[10px] font-mono tracking-widest text-teal-600 dark:text-teal-400 uppercase">
-                2027
-              </span>
             </div>
           </a>
-
-          <div className="hidden xl:block h-4 w-[1px] bg-slate-300 dark:bg-slate-800 ml-3" />
-
-          <div className="hidden xl:flex items-center gap-2 text-[11px] font-sans tracking-wide text-[var(--ink-muted)]">
-            <span>Inisiatif Kesejahteraan Digital</span>
-            <span>•</span>
-            <span>Techcomfest</span>
-          </div>
         </div>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-medium tracking-wide text-[var(--ink-muted)] shrink-0">
-          <a href="#evidence" className="hover:text-teal-600 dark:text-teal-400 transition-colors">
+        <nav className="hidden md:flex items-center gap-7 lg:gap-9 text-xs font-medium tracking-wide text-[var(--ink-muted)] shrink-0">
+          <a href="#evidence" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">
             Audit Ilmiah
           </a>
-          <a href="#personas" className="hover:text-teal-600 dark:text-teal-400 transition-colors">
+          <a href="#personas" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">
             Empat Arketipe
           </a>
-          <a href="#demo" className="hover:text-teal-600 dark:text-teal-400 transition-colors">
+          <a href="#demo" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">
             Uji Coba Cepat
           </a>
-          <a href="#manifesto" className="hover:text-teal-600 dark:text-teal-400 transition-colors">
+          <a href="#manifesto" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">
             Etika &amp; Privasi
           </a>
         </nav>
@@ -93,7 +83,7 @@ export function Navbar() {
         <div className="flex items-center gap-3 shrink-0">
           {/* Status badge */}
           <div className="hidden sm:flex items-center gap-2 text-[11px] font-sans text-[var(--ink-muted)] px-3 py-1 rounded-full border hairline-border bg-[var(--surface)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400" />
             <span>{apiStatus}</span>
           </div>
 
@@ -110,7 +100,7 @@ export function Navbar() {
           {/* CTA */}
           <a
             href="#demo"
-            className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-teal-600 hover:text-white transition-all duration-300 shadow-sm active:scale-95"
+            className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-teal-700 hover:text-white transition-all duration-300 shadow-sm active:scale-95"
           >
             <span>Mulai Evaluasi</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -165,7 +155,7 @@ export function Navbar() {
             <a
               href="#demo"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-3 rounded-xl bg-teal-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-teal-600 text-white font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
             >
               <span>Mulai Evaluasi Diri</span>
               <ArrowUpRight className="w-4 h-4" />

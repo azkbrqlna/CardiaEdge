@@ -1,46 +1,48 @@
-# DESIGN.md — Sistem Desain DetoxNet: "Deep Calm & Clarity"
+# DESIGN.md — Sistem Desain DetoxNet: "Warm Calm & Clarity"
 
-Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk seluruh modul antarmuka DetoxNet pada Techcomfest 2027.
+Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk seluruh modul antarmuka DetoxNet.
 
 ---
 
 ## 1. Filosofi & Visi Estetika
 
-* **Konsep:** *"Deep Calm & Clarity"*
-* **Metafora Utama:** *"Menyelam ke dalam kebiasaan digitalmu"* (Menyelaras dengan tema *Champions of the Deep*).
-  * Persona Digital = "Karakter/penghuni kedalaman" yang ditemukan saat mengenali diri.
-  * Detox Plan = "Perjalanan perlahan naik kembali ke permukaan".
-  * Daily Streak = "Napas panjang & konsistensi ritme hidup".
-* **Karakter Visual:** Tenang, lega, berbobot, ilmiah, dan berempati. Hindari kesan *gaming* neon yang riuh atau kesan *clinical hospital* yang dingin menakutkan.
+* **Konsep:** *"Warm Calm & Clarity"*
+* **Prinsip Utama:** *"Produk Nyata yang Berempati"*
+  * Antarmuka didesain sebagai produk digital yang hidup, tenang, dan siap pakai secara profesional, bukan prototipe perlombaan yang dipenuhi label teknis atau stempel kompetisi.
+  * Menghilangkan ornamen artifisial, label metadata berlebihan, dan ukuran font raksasa yang mengintimidasi.
+  * Mengutamakan ketenangan visual (*digital serenity*), kehangatan kertas (*warm paper/cream*), dan kejelasan informasi.
+* **Karakter Visual:** Hangat (*warm cream*), jernih, berbobot, ilmiah, dan berempati. Menghindari warna hitam pekat neon atau putih klinis rumah sakit yang dingin.
 
 ---
 
-## 2. Palet Warna & Aturan Proporsi 60-30-10
+## 2. Palet Warna Warm Soft Cream & Proporsi 60-30-10
 
-| Peran | Token | Hex (Mode Terang) | Hex (Mode Gelap) | Penggunaan |
+| Peran | Token | Hex (Mode Terang - Soft Cream) | Hex (Mode Gelap - Obsidian Deep) | Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
-| **60% Dominan** | `bg` | `#F8FAFC` (Slate 50) | `#0F172A` (Slate 900) | Latar belakang kanvas utama |
-| **60% Dominan** | `surface` | `#FFFFFF` | `#1E293B` (Slate 800) | Permukaan kartu, panel, dialog |
-| **60% Dominan** | `border` | `#E2E8F0` (Slate 200) | `#334155` (Slate 700) | Garis pemisah, batas kartu halus |
-| **30% Struktural** | `ocean` | `#0B3B4C` | `#38BDF8` (Sky 400) | Heading utama, navbar brand, teks tegas |
-| **30% Struktural** | `primary` | `#0D9488` (Teal 600) | `#14B8A6` (Teal 500) | Aksen brand, tombol sekunder, gauge utama |
-| **30% Struktural** | `primary-strong` | `#0F766E` (Teal 700) | `#2DD4BF` (Teal 400) | Teks teal berukuran kecil (kontras aman WCAG AA) |
-| **30% Struktural** | `mist` | `#ECFEFF` (Cyan 50) | `#134E4A` (Teal 900) | Latar belakang badge halus, bar progres |
-| **10% Aksen Aksi** | `accent` | `#FB7185` (Rose 500) | `#F43F5E` (Rose 600) | Tombol CTA utama, angka metrik terpenting |
+| **60% Dominan** | `bg` | `#FAF7F2` (Warm Soft Cream) | `#0C0E12` (Obsidian Deep) | Latar belakang kanvas utama |
+| **60% Dominan** | `surface` | `#FFFFFF` | `#161920` (Surface Dark) | Permukaan kartu, panel, dialog |
+| **60% Dominan** | `border` / `hairline` | `#E8E3DA` (Soft Stone) | `rgba(255, 255, 255, 0.08)` | Garis pemisah, batas kartu halus |
+| **30% Struktural** | `ink` | `#1C1917` (Deep Warm Charcoal) | `#F4F4F5` (Zinc 100) | Teks utama, judul tegas |
+| **30% Struktural** | `ink-muted` | `#78716C` (Stone 500) | `#A1A1AA` (Zinc 400) | Teks sekunder, deskripsi, label |
+| **30% Struktural** | `ocean` | `#0F3A47` (Deep Ocean Navy) | `#38BDF8` (Sky 400) | Aksen heading arketipe |
+| **30% Struktural** | `primary` | `#0F766E` (Serene Teal) | `#14B8A6` (Teal 500) | Brand, tombol primer, gauge |
+| **30% Struktural** | `mist` | `#F2ECE1` (Cream Mist) | `#112328` (Teal Dark) | Latar belakang badge halus, kontainer |
+| **10% Aksen Aksi** | `accent` | `#E06D53` (Warm Terracotta) | `#F43F5E` (Rose 600) | Aksen sorotan, pemicu risiko tinggi |
 
-### Indikator Tingkat Risiko (Wajib Ikon + Teks, bukan warna saja)
-* **Risk Low:** `#10B981` (Emerald 500) + Ikon Centang + Teks "Rendah"
-* **Risk Moderate:** `#EAB308` (Yellow 500) + Ikon Info + Teks "Sedang"
-* **Risk High:** `#F97316` (Orange 500) + Ikon Peringatan + Teks "Tinggi"
+### Indikator Tingkat Risiko (Ikon + Teks, Kontras Aman WCAG AA)
+* **Risk Low:** `#059669` (Emerald 600) + Ikon Centang + Teks "Rendah"
+* **Risk Moderate:** `#D97706` (Amber 600) + Ikon Info + Teks "Sedang"
+* **Risk High:** `#EA580C` (Orange 600) + Ikon Peringatan + Teks "Tinggi"
 * **Risk Severe:** `#DC2626` (Red 600) + Ikon Perhatian + Teks "Perlu Perhatian"
 
 ---
 
 ## 3. Tipografi & Hierarki Skala
 
-* **Display & Heading:** `Plus Jakarta Sans` (Sans-serif modern, geometric dengan karakter hangat, kerning rapat `-0.02em` pada judul besar).
-* **Body & Data:** `Inter` (Sans-serif dengan x-height optimal, keterbacaan tinggi pada teks panjang dan data tabel, line-height `1.6`).
-* **Monospace:** `JetBrains Mono` / `ui-monospace` untuk angka statistik, jam, dan waktu timer.
+* **Display & Judul Utama:** `Plus Jakarta Sans` (Bold/Extrabold dengan kerning proporsional `-0.02em`, ukuran judul terkendali `3rem` hingga `3.5rem`, tidak berlebihan).
+* **Aksen Sastra & Frasa Refleksi:** `Playfair Display` (Italic Serif) untuk frasa kunci seperti *"kebiasaan layar,"* dan *"kejernihan hidup."* memberikan sentuhan humanis dan reflektif.
+* **Body & Data:** `Inter` (Line-height `1.6`, nyaman untuk pembacaan esai dan artikel refleksi).
+* **Monospace:** `JetBrains Mono` / `ui-monospace` untuk jam, persentase, dan angka metrik.
 
 ---
 
@@ -50,6 +52,6 @@ Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk
 2. **Debounce:** Pemanggilan simulasi API di-debounce 250 ms untuk menjaga responsivitas tanpa membanjiri server.
 3. **Micro-interactions:** 
    - Tombol memiliki efek *press down* halus (`active:scale-[0.98]`).
-   - Kartu interaktif menggunakan hover elevation subtil (`hover:border-teal-300 dark:hover:border-teal-700`).
+   - Kartu interaktif menggunakan hover elevation subtil (`hover:border-teal-600/40`).
    - Skeleton loading bertahap dengan gradien shimmer tenang.
 4. **Zero Dark Pattern:** Tidak ada hitungan mundur yang menekan, tidak ada ancaman kehilangan streak (*no streak shaming*).

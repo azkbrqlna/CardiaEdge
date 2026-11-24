@@ -17,8 +17,8 @@ export function Footer() {
             <p className="text-xs sm:text-sm leading-relaxed max-w-md text-[var(--ink-muted)]">
               DetoxNet adalah pendamping refleksi kesejahteraan digital berbasis AI yang memadukan analisis persona kebiasaan, simulasi dampak waktu layar, dan rencana aksi pemulihan 7 hari tanpa rasa bersalah.
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 text-[11px] font-medium border border-teal-200 dark:border-teal-800">
-              <span>Champions of the Deep: Techcomfest 2027</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-900 text-stone-700 dark:text-stone-300 text-[11px] font-medium border border-stone-200 dark:border-stone-800">
+              <span>Platform Refleksi Diri &amp; Pemulihan Kebiasaan Digital</span>
             </div>
           </div>
 

@@ -9,41 +9,42 @@
 }
 
 :root {
-  --bg: #F8FAFC;
+  /* Warm Soft Cream Palette */
+  --bg: #FAF7F2;
   --surface: #FFFFFF;
-  --surface-border: rgba(15, 23, 42, 0.08);
-  --hairline: rgba(15, 23, 42, 0.08);
-  --ink: #0A0F1D;
-  --ink-muted: #64748B;
-  --ocean: #061B24;
-  --primary: #0D9488;
-  --primary-strong: #0F766E;
-  --mist: #ECFEFF;
+  --surface-border: #E8E3DA;
+  --hairline: #E8E3DA;
+  --ink: #1C1917;
+  --ink-muted: #78716C;
+  --ocean: #0F3A47;
+  --primary: #0F766E;
+  --primary-strong: #115E59;
+  --mist: #F2ECE1;
   --secondary: #0284C7;
-  --accent: #FB7185;
-  --abyss: #040810;
+  --accent: #E06D53;
+  --abyss: #0C0E12;
 
   /* Risk status tokens */
-  --risk-low: #10B981;
-  --risk-moderate: #EAB308;
-  --risk-high: #F97316;
+  --risk-low: #059669;
+  --risk-moderate: #D97706;
+  --risk-high: #EA580C;
   --risk-severe: #DC2626;
 }
 
 .dark {
-  --bg: #060A10;
-  --surface: #0B131F;
+  --bg: #0C0E12;
+  --surface: #161920;
   --surface-border: rgba(255, 255, 255, 0.08);
   --hairline: rgba(255, 255, 255, 0.08);
-  --ink: #F8FAFC;
-  --ink-muted: #94A3B8;
+  --ink: #F4F4F5;
+  --ink-muted: #A1A1AA;
   --ocean: #38BDF8;
   --primary: #14B8A6;
   --primary-strong: #2DD4BF;
-  --mist: #0A262E;
+  --mist: #112328;
   --secondary: #38BDF8;
   --accent: #F43F5E;
-  --abyss: #020408;
+  --abyss: #060709;
 }
 
 body {
@@ -57,7 +58,7 @@ body {
 /* Tipografi Editorial Awwwards: Plus Jakarta Sans (Headings tegas) + Playfair Display (Aksen sastra italic) */
 .font-display {
   font-family: var(--font-heading), sans-serif;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .font-editorial {

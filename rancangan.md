@@ -25,8 +25,10 @@ Aplikasi web berbasis AI (*Machine Learning* + *Generative AI*) yang:
 - Skor adalah **indeks wellbeing digital** berbasis pola data, bukan ukuran klinis.
 - Untuk hasil berisiko tinggi, aplikasi mengarahkan pengguna ke bantuan profesional.
 
-### Narasi Tema "Champions of the Deep"
-Metafora **"menyelam ke dalam kebiasaan digitalmu"**: Persona = "penghuni kedalaman" yang kamu temukan; Detox Plan = "perjalanan naik ke permukaan"; Streak = "napas panjang". Cukup sebagai gaya bahasa/visual, tanpa menambah kompleksitas fitur.
+### Narasi Tema & Desain "Warm Calm & Clarity"
+Metafora **"menyelam ke dalam kebiasaan digitalmu"**: Persona = "penghuni kedalaman" yang kamu temukan; Detox Plan = "perjalanan naik ke permukaan"; Streak = "napas panjang".
+- **Arah Visual & Palet:** Latar belakang mengusung nuansa **Warm Soft Cream (`#FAF7F2`)** yang menenangkan mata dan hangat layaknya kertas editorial premium, dipadukan dengan tipografi proporsional `Plus Jakarta Sans` dan aksen reflektif `Playfair Display` Italic.
+- **Karakter Produk Nyata:** Antarmuka disajikan secara otentik sebagai produk siap pakai profesional. Stempel atau banner metadata kompetisi (seperti teks kategori/sub-tema yang mencolok di atas judul utama) dihilangkan dari tampilan hero agar pengalaman pengguna terasa nyata, kredibel, dan berfokus penuh pada nilai kesehatan mental pengguna (penyebutan kompetisi hanya dicantumkan secara elegan pada catatan kaki).
 
 ---
 
