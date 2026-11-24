@@ -100,8 +100,8 @@ export function Navbar() {
           <a href="/#personas" className={`transition-colors ${navLinkClasses}`}>
             Tipe Kebiasaan
           </a>
-          <a href="/#demo" className={`transition-colors ${navLinkClasses}`}>
-            Contoh Hasil
+          <a href="/#pillars" className={`transition-colors ${navLinkClasses}`}>
+            4 Pilar Keseimbangan
           </a>
           <a href="/#manifesto" className={`transition-colors ${navLinkClasses}`}>
             Komitmen Kami
@@ -188,11 +188,11 @@ export function Navbar() {
               Tipe Kebiasaan
             </a>
             <a
-              href="/#demo"
+              href="/#pillars"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 border-b hairline-border"
             >
-              Contoh Hasil
+              4 Pilar Keseimbangan
             </a>
             <a
               href="/#manifesto"

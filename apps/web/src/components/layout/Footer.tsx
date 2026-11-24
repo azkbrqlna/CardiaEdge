@@ -3,7 +3,7 @@ import { Compass, ShieldCheck, Heart } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--surface-border)] bg-[var(--surface)] text-[var(--ink-muted)] text-xs transition-colors">
+    <footer className="border-t border-[#B29D76] dark:border-stone-800 bg-[#C1AD88] dark:bg-[#0A0C0F] text-[var(--ink-muted)] text-xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           {/* Kolom 1: Brand & Filosofi */}
@@ -28,7 +28,7 @@ export function Footer() {
             <ul className="space-y-2 text-xs">
               <li><a href="#evidence" className="hover:text-[var(--primary)] transition">Fakta &amp; Data</a></li>
               <li><a href="#personas" className="hover:text-[var(--primary)] transition">Empat Tipe Kebiasaan</a></li>
-              <li><a href="#demo" className="hover:text-[var(--primary)] transition">Contoh Hasil Analisis</a></li>
+              <li><a href="#pillars" className="hover:text-[var(--primary)] transition">4 Pilar Keseimbangan</a></li>
               <li><a href="#manifesto" className="hover:text-[var(--primary)] transition">Komitmen &amp; Etika</a></li>
             </ul>
           </div>

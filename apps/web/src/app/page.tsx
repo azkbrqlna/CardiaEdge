@@ -10,12 +10,12 @@ import {
   ArrowUpRight,
   Compass,
   ExternalLink,
-  Lock,
-  Sparkles,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   ShieldCheck,
+  Moon,
+  Smartphone,
+  Brain,
+  HeartPulse,
 } from 'lucide-react';
 
 interface ArchetypeDetail {
@@ -112,7 +112,7 @@ const ARCHETYPES: ArchetypeDetail[] = [
 const SCREENTIME_SLIDES = [
   {
     id: 'night-scroll',
-    tag: '01 / Kebiasaan Malam',
+    tag: 'Kebiasaan Malam',
     title: 'Scrolling HP Sebelum Tidur',
     description: 'Menatap layar terang di tempat tidur bikin mata lelah dan menunda rasa kantuk alami berjam-jam.',
     imageUrl: '/images/screentime/night-scroll.webp',
@@ -121,7 +121,7 @@ const SCREENTIME_SLIDES = [
   },
   {
     id: 'screen-fatigue',
-    tag: '02 / Durasi Layar Seharian',
+    tag: 'Durasi Layar Seharian',
     title: 'Fokus Terlalu Lama di Layar',
     description: 'Menatap layar tanpa jeda menguras energi dan konsentrasi belajar maupun bekerja.',
     imageUrl: '/images/screentime/screen-fatigue.webp',
@@ -130,7 +130,7 @@ const SCREENTIME_SLIDES = [
   },
   {
     id: 'couch-scroll',
-    tag: '03 / Waktu Luang & Hiburan',
+    tag: 'Waktu Luang & Hiburan',
     title: 'Maraton Nonton & Binge Scrolling',
     description: 'Rebahan santai sambil scrolling sering membuat kita lupa waktu dan menunda istirahat.',
     imageUrl: '/images/screentime/couch-scroll.webp',
@@ -196,9 +196,8 @@ export default function HomePage() {
             {SCREENTIME_SLIDES.map((slide, index) => (
               <div
                 key={slide.id}
-                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                  index === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
-                }`}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+                  }`}
                 style={{ transitionProperty: 'opacity, transform' }}
               >
                 <img
@@ -245,18 +244,12 @@ export default function HomePage() {
                 </a>
 
                 <a
-                  href="#demo"
+                  href="#personas"
                   className="px-7 py-3.5 rounded-full border border-white/50 hover:border-white hover:bg-white/15 text-white font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 backdrop-blur-md active:scale-[0.98] shadow-md"
                 >
                   <Compass className="w-4 h-4 text-white" />
-                  <span>Coba Contoh Demo (&lt; 30 Detik)</span>
+                  <span>Jelajahi Pola Kebiasaan</span>
                 </a>
-              </div>
-
-              {/* Privacy Assurance */}
-              <div className="pt-1 flex items-center gap-2.5 text-xs text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">
-                <Lock className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                <span>100% Aman &amp; Pribadi: Pada Mode Tamu, datamu hanya tersimpan di browsermu sendiri tanpa dikirim ke server.</span>
               </div>
             </div>
 
@@ -281,9 +274,8 @@ export default function HomePage() {
                     key={i}
                     type="button"
                     onClick={() => setActiveSlideIndex(i)}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      i === activeSlideIndex ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
-                    }`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${i === activeSlideIndex ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
+                      }`}
                     aria-label={`Pindah ke scene ${i + 1}`}
                   />
                 ))}
@@ -295,379 +287,393 @@ export default function HomePage() {
         {/* =====================================================
             2. SECTION KONTEN BERIKUTNYA (Pure Flat Parallax Transition)
         ===================================================== */}
-        <div className="relative z-10 bg-[var(--bg)] border-t hairline-border">
+        <div className="relative z-10 border-t hairline-border">
           {/* =====================================================
               AUDIT ILMIAH MONOGRAPH (Section "Mengapa Penting")
           ===================================================== */}
-        <section id="evidence" className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b hairline-border">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
-            <div className="lg:col-span-5 space-y-3">
-              <span className="text-xs font-mono tracking-wider text-[#184635] dark:text-teal-400 uppercase font-semibold block">
-                01 / Data &amp; Fakta Nyata
-              </span>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[var(--ink)] uppercase tracking-tight leading-tight">
-                Fakta Nyata di Balik <br />
-                <span className="font-editorial italic font-normal tracking-normal lowercase text-[#184635] dark:text-teal-400">
-                  kebiasaan layar kita.
-                </span>
-              </h2>
-            </div>
-            <div className="lg:col-span-7">
-              <p className="text-base text-[var(--ink-muted)] leading-relaxed">
-                Bukan sekadar perkiraan. Data ini dirangkum langsung dari hasil survei resmi penggunaan internet dan penelitian kesehatan tidur untuk melihat seberapa besar pengaruh kebiasaan gadget pada pola hidup kita di Indonesia.
-              </p>
-            </div>
-          </div>
-
-          {/* Three Large Asymmetric Scientific Proofs */}
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x hairline-border">
-            {WELLBEING_SOURCES.map((source, idx) => (
-              <div
-                key={source.id}
-                className={`py-8 md:py-0 ${
-                  idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
-                } flex flex-col justify-between space-y-6 group`}
-              >
-                <div className="space-y-3">
-                  <span className="text-xs font-mono text-[var(--ink-muted)] uppercase tracking-wider block">
-                    Temuan Empiris {idx + 1}
-                  </span>
-                  <div className="font-display font-extrabold text-4xl sm:text-5xl text-[var(--ink)] tracking-tight group-hover:text-[#1D4A38] dark:group-hover:text-teal-400 transition-colors">
-                    {source.metric}
-                  </div>
-                  <p className="text-sm text-[var(--ink)] leading-relaxed">
-                    {source.description}
+          <section id="evidence" className="w-full bg-[#DFD1B8] dark:bg-[#13161C] border-b hairline-border transition-colors">
+            <div className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+                <div className="lg:col-span-5 space-y-3">
+                  <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[var(--ink)] uppercase tracking-tight leading-tight">
+                    Fakta Nyata di Balik <br />
+                    <span className="font-editorial italic font-normal tracking-normal lowercase text-[#184635] dark:text-teal-400">
+                      kebiasaan layar kita.
+                    </span>
+                  </h2>
+                </div>
+                <div className="lg:col-span-7">
+                  <p className="text-base text-[var(--ink-muted)] leading-relaxed">
+                    Bukan sekadar perkiraan. Data ini dirangkum langsung dari hasil survei resmi penggunaan internet dan penelitian kesehatan tidur untuk melihat seberapa besar pengaruh kebiasaan gadget pada pola hidup kita di Indonesia.
                   </p>
                 </div>
-
-                <div className="pt-5 border-t hairline-border flex items-center justify-between text-xs text-[var(--ink-muted)]">
-                  <span>
-                    {source.source_name} ({source.source_year})
-                  </span>
-                  <a
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1 rounded text-[#1D4A38] hover:text-[#15382B] dark:text-teal-400 transition flex items-center gap-1 font-semibold"
-                    aria-label={`Buka sumber ${source.source_name}`}
-                  >
-                    <span>Tautan</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
               </div>
-            ))}
-          </div>
-        </section>
 
-        {/* =====================================================
-            3. INDEKS 4 ARKETIPE PERSONA (Interactive Dossier)
-        ===================================================== */}
-        <section id="personas" className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b hairline-border">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-10 border-b hairline-border">
-            <div>
-              <span className="text-xs font-mono tracking-wider text-[#184635] dark:text-teal-400 uppercase font-semibold block mb-2">
-                02 / Tipe Kebiasaan Pengguna
-              </span>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[var(--ink)] uppercase tracking-tight">
-                Empat Tipe Pola <br />
-                <span className="font-editorial italic font-normal tracking-normal lowercase text-stone-700 dark:text-stone-300">
-                  penggunaan layar.
-                </span>
-              </h2>
-            </div>
-            <p className="text-sm sm:text-base text-[var(--ink-muted)] max-w-md leading-relaxed font-normal">
-              Kecerdasan buatan (AI) memetakan kebiasaanmu ke dalam 4 pola umum, agar kamu lebih mudah memahami gaya hidup digitalmu tanpa merasa dihakimi.
-            </p>
-          </div>
-
-          {/* Interactive Dossier Layout: Selector Left, Rich Card Right */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Archetype Selector Column (5 Cols) */}
-            <div className="lg:col-span-5 space-y-3">
-              {ARCHETYPES.map((archetype) => {
-                const isActive = archetype.id === activeArchetypeId;
-                return (
-                  <button
-                    key={archetype.id}
-                    type="button"
-                    onClick={() => setActiveArchetypeId(archetype.id)}
-                    className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition-all duration-300 flex items-start justify-between gap-4 ${
-                      isActive
-                        ? 'border-[#184635] bg-[#184635]/10 dark:bg-[#184635]/25 shadow-sm'
-                        : 'hairline-border bg-[var(--surface)] hover:border-stone-500 dark:hover:border-stone-700'
-                    }`}
+              {/* Three Large Asymmetric Scientific Proofs */}
+              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x hairline-border">
+                {WELLBEING_SOURCES.map((source, idx) => (
+                  <div
+                    key={source.id}
+                    className={`py-8 md:py-0 ${idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
+                      } flex flex-col justify-between space-y-6 group`}
                   >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-[var(--ink-muted)] font-semibold">
-                          {archetype.number}.
-                        </span>
-                        <h3 className="font-display font-bold text-base text-[var(--ink)]">
-                          {archetype.name}
-                        </h3>
+                    <div className="space-y-3">
+                      <div className="font-display font-extrabold text-4xl sm:text-5xl text-[var(--ink)] tracking-tight group-hover:text-[#184635] dark:group-hover:text-teal-400 transition-colors">
+                        {source.metric}
                       </div>
-                      <p className="text-xs text-[var(--ink-muted)] line-clamp-1">
-                        {archetype.tagline}
+                      <p className="text-sm text-[var(--ink)] leading-relaxed">
+                        {source.description}
                       </p>
                     </div>
 
-                    <span
-                      className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border shrink-0 ${archetype.riskBadge.colorClass}`}
-                    >
-                      {archetype.riskBadge.label}
+                    <div className="pt-5 border-t hairline-border flex items-center justify-between text-xs text-[var(--ink-muted)]">
+                      <span>
+                        {source.source_name} ({source.source_year})
+                      </span>
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1 rounded text-[#184635] hover:text-[#103326] dark:text-teal-400 transition flex items-center gap-1 font-semibold"
+                        aria-label={`Buka sumber ${source.source_name}`}
+                      >
+                        <span>Tautan</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* =====================================================
+              3. INDEKS 4 ARKETIPE PERSONA (Interactive Dossier)
+          ===================================================== */}
+          <section id="personas" className="w-full bg-[#D4C3A3] dark:bg-[#0E1013] border-b hairline-border transition-colors">
+            <div className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-10 border-b hairline-border">
+                <div>
+                  <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[var(--ink)] uppercase tracking-tight">
+                    Empat Tipe Pola <br />
+                    <span className="font-editorial italic font-normal tracking-normal lowercase text-stone-700 dark:text-stone-300">
+                      penggunaan layar.
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Archetype Detailed Dossier Card (7 Cols) */}
-            <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl border hairline-border bg-[var(--surface)] shadow-md space-y-6">
-              {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b hairline-border">
-                <div>
-                  <span className="text-xs font-mono text-[#184635] dark:text-teal-400 uppercase tracking-wider block font-semibold">
-                    Profil Tipe {activeArchetype.number}
-                  </span>
-                  <h3 className="font-display font-extrabold text-xl sm:text-2xl uppercase tracking-tight text-[var(--ink)] mt-1">
-                    {activeArchetype.name}
-                  </h3>
-                  <p className="text-xs text-[var(--ink-muted)] mt-1 font-medium">
-                    {activeArchetype.tagline}
-                  </p>
+                  </h2>
                 </div>
-                <span
-                  className={`text-xs font-semibold uppercase px-3 py-1 rounded-full border self-start sm:self-auto ${activeArchetype.riskBadge.colorClass}`}
-                >
-                  {activeArchetype.riskBadge.label}
-                </span>
-              </div>
-
-              {/* Psychological Narrative */}
-              <div className="space-y-2">
-                <h4 className="text-xs font-mono text-[var(--ink-muted)] uppercase tracking-wider font-semibold">
-                  Pola Perilaku &amp; Dampak yang Dirasakan
-                </h4>
-                <p className="text-sm text-[var(--ink)] leading-relaxed">
-                  {activeArchetype.description}
+                <p className="text-sm sm:text-base text-[var(--ink-muted)] max-w-md leading-relaxed font-normal">
+                  Kecerdasan buatan (AI) memetakan kebiasaanmu ke dalam 4 pola umum, agar kamu lebih mudah memahami gaya hidup digitalmu tanpa merasa dihakimi.
                 </p>
               </div>
 
-              {/* Metric Breakdown Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-2xl border hairline-border bg-[var(--bg)]">
-                <div>
-                  <span className="text-[10px] font-mono text-[var(--ink-muted)] uppercase tracking-wider block">
-                    Waktu Layar
-                  </span>
-                  <span className="font-display font-bold text-sm text-[var(--ink)] mt-0.5 block">
-                    {activeArchetype.screenTime}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] font-mono text-[var(--ink-muted)] uppercase tracking-wider block">
-                    Durasi Tidur
-                  </span>
-                  <span className="font-display font-bold text-sm text-[var(--ink)] mt-0.5 block">
-                    {activeArchetype.sleepHours}
-                  </span>
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <span className="text-[10px] font-mono text-[var(--ink-muted)] uppercase tracking-wider block">
-                    Main HP Malam
-                  </span>
-                  <span className="font-display font-bold text-sm text-[var(--ink)] mt-0.5 block">
-                    {activeArchetype.nightScroll}
-                  </span>
-                </div>
-              </div>
+              {/* Interactive Dossier Layout: Selector Left, Rich Card Right */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                {/* Archetype Selector Column (5 Cols) */}
+                <div className="lg:col-span-5 space-y-3">
+                  {ARCHETYPES.map((archetype) => {
+                    const isActive = archetype.id === activeArchetypeId;
+                    return (
+                      <button
+                        key={archetype.id}
+                        type="button"
+                        onClick={() => setActiveArchetypeId(archetype.id)}
+                        className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition-all duration-300 flex items-start justify-between gap-4 ${isActive
+                            ? 'border-[#184635] bg-[#184635]/10 dark:bg-[#184635]/25 shadow-sm'
+                            : 'hairline-border bg-[var(--surface)] hover:border-stone-500 dark:hover:border-stone-700'
+                          }`}
+                      >
+                        <div className="space-y-1">
+                          <h3 className="font-display font-bold text-base text-[var(--ink)]">
+                            {archetype.name}
+                          </h3>
+                          <p className="text-xs text-[var(--ink-muted)] line-clamp-1">
+                            {archetype.tagline}
+                          </p>
+                        </div>
 
-              {/* Recovery Pathway */}
-              <div className="p-4 rounded-2xl border border-[#184635]/30 bg-[#184635]/10 dark:bg-[#184635]/25 space-y-1.5">
-                <div className="flex items-center gap-2 text-[#184635] dark:text-teal-300 font-semibold text-xs">
-                  <Sparkles className="w-4 h-4 shrink-0" />
-                  <span>Saran Langkah Pemulihan 7 Hari</span>
+                        <span
+                          className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border shrink-0 ${archetype.riskBadge.colorClass}`}
+                        >
+                          {archetype.riskBadge.label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="text-xs text-[var(--ink)] leading-relaxed">
-                  {activeArchetype.recoveryFocus}.
-                </p>
-              </div>
 
-              {/* Footer action */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t hairline-border">
-                <span className="text-xs text-[var(--ink-muted)]">
-                  Ingin melihat bagaimana AI menganalisis tipe kebiasaan ini?
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const preset = DEMO_PRESETS.find((p) => p.id === activeArchetype.presetMatchId) || DEMO_PRESETS[0];
-                    setSelectedPreset(preset);
-                  }}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-[#184635] hover:text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 active:scale-95 shadow-sm"
-                >
-                  <span>Lihat Contoh Ini</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =====================================================
-            4. KONSOL EVALUASI CEPAT (< 30 DETIK EVALUASI)
-        ===================================================== */}
-        <section id="demo" className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b hairline-border">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-10 border-b hairline-border">
-            <div>
-              <span className="text-xs font-mono tracking-wider text-[#184635] dark:text-teal-400 uppercase font-semibold block mb-2">
-                03 / Coba Langsung Hasil Analisis
-              </span>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[var(--ink)] uppercase tracking-tight">
-                Tiga Contoh Kasus <br />
-                <span className="font-editorial italic font-normal tracking-normal lowercase text-[#184635] dark:text-teal-400">
-                  pola sehari-hari.
-                </span>
-              </h2>
-            </div>
-            <p className="text-sm sm:text-base text-[var(--ink-muted)] max-w-md leading-relaxed font-normal">
-              Pilih salah satu contoh di bawah ini untuk melihat langsung bagaimana AI menganalisis kebiasaan dan memberi saran pemulihan dalam hitungan detik.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            {DEMO_PRESETS.map((preset, idx) => (
-              <div
-                key={preset.id}
-                className="p-6 sm:p-7 rounded-3xl border hairline-border bg-[var(--surface)] flex flex-col justify-between space-y-6 hover:border-[#184635]/60 transition-all duration-300 group shadow-sm"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-xs font-mono text-[var(--ink-muted)] pb-3 border-b hairline-border">
-                    <span className="font-semibold">CONTOH 0{idx + 1}</span>
-                    <span className="font-bold text-[var(--ink)]">{preset.data.primary_platform}</span>
+                {/* Active Archetype Detailed Dossier Card (7 Cols) */}
+                <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl border hairline-border bg-[var(--surface)] shadow-md space-y-6">
+                  {/* Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b hairline-border">
+                    <div>
+                      <h3 className="font-display font-extrabold text-xl sm:text-2xl uppercase tracking-tight text-[var(--ink)]">
+                        {activeArchetype.name}
+                      </h3>
+                      <p className="text-xs text-[var(--ink-muted)] mt-1 font-medium">
+                        {activeArchetype.tagline}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-xs font-semibold uppercase px-3 py-1 rounded-full border self-start sm:self-auto ${activeArchetype.riskBadge.colorClass}`}
+                    >
+                      {activeArchetype.riskBadge.label}
+                    </span>
                   </div>
 
-                  <h3 className="font-display font-bold text-xl uppercase tracking-tight text-[var(--ink)] mt-5 group-hover:text-[#184635] dark:group-hover:text-teal-400 transition-colors">
-                    {preset.name}
-                  </h3>
+                  {/* Psychological Narrative */}
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-mono text-[var(--ink-muted)] uppercase tracking-wider font-semibold">
+                      Pola Perilaku &amp; Dampak yang Dirasakan
+                    </h4>
+                    <p className="text-sm text-[var(--ink)] leading-relaxed">
+                      {activeArchetype.description}
+                    </p>
+                  </div>
 
-                  <p className="text-xs text-[var(--ink-muted)] mt-1.5 leading-relaxed">
-                    {preset.subtitle}
-                  </p>
-
-                  <div className="mt-6 pt-4 border-t hairline-border text-xs space-y-2">
-                    <div className="flex justify-between items-center text-[var(--ink-muted)]">
-                      <span>Waktu Layar Harian</span>
-                      <span className="font-bold font-mono text-[var(--ink)]">
-                        {preset.data.daily_screen_time_hours} Jam
+                  {/* Metric Breakdown Grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-2xl border hairline-border bg-[var(--bg)]">
+                    <div>
+                      <span className="text-[10px] font-mono text-[var(--ink-muted)] uppercase tracking-wider block">
+                        Waktu Layar
+                      </span>
+                      <span className="font-display font-bold text-sm text-[var(--ink)] mt-0.5 block">
+                        {activeArchetype.screenTime}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center text-[var(--ink-muted)]">
-                      <span>Durasi Tidur</span>
-                      <span className="font-bold font-mono text-[var(--ink)]">{preset.data.sleep_hours} Jam</span>
-                    </div>
-                    <div className="flex justify-between items-center text-[var(--ink-muted)]">
-                      <span>Main HP Larut Malam</span>
-                      <span className="font-bold font-mono text-[var(--ink)]">
-                        {preset.data.late_night_scrolling} / 5
+                    <div>
+                      <span className="text-[10px] font-mono text-[var(--ink-muted)] uppercase tracking-wider block">
+                        Durasi Tidur
+                      </span>
+                      <span className="font-display font-bold text-sm text-[var(--ink)] mt-0.5 block">
+                        {activeArchetype.sleepHours}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center text-[var(--ink-muted)]">
-                      <span>Banyaknya Notifikasi</span>
-                      <span className="font-bold font-mono text-[var(--ink)]">
-                        {preset.data.notifications_per_day} / hari
+                    <div className="col-span-2 sm:col-span-1">
+                      <span className="text-[10px] font-mono text-[var(--ink-muted)] uppercase tracking-wider block">
+                        Main HP Malam
+                      </span>
+                      <span className="font-display font-bold text-sm text-[var(--ink)] mt-0.5 block">
+                        {activeArchetype.nightScroll}
                       </span>
                     </div>
                   </div>
-                </div>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedPreset(preset)}
-                  className="w-full py-3.5 rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-[#184635] hover:text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 active:scale-[0.98] shadow-sm"
-                >
-                  <span>Lihat Hasil Analisis AI</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
+                  {/* Recovery Pathway (Clean without sparkles) */}
+                  <div className="p-4 rounded-2xl border border-[#BAA789] bg-[#E5D7C0] dark:bg-[#161B22] space-y-1.5">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#184635] dark:text-teal-400">
+                      Langkah Pemulihan yang Disarankan
+                    </div>
+                    <p className="text-xs text-[var(--ink)] leading-relaxed">
+                      {activeArchetype.recoveryFocus}.
+                    </p>
+                  </div>
+
+                  {/* Footer action */}
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t hairline-border">
+                    <span className="text-xs text-[var(--ink-muted)]">
+                      Ingin melihat bagaimana AI menganalisis tipe kebiasaan ini?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const preset = DEMO_PRESETS.find((p) => p.id === activeArchetype.presetMatchId) || DEMO_PRESETS[0];
+                        setSelectedPreset(preset);
+                      }}
+                      className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-[#184635] hover:text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 active:scale-95 shadow-sm"
+                    >
+                      <span>Lihat Contoh Ini</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* =====================================================
-            5. MANIFESTO & PRINSIP ETIKA DETOXNET
-        ===================================================== */}
-        <section id="manifesto" className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
-          <div className="p-7 sm:p-12 rounded-3xl border hairline-border bg-[var(--surface)] relative overflow-hidden space-y-6 shadow-sm">
-            <div className="space-y-3 max-w-3xl">
-              <span className="text-xs font-mono tracking-wider text-[#184635] dark:text-teal-400 uppercase font-semibold block">
-                04 / Komitmen &amp; Prinsip Kami
-              </span>
-              <h3 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl uppercase tracking-tight text-[var(--ink)] leading-tight">
-                Gunakan Gadget Lebih Bijak, <br />
-                <span className="font-editorial italic font-normal tracking-normal lowercase text-[#184635] dark:text-teal-400">
-                  tanpa rasa tertekan.
-                </span>
-              </h3>
-              <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed font-normal pt-1">
-                DetoxNet dibuat agar teknologi menjadi alat bantu yang menunjang hidup, bukan sumber stres yang menyita waktu tidurmu. Kami tidak menakut-nakuti, tidak memakai timer yang bikin panik, dan tidak menyalahkanmu jika target detoks terlewat.
-              </p>
             </div>
+          </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-5 border-t hairline-border">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-[#184635] dark:text-teal-400 font-bold text-xs uppercase tracking-wider">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Bukan Vonis Dokter/Medis</span>
+          {/* =====================================================
+              4. EMPAT PILAR KESEJAHTERAAN DIGITAL (Informative Knowledge)
+          ===================================================== */}
+          <section id="pillars" className="w-full bg-[#C8B693] dark:bg-[#151921] border-b hairline-border transition-colors">
+            <div className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-10 border-b hairline-border">
+                <div>
+                  <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[var(--ink)] uppercase tracking-tight">
+                    Empat Hal Penting <br />
+                    <span className="font-editorial italic font-normal tracking-normal lowercase text-[#184635] dark:text-teal-400">
+                      untuk kenyamanan layarmu.
+                    </span>
+                  </h2>
                 </div>
-                <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                  Aplikasi ini adalah cermin untuk mengenali kebiasaan sehari-hari, bukan vonis medis atau pengganti konsultasi dokter/psikolog.
+                <p className="text-sm sm:text-base text-[var(--ink-muted)] max-w-md leading-relaxed font-normal">
+                  Bukan cuma menghitung jam layar, kami membantumu merapikan 4 kebiasaan sehari-hari ini agar tidur lebih nyenyak dan pikiran lebih segar.
                 </p>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-[#184635] dark:text-teal-400 font-bold text-xs uppercase tracking-wider">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Data Tetap di Tanganmu</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                {/* Pilar 1: Kesehatan Tidur */}
+                <div className="p-6 sm:p-7 rounded-3xl border hairline-border bg-[var(--surface)] space-y-4 shadow-sm hover:border-[#184635]/60 transition-all">
+                  <div className="flex items-center justify-between pb-3 border-b hairline-border">
+                    <span className="font-mono font-semibold text-[11px] text-[#184635] dark:text-teal-400 uppercase tracking-wider">
+                      Tidur Nyenyak
+                    </span>
+                    <Moon className="w-4 h-4 text-[#184635] dark:text-teal-400" />
+                  </div>
+                  <h3 className="font-display font-bold text-xl uppercase tracking-tight text-[var(--ink)]">
+                    Tidur Cukup &amp; Tidak Begadang
+                  </h3>
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                    Main HP di kasur sebelum tidur bikin mata melek dan susah mengantuk. Akibatnya, jam tidur berkurang dan pas bangun pagi badan terasa lemas serta kurang bertenaga.
+                  </p>
+                  <div className="pt-3 border-t hairline-border text-xs text-[var(--ink)] space-y-1">
+                    <span className="font-semibold block text-[#184635] dark:text-teal-400">Tips Simpel:</span>
+                    <p className="text-[11px] text-[var(--ink-muted)]">
+                      Letakkan HP agak jauh dari kasur 30 menit sebelum tidur, dan redupkan lampu kamar agar tubuh cepat terlelap santai.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                  Pada Mode Tamu, seluruh data asesmen tetap ada di browsermu sendiri dan tidak pernah kami simpan di server.
-                </p>
-              </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-[#184635] dark:text-teal-400 font-bold text-xs uppercase tracking-wider">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Langkah Nyata &amp; Masuk Akal</span>
+                {/* Pilar 2: Kendali Waktu Layar */}
+                <div className="p-6 sm:p-7 rounded-3xl border hairline-border bg-[var(--surface)] space-y-4 shadow-sm hover:border-[#184635]/60 transition-all">
+                  <div className="flex items-center justify-between pb-3 border-b hairline-border">
+                    <span className="font-mono font-semibold text-[11px] text-[#184635] dark:text-teal-400 uppercase tracking-wider">
+                      Kesehatan Mata
+                    </span>
+                    <Smartphone className="w-4 h-4 text-[#184635] dark:text-teal-400" />
+                  </div>
+                  <h3 className="font-display font-bold text-xl uppercase tracking-tight text-[var(--ink)]">
+                    Mata Segar &amp; Tidak Cepat Lelah
+                  </h3>
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                    Terlalu lama menatap layar membuat kita jarang berkedip. Mata jadi cepat perih, kering, dan kepala pusing karena otot mata bekerja terlalu keras tanpa istirahat.
+                  </p>
+                  <div className="pt-3 border-t hairline-border text-xs text-[var(--ink)] space-y-1">
+                    <span className="font-semibold block text-[#184635] dark:text-teal-400">Tips Simpel:</span>
+                    <p className="text-[11px] text-[var(--ink-muted)]">
+                      Terapkan jeda 20-20-20: setiap 20 menit menatap layar, istirahatkan mata dengan melihat benda jauh selama 20 detik.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                  Rencana detoks 7 hari dirancang santai dan bertahap untuk mahasiswa maupun pekerja, tanpa larangan ekstrem.
-                </p>
+
+                {/* Pilar 3: Stabilitas Fokus */}
+                <div className="p-6 sm:p-7 rounded-3xl border hairline-border bg-[var(--surface)] space-y-4 shadow-sm hover:border-[#184635]/60 transition-all">
+                  <div className="flex items-center justify-between pb-3 border-b hairline-border">
+                    <span className="font-mono font-semibold text-[11px] text-[#184635] dark:text-teal-400 uppercase tracking-wider">
+                      Fokus Belajar &amp; Kerja
+                    </span>
+                    <Brain className="w-4 h-4 text-[#184635] dark:text-teal-400" />
+                  </div>
+                  <h3 className="font-display font-bold text-xl uppercase tracking-tight text-[var(--ink)]">
+                    Konsentrasi Terjaga &amp; Tidak Mudah Buyar
+                  </h3>
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                    Setiap kali ada bunyi denting atau getaran notifikasi, fokus kita langsung pecah. Saat perhatian teralihkan ke HP, butuh waktu lama bagi otak untuk bisa konsentrasi kembali.
+                  </p>
+                  <div className="pt-3 border-t hairline-border text-xs text-[var(--ink)] space-y-1">
+                    <span className="font-semibold block text-[#184635] dark:text-teal-400">Tips Simpel:</span>
+                    <p className="text-[11px] text-[var(--ink-muted)]">
+                      Matikan notifikasi yang kurang penting, dan jadwalkan waktu khusus (misal saat istirahat siang) untuk mengecek dan membalas chat.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Pilar 4: Ketenangan Pikiran */}
+                <div className="p-6 sm:p-7 rounded-3xl border hairline-border bg-[var(--surface)] space-y-4 shadow-sm hover:border-[#184635]/60 transition-all">
+                  <div className="flex items-center justify-between pb-3 border-b hairline-border">
+                    <span className="font-mono font-semibold text-[11px] text-[#184635] dark:text-teal-400 uppercase tracking-wider">
+                      Pikiran Tenang
+                    </span>
+                    <HeartPulse className="w-4 h-4 text-[#184635] dark:text-teal-400" />
+                  </div>
+                  <h3 className="font-display font-bold text-xl uppercase tracking-tight text-[var(--ink)]">
+                    Bebas Stres &amp; Tidak Khawatir Ketinggalan Info
+                  </h3>
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                    Terus-menerus scrolling media sosial sering membuat kita cemas, membandingkan diri dengan orang lain, dan pikiran jadi capek sendiri tanpa disadari.
+                  </p>
+                  <div className="pt-3 border-t hairline-border text-xs text-[var(--ink)] space-y-1">
+                    <span className="font-semibold block text-[#184635] dark:text-teal-400">Tips Simpel:</span>
+                    <p className="text-[11px] text-[var(--ink-muted)]">
+                      Bisukan akun yang bikin gelisah, kurangi buka berita heboh sebelum tidur, dan luangkan waktu santai jalan-jalan atau kumpul bersama teman tanpa sibuk buka HP.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
+          </section>
 
-            <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-                <ShieldCheck className="w-4 h-4 text-[#184635] dark:text-teal-400 shrink-0" />
-                <span>Mendukung gaya hidup seimbang antara dunia digital dan dunia nyata.</span>
+          {/* =====================================================
+              5. MANIFESTO & PRINSIP ETIKA DETOXNET
+          ===================================================== */}
+          <section id="manifesto" className="w-full bg-[#D4C3A3] dark:bg-[#0E1013] transition-colors">
+            <div className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+              <div className="p-7 sm:p-12 rounded-3xl border hairline-border bg-[var(--surface)] relative overflow-hidden space-y-6 shadow-sm">
+                <div className="space-y-3 max-w-3xl">
+                  <h3 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl uppercase tracking-tight text-[var(--ink)] leading-tight">
+                    Gunakan Gadget Lebih Bijak, <br />
+                    <span className="font-editorial italic font-normal tracking-normal lowercase text-[#184635] dark:text-teal-400">
+                      tanpa rasa tertekan.
+                    </span>
+                  </h3>
+                  <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed font-normal pt-1">
+                    DetoxNet dibuat agar teknologi menjadi alat bantu yang menunjang hidup, bukan sumber stres yang menyita waktu tidurmu. Kami tidak menakut-nakuti, tidak memakai timer yang bikin panik, dan tidak menyalahkanmu jika target detoks terlewat.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-5 border-t hairline-border">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-[#184635] dark:text-teal-400 font-bold text-xs uppercase tracking-wider">
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Bukan Vonis Dokter/Medis</span>
+                    </div>
+                    <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                      Aplikasi ini adalah cermin untuk mengenali kebiasaan sehari-hari, bukan vonis medis atau pengganti konsultasi dokter/psikolog.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-[#184635] dark:text-teal-400 font-bold text-xs uppercase tracking-wider">
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Data Tetap di Tanganmu</span>
+                    </div>
+                    <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                      Pada Mode Tamu, seluruh data asesmen tetap ada di browsermu sendiri dan tidak pernah kami simpan di server.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-[#184635] dark:text-teal-400 font-bold text-xs uppercase tracking-wider">
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Langkah Nyata &amp; Masuk Akal</span>
+                    </div>
+                    <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                      Rencana detoks 7 hari dirancang santai dan bertahap untuk mahasiswa maupun pekerja, tanpa larangan ekstrem.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
+                    <ShieldCheck className="w-4 h-4 text-[#184635] dark:text-teal-400 shrink-0" />
+                    <span>Mendukung gaya hidup seimbang antara dunia digital dan dunia nyata.</span>
+                  </div>
+                  <a
+                    href="/assessment"
+                    className="px-8 py-3.5 rounded-full bg-[#184635] hover:bg-[#103326] text-white font-display font-bold text-xs uppercase tracking-wider transition-all shrink-0 active:scale-95 shadow-sm text-center"
+                  >
+                    Mulai Kenali Kebiasaanmu
+                  </a>
+                </div>
               </div>
-              <a
-                href="/assessment"
-                className="px-8 py-3.5 rounded-full bg-[#184635] hover:bg-[#103326] text-white font-display font-bold text-xs uppercase tracking-wider transition-all shrink-0 active:scale-95 shadow-sm text-center"
-              >
-                Mulai Kenali Kebiasaanmu
-              </a>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Footer berada di dalam lembaran tirai */}
-        <Footer />
-      </div>
-    </main>
+          {/* Footer berada di dalam lembaran tirai */}
+          <Footer />
+        </div>
+      </main>
 
-    {/* Modal Evaluasi Skenario Demo */}
-    <DemoModal preset={selectedPreset} onClose={() => setSelectedPreset(null)} />
-  </div>
-);
+      {/* Modal Evaluasi Skenario Demo */}
+      <DemoModal preset={selectedPreset} onClose={() => setSelectedPreset(null)} />
+    </div>
+  );
 }
