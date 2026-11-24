@@ -47,13 +47,6 @@ export function TornPaperDivider({
         preserveAspectRatio="none"
         className={`w-full ${heightClass} block`}
       >
-        <defs>
-          <filter id={`paper-roughness-${variant}`} x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-
         {/* 1. Solid Top Background Rect (light/dark adaptive via CSS variables) */}
         {topFillColor && (
           <rect
@@ -87,7 +80,6 @@ export function TornPaperDivider({
         <path
           d={selected.fill}
           className="fill-[var(--paper-bottom)] dark:fill-[var(--paper-bottom-dark)] transition-colors duration-300"
-          filter={`url(#paper-roughness-${variant})`}
         />
       </svg>
     </div>

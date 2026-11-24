@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { TornPaperDivider } from '@/components/ui/TornPaperDivider';
@@ -141,14 +141,19 @@ export default function HomePage() {
   // Slider state for screen time visual
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [scrollY, setScrollY] = useState<number>(0);
+  const heroContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let ticking = false;
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          setScrollY(window.scrollY);
+          if (heroContentRef.current) {
+            const currentY = window.scrollY;
+            if (currentY <= 550) {
+              heroContentRef.current.style.opacity = String(Math.max(0, 1 - currentY / 450));
+            }
+          }
           ticking = false;
         });
         ticking = true;
@@ -156,7 +161,6 @@ export default function HomePage() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -204,10 +208,8 @@ export default function HomePage() {
 
           {/* Hero Content Container: Balanced optical centering with generous bottom breathing room */}
           <div
+            ref={heroContentRef}
             className="max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-12 relative z-10 my-auto pt-24 sm:pt-28 pb-28 sm:pb-36 lg:pb-40 flex flex-col justify-center will-change-transform"
-            style={{
-              opacity: Math.max(0, 1 - scrollY / 450),
-            }}
           >
             {/* Monolithic Typography & Single Clear CTA */}
             <div className="max-w-2xl space-y-4 sm:space-y-5">
