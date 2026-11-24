@@ -12,7 +12,8 @@ Dokumen ini adalah panduan wajib bagi AI Coding Agent dalam membangun proyek **D
   1. **Monorepo Wajib:** Seluruh kode *frontend*, *backend*, *machine learning*, dan skema database berada dalam **satu repository GitHub**.
   2. **Tanpa Template Jadi:** Dilarang menyalin *template* web utuh. Semua komponen UI dibangun kustom dengan **Tailwind CSS** (boleh primitif ringan: `lucide-react`, `recharts`).
   3. **Kode Mudah Dijelaskan:** Seluruh 3 anggota tim wajib bisa menjelaskan kode dan model AI saat final. Tulis kode modular dan bersih, beri komentar singkat pada logika AI/algoritma utama, hindari *over-engineering*.
-  4. **Keamanan Data:** Jangan pernah mengekspos `GEMINI_API_KEY` atau `SUPABASE_SERVICE_ROLE_KEY` di *client*. `NEXT_PUBLIC_*` hanya untuk URL & Anon Key Supabase serta URL API. Jangan commit `.env`; sediakan `.env.example`.
+  4. **Keamanan Data:** Jangan pernah mengekspos `GEMINI_API_KEY` atau secret key di *client*. `NEXT_PUBLIC_*` hanya untuk URL API publik. Jangan commit `.env`; sediakan `.env.example`.
+  5. **Infrastruktur & Penyimpanan:** Menggunakan **PostgreSQL mandiri (Docker)**, **BUKAN Supabase**. Deployment menggunakan **Docker & Docker Compose di VPS**, bukan serverless/PaaS proprietary.
 
 ### Prinsip Etika (wajib tercermin di UI)
 - DetoxNet adalah **alat refleksi diri, bukan alat diagnosis medis**. Tampilkan disclaimer singkat di halaman hasil, dashboard, dan footer.
@@ -29,7 +30,7 @@ Agar ketiga anggota (dan AI Coding Agent masing-masing) bisa bekerja **secara pa
 | :--- | :--- | :--- | :--- |
 | **Anggota 1 — AI/ML & Backend Lead** | Dataset, training model, FastAPI, Gemini + fallback, deploy API, `model_card.md` | `ml/**`, `apps/api/**`, `docs/model_card.md` | `feat/ai-*` atau `feat/api-*` |
 | **Anggota 2 — Frontend UI/UX & Experience** | Design system, Layout, Landing, Multi-step Assessment, Focus Timer, Export Kartu, Video Demo | `apps/web/src/app/page.tsx`, `apps/web/src/app/assessment/**`, `apps/web/src/app/focus/**`, `apps/web/src/components/layout/**`, `apps/web/src/components/ui/**`, `apps/web/src/data/**`, `apps/web/src/app/globals.css`, `tailwind.config.*` | `feat/ui-*` |
-| **Anggota 3 — Database, Auth & Core Integration** | Supabase schema + RLS, Auth, Guest/DB Storage, API Client, Dashboard, What-If Simulator, Coach, Settings, User Testing, Deploy Vercel | `supabase/**`, `apps/web/src/lib/**`, `apps/web/src/app/auth/**`, `apps/web/src/app/dashboard/**`, `apps/web/src/app/coach/**`, `apps/web/src/app/settings/**`, `apps/web/src/components/charts/**`, `docs/user_testing.md` | `feat/data-*` atau `feat/app-*` |
+| **Anggota 3 — Database, Auth & Core Integration** | PostgreSQL schema, Auth, Guest/DB Storage, API Client, Dashboard, What-If Simulator, Coach, Settings, User Testing, Deploy VPS Docker | `docker/**`, `apps/web/src/lib/**`, `apps/web/src/app/auth/**`, `apps/web/src/app/dashboard/**`, `apps/web/src/app/coach/**`, `apps/web/src/app/settings/**`, `apps/web/src/components/charts/**`, `docs/user_testing.md` | `feat/data-*` atau `feat/app-*` |
 
 ### Aturan Kolaborasi Git & Anti-Konflik (Wajib Dipatuhi Agent)
 1. **Jangan mengedit folder milik anggota lain** tanpa instruksi eksplisit dari developer. Jika butuh perubahan lintas folder (mis. komponen UI baru atau perubahan kontrak API), catat kebutuhan tersebut agar dikoordinasikan terlebih dahulu.
@@ -51,8 +52,9 @@ detoxnet/
 ├── README.md                 # Instalasi, arsitektur, metodologi ML & disclaimer untuk juri
 ├── .env.example              # Daftar variabel lingkungan (tanpa nilai rahasia)
 ├── .gitignore                # Abaikan .env & ml/dataset/*.csv, JANGAN abaikan apps/api/app/models/*.joblib
-├── supabase/                 # [Anggota 3]
-│   └── schema.sql            # Skema, constraint, RLS policy idempoten, trigger
+├── docker/                   # [Anggota 3] Konfigurasi Docker & database
+│   └── postgres/init.sql     # Skema PostgreSQL (users, profiles, assessments, detox_plans, daily_logs)
+├── docker-compose.yml        # Orchestration multi-container (web, api, db) untuk local dev & VPS deploy
 ├── docs/
 │   ├── model_card.md         # [Anggota 1] Penjelasan asal data/label, centroid, metrik, batasan model
 │   └── user_testing.md       # [Anggota 3 + Tim] Hasil uji pengguna (SUS, kutipan, perbaikan)
@@ -61,7 +63,7 @@ detoxnet/
 │   │   ├── src/
 │   │   │   ├── app/          # Landing/Assessment/Focus [A2] | Auth/Dashboard/Coach/Settings [A3]
 │   │   │   ├── components/   # layout & ui [A2] | charts [A3]
-│   │   │   ├── lib/          # [A3] types.ts, mockApi.ts, api.ts, supabase.ts, storage.ts, date.ts
+│   │   │   ├── lib/          # [A3] types.ts, mockApi.ts, api.ts, storage.ts, date.ts
 │   │   │   └── data/         # [A2] Preset data demo + konten statistik bersumber
 │   │   └── package.json
 │   └── api/                  # [Anggota 1] Backend & AI Inference: Python FastAPI
@@ -102,7 +104,7 @@ detoxnet/
 - **What-If Simulator:**
   - **Debounce** pemanggilan `/simulate` (sekitar 250 ms) agar slider tidak membanjiri API.
   - Terapkan **auto-clamping** pada slider: jika pengguna menurunkan `daily_screen_time_hours` di bawah `social_media_hours`, otomatis turunkan `social_media_hours` mengikuti nilainya (dan jika `social_media_hours` dinaikkan melebihi `daily_screen_time_hours`, naikkan `daily_screen_time_hours` atau batasi nilai maksimumnya) agar tidak pernah memicu error validasi `422`.
-- **Zona Waktu Check-in & Streak:** Saat menyimpan *daily check-in* ke Supabase atau `localStorage`, **selalu kirim tanggal lokal perangkat** dalam format `YYYY-MM-DD` (berbasis `Intl.DateTimeFormat` lokal, bukan `toISOString().slice(0, 10)` yang memakai UTC) agar check-in pukul 00.00--06.59 WIB tidak tercatat di hari kemarin.
+- **Zona Waktu Check-in & Streak:** Saat menyimpan *daily check-in* ke database (PostgreSQL) atau `localStorage`, **selalu kirim tanggal lokal perangkat** dalam format `YYYY-MM-DD` (berbasis `Intl.DateTimeFormat` lokal, bukan `toISOString().slice(0, 10)` yang memakai UTC) agar check-in pukul 00.00--06.59 WIB tidak tercatat di hari kemarin.
 - **Pengaturan & Privasi (`/settings`):** Sediakan halaman `/settings` yang memuat toggle Mode Malam (Dark Mode), informasi Mode Guest, serta tombol **"Hapus semua data saya"** dengan dialog konfirmasi.
 - **Aksesibilitas:** semua kontrol punya label, fokus terlihat, kontras teks $\ge 4.5:1$, status risiko selalu disertai **ikon + teks** (bukan hanya warna), hormati `prefers-reduced-motion`.
 - Jangan simpan token/kunci rahasia di `localStorage`; Guest hanya menyimpan hasil analisis & progres.
@@ -141,10 +143,10 @@ detoxnet/
 - Jalankan **sanity check** otomatis di akhir `train_model.py`: (a) uji monotonisitas perbaikan kebiasaan (`delta_score > 0`), (b) uji 3 preset demo menghasilkan level risiko sesuai ekspektasi.
 - Dokumentasikan secara jujur sumber dataset (asli vs hibrida/sintetis) dan asal label `wellbeing_score` di `docs/model_card.md` (lihat `rancangan.md` Bagian 3).
 
-### Database (`Supabase`)
-- PostgreSQL via Supabase dengan **RLS aktif di setiap tabel**; setiap tabel punya policy `select`, `insert`, dan (jika perlu) `update`/`delete` berbasis `auth.uid()`.
-- Skema ada di `supabase/schema.sql` dan **wajib idempoten** (gunakan `drop policy if exists` sebelum `create policy` dan `drop trigger if exists` sebelum `create trigger`) agar dapat dijalankan ulang dari nol tanpa error.
-- Profil dibuat otomatis lewat *trigger* saat user mendaftar.
+### Database & Deployment (`PostgreSQL, Docker, & VPS`)
+- Database menggunakan **PostgreSQL 16 mandiri** yang dijalankan via Docker (`docker/postgres/init.sql`), **bukan Supabase**.
+- Skema mencakup tabel `users`, `profiles`, `assessments`, `detox_plans`, dan `daily_logs` dengan relasi foreign key, validasi constraint ketat, dan trigger pembuatan profil otomatis.
+- Deployment menggunakan **VPS (Virtual Private Server)** dengan arsitektur multi-container Docker Compose (`web`, `api`, `db`) sehingga seluruh sistem mandiri, terisolasi, portabel, dan tidak bergantung pada vendor cloud pihak ketiga.
 
 ### Testing Minimum
 - `pytest`: validasi schema (nilai di luar rentang & `social_media_hours > daily_screen_time_hours` ditolak), `ml_service` (output dalam rentang 0--100, risk level & override sesuai ambang, uji monotonisitas `/simulate`, uji 3 preset demo), dan fallback plan untuk 4 persona.
