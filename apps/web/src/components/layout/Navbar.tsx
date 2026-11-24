@@ -43,19 +43,19 @@ export function Navbar() {
 
   // Dynamic classes based on scroll state
   const navContainerClasses = isScrolled
-    ?'bg-[#F5EFE3]/90 dark:bg-[#15181C]/90 backdrop-blur-md border-b border-[#DAC8B0]/80 shadow-xs text-[#241D17] dark:text-[#F5EFE6]'
+    ? 'bg-[#F5EFE3]/90 dark:bg-[#15181C]/95 backdrop-blur-md border-b border-[#DAC8B0]/80 dark:border-[#2D3540] shadow-xs text-[#241D17] dark:text-white'
     : 'bg-stone-950/25 backdrop-blur-sm border-b border-white/10 text-white';
 
   const brandTextClasses = isScrolled ? 'text-[#241D17] dark:text-white' : 'text-white';
   const iconBorderClasses = isScrolled
-      ? 'border-[#184635]/30 text-[#184635] dark:text-teal-400 bg-white/70 dark:bg-stone-800 shadow-xs'
-      : 'border-white/30 text-white bg-white/10';
+    ? 'border-[#184635]/30 text-[#184635] dark:border-teal-400/40 dark:text-teal-400 bg-white/70 dark:bg-[#1D222A] shadow-xs'
+    : 'border-white/30 text-white bg-white/10';
   const navLinkClasses = isScrolled
-      ? 'text-[#574738] hover:text-[#184635] dark:text-stone-300 dark:hover:text-teal-400 font-medium'
-      : 'text-stone-200 hover:text-white font-medium';
+    ? 'text-[#574738] hover:text-[#184635] dark:text-stone-300 dark:hover:text-teal-300 font-medium'
+    : 'text-stone-200 hover:text-white font-medium';
   const ctaClasses = isScrolled
-      ? 'bg-[#184635] text-white hover:bg-[#103326] shadow-sm'
-      : 'bg-white text-stone-950 hover:bg-stone-100 shadow-md';
+    ? 'bg-[#184635] text-white hover:bg-[#103326] shadow-sm'
+    : 'bg-white text-stone-950 hover:bg-stone-100 shadow-md';
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${navContainerClasses}`}>
@@ -95,9 +95,10 @@ export function Navbar() {
           {/* Link Masuk / Akun */}
           <a
             href="/auth"
-            className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${isScrolled
-                  ? 'border-transparent text-[#574738] hover:text-[#184635] hover:bg-[#E5D6BD]/50 dark:hover:bg-stone-800'
-                  : 'border-white/20 text-stone-200 hover:text-white hover:bg-white/10'
+            className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${
+              isScrolled
+                ? 'border-transparent text-[#574738] hover:text-[#184635] hover:bg-[#E5D6BD]/50 dark:text-stone-300 dark:hover:text-teal-400 dark:hover:bg-stone-800'
+                : 'border-white/20 text-stone-200 hover:text-white hover:bg-white/10'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -108,13 +109,14 @@ export function Navbar() {
           <button
             type="button"
             onClick={toggleDarkMode}
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 ${isScrolled
-                  ? 'border border-[#DAC8B0] bg-[#EFE7D8]/80 text-[#241D17] hover:border-[#184635]/50 shadow-xs'
-                  : 'border border-white/20 bg-black/30 text-white hover:bg-black/50'
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 ${
+              isScrolled
+                ? 'border border-[#DAC8B0] bg-[#EFE7D8]/80 text-[#241D17] dark:border-white/15 dark:bg-white/10 dark:text-amber-300 dark:hover:bg-white/15 hover:border-[#184635]/50 shadow-xs'
+                : 'border border-white/20 bg-black/30 text-white hover:bg-black/50'
             }`}
             aria-label="Toggle tema gelap"
           >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#241D17] dark:text-stone-300" />}
           </button>
 
           {/* CTA Button without decorative arrow */}
@@ -129,12 +131,13 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              isScrolled ? 'border-[#DAC8B0] text-[#241D17]' : 'border-white/20 text-white'
+            className={`md:hidden p-2 rounded-lg border transition-colors ${
+              isScrolled ? 'border-[#DAC8B0] text-[#241D17] dark:border-stone-700 dark:text-stone-200' : 'border-white/20 text-white'
             }`}
-          aria-label="Menu navigasi"
+            aria-label="Menu navigasi"
           >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
       </div>
     </div>
 

@@ -24,10 +24,20 @@ export function TornPaperDivider({
 }: TornPaperDividerProps) {
   const selected = TORN_PATHS[variant] || TORN_PATHS.variant1;
 
+  // We bind custom CSS properties for dynamic light/dark colors so Tailwind v4 can style them statically
+  const dynamicStyles = {
+    '--paper-top': topFillColor || 'transparent',
+    '--paper-top-dark': darkTopFillColor || topFillColor || 'transparent',
+    '--paper-bottom': fillColor,
+    '--paper-bottom-dark': darkFillColor || fillColor,
+  } as React.CSSProperties;
+
   return (
     <div
-      className={`w-full overflow-hidden leading-none select-none pointer-events-none relative z-20 ${flip ? 'rotate-180 -mb-1' : '-mt-1'
-        } ${className}`}
+      style={dynamicStyles}
+      className={`w-full overflow-hidden leading-none select-none pointer-events-none relative z-20 ${
+        flip ? 'rotate-180 -mb-1' : '-mt-1'
+      } ${className}`}
       aria-hidden="true"
     >
       <svg
@@ -42,15 +52,14 @@ export function TornPaperDivider({
           </filter>
         </defs>
 
-        {/* 1. Solid Top Background Rect to prevent any background leak through */}
+        {/* 1. Solid Top Background Rect (light/dark adaptive via CSS variables) */}
         {topFillColor && (
           <rect
             x="0"
             y="0"
             width="1440"
             height="48"
-            fill={topFillColor}
-            className={darkTopFillColor ? `dark:fill-[${darkTopFillColor}]` : ''}
+            className="fill-[var(--paper-top)] dark:fill-[var(--paper-top-dark)] transition-colors duration-300"
           />
         )}
 
@@ -58,25 +67,24 @@ export function TornPaperDivider({
         <path
           d={selected.edge}
           fill="none"
-          stroke="rgba(0, 0, 0, 0.14)"
+          stroke="rgba(0, 0, 0, 0.15)"
           strokeWidth="3.5"
-          className="dark:stroke-black/50"
+          className="dark:stroke-black/60 transition-colors duration-300"
         />
 
-        {/* 3. Highlight fiber line along the tear edge (clean paper fibers) */}
+        {/* 3. Highlight fiber line along the tear edge */}
         <path
           d={selected.edge}
           fill="none"
           stroke="rgba(255, 255, 255, 0.55)"
           strokeWidth="1.5"
-          className="dark:stroke-white/15"
+          className="dark:stroke-white/10 transition-colors duration-300"
         />
 
-        {/* 4. Main torn paper body that covers the bottom portion */}
+        {/* 4. Main torn paper body that covers the bottom portion (light/dark adaptive via CSS variables) */}
         <path
           d={selected.fill}
-          fill={fillColor}
-          className={darkFillColor ? `dark:fill-[${darkFillColor}]` : ''}
+          className="fill-[var(--paper-bottom)] dark:fill-[var(--paper-bottom-dark)] transition-colors duration-300"
           filter={`url(#paper-roughness-${variant})`}
         />
       </svg>
