@@ -1,12 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Compass, Moon, Sun, ArrowUpRight, Menu, X, User } from 'lucide-react';
-import { apiClient } from '@/lib/api';
+import { Compass, Moon, Sun, Menu, X, User } from 'lucide-react';
 
 export function Navbar() {
   const [isDark, setIsDark] = useState<boolean>(false);
-  const [apiStatus, setApiStatus] = useState<string>('Privasi Lokal');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
 
@@ -28,19 +26,6 @@ export function Navbar() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
 
-    apiClient
-      .checkHealth()
-      .then((res) => {
-        if (res.status === 'ok') {
-          setApiStatus(res.models_loaded ? 'Mesin AI Siap' : 'Aktif');
-        } else {
-          setApiStatus('Privasi Lokal');
-        }
-      })
-      .catch(() => {
-        setApiStatus('Privasi Lokal');
-      });
-
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -56,9 +41,9 @@ export function Navbar() {
     }
   };
 
-  // Kelas dinamis berdasarkan posisi scroll
+  // Dynamic classes based on scroll state
   const navContainerClasses = isScrolled
-    ? 'bg-[var(--bg)]/95 backdrop-blur-md border-b hairline-border shadow-sm text-[var(--ink)]'
+    ? 'bg-[var(--bg)]/95 backdrop-blur-md border-b hairline-border shadow-xs text-[var(--ink)]'
     : 'bg-stone-950/20 backdrop-blur-sm border-b border-white/10 text-white';
 
   const brandTextClasses = isScrolled ? 'text-[var(--ink)]' : 'text-white';
@@ -68,9 +53,6 @@ export function Navbar() {
   const navLinkClasses = isScrolled
     ? 'text-[var(--ink-muted)] hover:text-[#1D4A38] dark:hover:text-teal-400 font-medium'
     : 'text-stone-200 hover:text-white font-medium';
-  const badgeClasses = isScrolled
-    ? 'border hairline-border bg-[var(--surface)] text-[var(--ink-muted)]'
-    : 'border border-white/20 bg-black/40 text-stone-100';
   const ctaClasses = isScrolled
     ? 'bg-[#1D4A38] text-white hover:bg-[#15382B]'
     : 'bg-white text-stone-950 hover:bg-stone-100 shadow-md';
@@ -110,15 +92,6 @@ export function Navbar() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-3 shrink-0">
-          {/* Status badge */}
-          <div className={`hidden lg:flex items-center gap-2 text-[11px] font-mono px-3 py-1 rounded-full transition-colors ${badgeClasses}`}>
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span>{apiStatus}</span>
-          </div>
-
           {/* Link Masuk / Akun */}
           <a
             href="/auth"
@@ -146,13 +119,12 @@ export function Navbar() {
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          {/* CTA Button */}
+          {/* CTA Button without decorative arrow */}
           <a
             href="/assessment"
-            className={`hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-full transition-all duration-300 active:scale-95 ${ctaClasses}`}
+            className={`hidden sm:inline-flex items-center px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-full transition-all duration-300 active:scale-95 ${ctaClasses}`}
           >
             <span>Cek Kebiasaan</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
 
           {/* Mobile menu button */}
@@ -214,10 +186,9 @@ export function Navbar() {
             <a
               href="/assessment"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-3 rounded-xl bg-[#184635] text-white font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-[#184635] text-white font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center"
             >
               <span>Cek Kebiasaan Layarmu</span>
-              <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
         </div>

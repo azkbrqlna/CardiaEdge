@@ -155,13 +155,7 @@ export function DemoModal({ preset, onClose }: DemoModalProps) {
             Ingin mengecek kebiasaan layarmu sendiri?
           </span>
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 sm:flex-none px-5 py-2.5 rounded-full border hairline-border hover:bg-[var(--bg)] font-display font-bold text-xs uppercase tracking-wider transition-all"
-            >
-              Tutup
-            </button>
+
             <a
               href="/assessment"
               className="flex-1 sm:flex-none px-6 py-2.5 rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-[#184635] hover:text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 active:scale-95 shadow-sm"

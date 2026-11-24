@@ -3,13 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { DemoModal } from '@/components/ui/DemoModal';
-import { DEMO_PRESETS, DemoPreset } from '@/data/demoPresets';
 import { WELLBEING_SOURCES } from '@/data/sources';
 import {
-  ArrowUpRight,
-  Compass,
-  ExternalLink,
   CheckCircle2,
   ShieldCheck,
   Moon,
@@ -111,36 +106,35 @@ const ARCHETYPES: ArchetypeDetail[] = [
 // Screen time narrative scenes for full-bleed hero using converted WebP images
 const SCREENTIME_SLIDES = [
   {
-    id: 'night-scroll',
-    tag: 'Kebiasaan Malam',
-    title: 'Scrolling HP Sebelum Tidur',
-    description: 'Menatap layar terang di tempat tidur bikin mata lelah dan menunda rasa kantuk alami berjam-jam.',
-    imageUrl: '/images/screentime/night-scroll.webp',
-    alt: 'Seseorang menatap layar smartphone di dalam kegelapan kamar tidur sambil mengucek mata lelah',
-    highlightMetric: '42.8% Pengguna Mengalami Susah Tidur',
+    id: 'child-tablet',
+    tag: 'Kebiasaan Layar Sejak Dini',
+    title: 'Menatap Layar Tablet Seharian',
+    description: 'Paparan gawai sejak dini tanpa jeda istirahat membuat mata lelah dan membatasi gerak aktif di dunia nyata.',
+    imageUrl: '/images/screentime/child-tablet.webp',
+    alt: 'Anak kecil sedang fokus memainkan tablet di atas meja',
+    highlightMetric: 'Rata-rata 7.7 Jam Waktu Layar Harian di Indonesia',
   },
   {
-    id: 'screen-fatigue',
-    tag: 'Durasi Layar Seharian',
-    title: 'Fokus Terlalu Lama di Layar',
-    description: 'Menatap layar tanpa jeda menguras energi dan konsentrasi belajar maupun bekerja.',
-    imageUrl: '/images/screentime/screen-fatigue.webp',
-    alt: 'Anak dan remaja menatap layar smartphone dengan penuh konsentrasi',
-    highlightMetric: 'Rata-rata 8.5 Jam Waktu Layar Harian di Indonesia',
+    id: 'cafe-scroll',
+    tag: 'Refleks di Waktu Luang',
+    title: 'Scrolling di Sela Waktu Santai',
+    description: 'Membuka media sosial saat jeda istirahat atau minum kopi sering membuat kita larut dan lupa waktu.',
+    imageUrl: '/images/screentime/cafe-scroll.webp',
+    alt: 'Seseorang menyentuh layar smartphone di samping cangkir kopi',
+    highlightMetric: '1 dari 7 Remaja Mengalami Beban Layar Berlebih',
   },
   {
-    id: 'couch-scroll',
-    tag: 'Waktu Luang & Hiburan',
-    title: 'Maraton Nonton & Binge Scrolling',
-    description: 'Rebahan santai sambil scrolling sering membuat kita lupa waktu dan menunda istirahat.',
-    imageUrl: '/images/screentime/couch-scroll.webp',
-    alt: 'Seseorang bersantai di sofa sambil asyik menonton konten di tablet',
-    highlightMetric: 'Rencana 7 Hari Membantu Pikiran Lebih Tenang',
+    id: 'phone-social',
+    tag: 'Distraksi Belajar & Kerja',
+    title: 'Notifikasi yang Memecah Konsentrasi',
+    description: 'Denting pesan dan linimasa tanpa henti membuat perhatian kita mudah buyar dari tugas yang sedang dikerjakan.',
+    imageUrl: '/images/screentime/phone-social.webp',
+    alt: 'Seseorang memegang smartphone di atas meja belajar dengan buku catatan',
+    highlightMetric: '48% Mengalami Gangguan Kualitas Tidur',
   },
 ];
 
 export default function HomePage() {
-  const [selectedPreset, setSelectedPreset] = useState<DemoPreset | null>(null);
   const [activeArchetypeId, setActiveArchetypeId] = useState<string>('doomscroller');
 
   // Slider state for screen time visual
@@ -176,8 +170,6 @@ export default function HomePage() {
   const activeArchetype =
     ARCHETYPES.find((a) => a.id === activeArchetypeId) || ARCHETYPES[0];
 
-  const currentSlide = SCREENTIME_SLIDES[activeSlideIndex];
-
   return (
     <div className="flex-1 flex flex-col min-h-screen bg-[var(--bg)] text-[var(--ink)] selection:bg-[#1D4A38] selection:text-white transition-colors">
       <Navbar />
@@ -191,13 +183,14 @@ export default function HomePage() {
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {/* Background Rotating Images: Firmly anchored at top (No downward translation to avoid top gap) */}
+          {/* Background Rotating Images */}
           <div className="absolute inset-0 pointer-events-none">
             {SCREENTIME_SLIDES.map((slide, index) => (
               <div
                 key={slide.id}
-                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
-                  }`}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                  index === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+                }`}
                 style={{ transitionProperty: 'opacity, transform' }}
               >
                 <img
@@ -209,14 +202,14 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Hero Content Container: Fades gently as bottom section rises (With generous top breathing room below navbar) */}
+          {/* Hero Content Container */}
           <div
-            className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-10 pt-36 sm:pt-40 md:pt-44 pb-16 md:pb-20 flex flex-col lg:flex-row lg:items-end justify-between gap-10 will-change-transform"
+            className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-10 pt-36 sm:pt-40 md:pt-44 pb-16 md:pb-20 flex flex-col justify-end will-change-transform"
             style={{
               opacity: Math.max(0, 1 - scrollY / 450),
             }}
           >
-            {/* Left Column: Monolithic White & Serif Typography with Crisp Text Shadows */}
+            {/* Monolithic Typography & Single Clear CTA */}
             <div className="max-w-2xl space-y-6">
               <h1 className="font-display font-extrabold uppercase text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.4rem] tracking-tight leading-[0.98] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)]">
                 Kenali <br />
@@ -233,52 +226,14 @@ export default function HomePage() {
                 HP bisa mencatat berapa jam kita menatap layar, tapi tidak tahu seberapa lelah pikiran kita. DetoxNet membantumu melihat kebiasaan digital sehari-hari dan merapikan waktu istirahat secara bertahap, tanpa rasa tertekan.
               </p>
 
-              {/* Action Buttons */}
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              {/* Single Clear Primary Action */}
+              <div className="pt-2">
                 <a
                   href="/assessment"
-                  className="px-8 py-3.5 rounded-full bg-white text-stone-950 font-display font-bold text-xs uppercase tracking-wider hover:bg-stone-100 transition-all duration-300 flex items-center justify-center gap-2 shadow-xl active:scale-[0.98]"
+                  className="inline-flex px-8 py-3.5 rounded-full bg-white text-stone-950 font-display font-bold text-xs uppercase tracking-wider hover:bg-stone-100 transition-all duration-300 shadow-xl active:scale-[0.98]"
                 >
                   <span>Cek Kebiasaan Layarmu</span>
-                  <ArrowUpRight className="w-4 h-4 text-stone-950" />
                 </a>
-
-                <a
-                  href="#personas"
-                  className="px-7 py-3.5 rounded-full border border-white/50 hover:border-white hover:bg-white/15 text-white font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 backdrop-blur-md active:scale-[0.98] shadow-md"
-                >
-                  <Compass className="w-4 h-4 text-white" />
-                  <span>Jelajahi Pola Kebiasaan</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Right Column: Floating Scene Switcher Pill & Caption */}
-            <div className="hidden lg:flex flex-col items-end gap-3 z-20 pb-4">
-              <div className="bg-stone-950/60 backdrop-blur-md border border-white/20 px-5 py-3.5 rounded-2xl text-white text-right space-y-1 shadow-2xl max-w-xs">
-                <span className="text-[10px] font-mono tracking-wider text-emerald-300 uppercase block font-semibold">
-                  {currentSlide.tag}
-                </span>
-                <span className="text-xs font-semibold text-white block">
-                  {currentSlide.title}
-                </span>
-                <span className="text-[11px] text-stone-200 block line-clamp-2">
-                  {currentSlide.description}
-                </span>
-              </div>
-
-              {/* Slide Navigation Dots */}
-              <div className="flex items-center gap-2">
-                {SCREENTIME_SLIDES.map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setActiveSlideIndex(i)}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${i === activeSlideIndex ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
-                      }`}
-                    aria-label={`Pindah ke scene ${i + 1}`}
-                  />
-                ))}
               </div>
             </div>
           </div>
@@ -314,8 +269,9 @@ export default function HomePage() {
                 {WELLBEING_SOURCES.map((source, idx) => (
                   <div
                     key={source.id}
-                    className={`py-8 md:py-0 ${idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
-                      } flex flex-col justify-between space-y-6 group`}
+                    className={`py-8 md:py-0 ${
+                      idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
+                    } flex flex-col justify-between space-y-6 group`}
                   >
                     <div className="space-y-3">
                       <div className="font-display font-extrabold text-4xl sm:text-5xl text-[var(--ink)] tracking-tight group-hover:text-[#184635] dark:group-hover:text-teal-400 transition-colors">
@@ -326,19 +282,18 @@ export default function HomePage() {
                       </p>
                     </div>
 
-                    <div className="pt-5 border-t hairline-border flex items-center justify-between text-xs text-[var(--ink-muted)]">
-                      <span>
-                        {source.source_name} ({source.source_year})
+                    <div className="pt-5 border-t hairline-border flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-[var(--ink-muted)]">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                        Sumber Resmi:
                       </span>
                       <a
                         href={source.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1 rounded text-[#184635] hover:text-[#103326] dark:text-teal-400 transition flex items-center gap-1 font-semibold"
-                        aria-label={`Buka sumber ${source.source_name}`}
+                        className="font-medium underline decoration-stone-400 dark:decoration-stone-600 underline-offset-4 hover:text-[#184635] dark:hover:text-teal-400 transition-colors"
+                        title={`Buka rujukan resmi ${source.source_name}`}
                       >
-                        <span>Tautan</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        {source.source_name} ({source.source_year})
                       </a>
                     </div>
                   </div>
@@ -377,10 +332,11 @@ export default function HomePage() {
                         key={archetype.id}
                         type="button"
                         onClick={() => setActiveArchetypeId(archetype.id)}
-                        className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition-all duration-300 flex items-start justify-between gap-4 ${isActive
+                        className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition-all duration-300 flex items-start justify-between gap-4 ${
+                          isActive
                             ? 'border-[#184635] bg-[#184635]/10 dark:bg-[#184635]/25 shadow-sm'
                             : 'hairline-border bg-[var(--surface)] hover:border-stone-500 dark:hover:border-stone-700'
-                          }`}
+                        }`}
                       >
                         <div className="space-y-1">
                           <h3 className="font-display font-bold text-base text-[var(--ink)]">
@@ -466,24 +422,6 @@ export default function HomePage() {
                     <p className="text-xs text-[var(--ink)] leading-relaxed">
                       {activeArchetype.recoveryFocus}.
                     </p>
-                  </div>
-
-                  {/* Footer action */}
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t hairline-border">
-                    <span className="text-xs text-[var(--ink-muted)]">
-                      Ingin melihat bagaimana AI menganalisis tipe kebiasaan ini?
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const preset = DEMO_PRESETS.find((p) => p.id === activeArchetype.presetMatchId) || DEMO_PRESETS[0];
-                        setSelectedPreset(preset);
-                      }}
-                      className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-[#184635] hover:text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 active:scale-95 shadow-sm"
-                    >
-                      <span>Lihat Contoh Ini</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
                   </div>
                 </div>
               </div>
@@ -623,10 +561,10 @@ export default function HomePage() {
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 text-[#184635] dark:text-teal-400 font-bold text-xs uppercase tracking-wider">
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>Bukan Vonis Dokter/Medis</span>
+                      <span>Bukan Vonis Medis</span>
                     </div>
                     <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                      Aplikasi ini adalah cermin untuk mengenali kebiasaan sehari-hari, bukan vonis medis atau pengganti konsultasi dokter/psikolog.
+                      Aplikasi ini adalah cermin untuk mengenali kebiasaan sehari-hari, bukan diagnosis medis atau pengganti konsultasi dokter/psikolog.
                     </p>
                   </div>
 
@@ -671,9 +609,6 @@ export default function HomePage() {
           <Footer />
         </div>
       </main>
-
-      {/* Modal Evaluasi Skenario Demo */}
-      <DemoModal preset={selectedPreset} onClose={() => setSelectedPreset(null)} />
     </div>
   );
 }
