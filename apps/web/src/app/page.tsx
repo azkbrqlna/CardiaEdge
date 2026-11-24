@@ -146,6 +146,24 @@ export default function HomePage() {
   // Slider state for screen time visual
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [scrollY, setScrollY] = useState<number>(0);
+
+  useEffect(() => {
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setScrollY(window.scrollY);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     if (isPaused) return;
@@ -166,52 +184,62 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* =====================================================
-            1. HERO STAGE (Pinned / Sticky behind the curtain)
+            1. HERO STAGE (Multi-Plane Parallax Scroll)
         ===================================================== */}
         <section
           className="sticky top-0 h-screen min-h-[620px] max-h-[960px] w-full z-0 flex items-center overflow-hidden"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {/* Background Rotating Images with Crossfade */}
-          {SCREENTIME_SLIDES.map((slide, index) => (
-            <div
-              key={slide.id}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                index === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
-              }`}
-              style={{ transitionProperty: 'opacity, transform' }}
-            >
-              <img
-                src={slide.imageUrl}
-                alt={slide.alt}
-                className="w-full h-full object-cover object-center brightness-[0.70]"
-              />
-            </div>
-          ))}
+          {/* Parallax Background Layer (drifts down at 0.4x scroll speed + subtle slow zoom) */}
+          <div
+            className="absolute inset-0 pointer-events-none will-change-transform"
+            style={{
+              transform: `translate3d(0, ${scrollY * 0.4}px, 0) scale(${1 + scrollY * 0.0003})`,
+            }}
+          >
+            {SCREENTIME_SLIDES.map((slide, index) => (
+              <div
+                key={slide.id}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                  index === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+                }`}
+                style={{ transitionProperty: 'opacity, transform' }}
+              >
+                <img
+                  src={slide.imageUrl}
+                  alt={slide.alt}
+                  className="w-full h-full object-cover object-center brightness-[0.72] contrast-[1.05]"
+                />
+              </div>
+            ))}
 
-          {/* Left-to-Right Darkening Overlay for Pristine Typography Contrast */}
-          <div className="absolute inset-0 bg-gradient-to-r from-stone-950/92 via-stone-950/70 to-stone-950/30 pointer-events-none z-10" />
+            {/* Natural atmospheric grade - tanpa lapisan overlay gelap buatan yang tebal */}
+            <div className="absolute inset-0 bg-stone-950/25 pointer-events-none" />
+          </div>
 
-          {/* Bottom Vignette for Dramatic Cinematic Finish */}
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-stone-950/60 to-transparent pointer-events-none z-10" />
-
-          {/* Hero Content Container */}
-          <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-20 pt-24 pb-20 md:pt-28 md:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
-            {/* Left Column: Monolithic White & Serif Typography (Exact Reference Style) */}
+          {/* Hero Content Container (Parallax floating at 0.18x speed with smooth fade) */}
+          <div
+            className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-20 pt-24 pb-20 md:pt-28 md:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10 will-change-transform"
+            style={{
+              transform: `translate3d(0, ${scrollY * 0.18}px, 0)`,
+              opacity: Math.max(0, 1 - scrollY / 600),
+            }}
+          >
+            {/* Left Column: Monolithic White & Serif Typography with Crisp Text Shadows */}
             <div className="max-w-2xl space-y-6">
-              <h1 className="font-display font-extrabold uppercase text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.4rem] tracking-tight leading-[0.98] text-white">
+              <h1 className="font-display font-extrabold uppercase text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.4rem] tracking-tight leading-[0.98] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)]">
                 Menyelami <br />
-                <span className="font-editorial italic font-normal tracking-tight text-emerald-200/90 lowercase">
+                <span className="font-editorial italic font-normal tracking-tight text-emerald-200 lowercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   kebiasaan layar,
                 </span> <br />
                 Menemukan <br />
-                <span className="font-editorial italic font-normal tracking-tight text-stone-300 lowercase">
+                <span className="font-editorial italic font-normal tracking-tight text-stone-200 lowercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   kejernihan hidup.
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-stone-200/90 leading-relaxed font-normal pt-1 max-w-xl">
+              <p className="text-base sm:text-lg text-white/95 leading-relaxed font-normal pt-1 max-w-xl drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]">
                 Gawai mencatat durasi layarmu secara angka tanpa memahami kelelahan batinmu. DetoxNet membedah pola interaksi digital lewat pembelajaran mesin untuk memandumu menata ulang ritme istirahat tanpa rasa bersalah.
               </p>
 
@@ -219,7 +247,7 @@ export default function HomePage() {
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 <a
                   href="#demo"
-                  className="px-8 py-3.5 rounded-full bg-white text-stone-950 font-display font-bold text-xs uppercase tracking-wider hover:bg-stone-100 transition-all duration-300 flex items-center justify-center gap-2 shadow-lg active:scale-[0.98]"
+                  className="px-8 py-3.5 rounded-full bg-white text-stone-950 font-display font-bold text-xs uppercase tracking-wider hover:bg-stone-100 transition-all duration-300 flex items-center justify-center gap-2 shadow-xl active:scale-[0.98]"
                 >
                   <span>Mulai Evaluasi Mandiri</span>
                   <ArrowUpRight className="w-4 h-4 text-stone-950" />
@@ -227,7 +255,7 @@ export default function HomePage() {
 
                 <a
                   href="#demo"
-                  className="px-7 py-3.5 rounded-full border border-white/40 hover:border-white hover:bg-white/10 text-white font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 backdrop-blur-sm active:scale-[0.98]"
+                  className="px-7 py-3.5 rounded-full border border-white/50 hover:border-white hover:bg-white/15 text-white font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 backdrop-blur-md active:scale-[0.98] shadow-md"
                 >
                   <Compass className="w-4 h-4 text-white" />
                   <span>Uji Skenario Demo (&lt; 30 Detik)</span>
@@ -235,7 +263,7 @@ export default function HomePage() {
               </div>
 
               {/* Privacy Assurance */}
-              <div className="pt-1 flex items-center gap-2.5 text-xs text-stone-300">
+              <div className="pt-1 flex items-center gap-2.5 text-xs text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">
                 <Lock className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                 <span>Privasi Penuh: Data Mode Tamu tersimpan 100% lokal di browsermu tanpa pengiriman ke server.</span>
               </div>
@@ -243,14 +271,14 @@ export default function HomePage() {
 
             {/* Right Column: Floating Scene Switcher Pill & Caption */}
             <div className="hidden lg:flex flex-col items-end gap-3 z-20 pb-4">
-              <div className="bg-stone-950/70 backdrop-blur-md border border-white/15 px-5 py-3.5 rounded-2xl text-white text-right space-y-1 shadow-lg max-w-xs">
+              <div className="bg-stone-950/60 backdrop-blur-md border border-white/20 px-5 py-3.5 rounded-2xl text-white text-right space-y-1 shadow-2xl max-w-xs">
                 <span className="text-[10px] font-mono tracking-wider text-emerald-300 uppercase block font-semibold">
                   {currentSlide.tag}
                 </span>
                 <span className="text-xs font-semibold text-white block">
                   {currentSlide.title}
                 </span>
-                <span className="text-[11px] text-stone-300 block line-clamp-2">
+                <span className="text-[11px] text-stone-200 block line-clamp-2">
                   {currentSlide.description}
                 </span>
               </div>
@@ -263,7 +291,7 @@ export default function HomePage() {
                     type="button"
                     onClick={() => setActiveSlideIndex(i)}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
-                      i === activeSlideIndex ? 'w-8 bg-white' : 'w-2.5 bg-white/40 hover:bg-white/70'
+                      i === activeSlideIndex ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
                     }`}
                     aria-label={`Pindah ke scene ${i + 1}`}
                   />

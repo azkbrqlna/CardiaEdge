@@ -9,10 +9,13 @@ Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk
 * **Konsep:** *"Warm Cinematic Editorial & Botanical Calm"*
 * **Prinsip Utama:** *"Produk Nyata yang Berempati & Berbobot Sinematik"*
   * Antarmuka didesain sebagai produk digital yang hidup, tenang, dan siap pakai secara profesional, bukan prototipe perlombaan yang dipenuhi label teknis atau stempel kompetisi.
-  * **Hero Full-Bleed Photographic Background & Curtain Sheet Overlap:**
+  * **Hero Full-Bleed Photographic Background & Multi-Plane Parallax Motion:**
     * Bagian atas hero menggunakan latar belakang fotografi sinematik resolusi tinggi yang berganti dinamis (*auto-crossfade*), menggambarkan spektrum kebiasaan layar nyata (gulir larut malam di kamar tidur, kelelahan layar meja kerja, hingga pemulihan membaca tanpa gawai).
-    * **Tipografi Putih Kontras Tinggi (Awwwards Editorial Style):** Judul utama ditempatkan langsung di atas latar belakang foto gelap hangat (*warm moody photography*) dengan kontras teks putih bersih (`#FFFFFF`) dan aksen italic serif editorial yang anggun.
-    * **Interaksi Tirai Menutup (*Curtain Reveal / Sheet Overlap*):** Hero disematkan sebagai panggung latar belakang (`sticky top-0 h-screen z-0`). Saat pengguna menggulir (*scrolling*), lembaran kanvas Warm Linen (`#F6F4EF`) yang menaungi Audit Ilmiah dan bagian selanjutnya meluncur naik secara bertahap (`relative z-10 rounded-t-[2.5rem] md:rounded-t-[4rem] shadow-[0_-30px_80px_rgba(0,0,0,0.35)]`) seakan menutupi bagian hero secara elegan dan fisik, tanpa adanya efek kabur gradien buatan yang kotor.
+    * **Bukan Overlay Gelap Buatan, Melainkan Parallax Sejati:** Foto tampil jernih, alami, dan kaya tanpa ditutupi oleh lapisan gradien hitam pekat (*no muddy heavy overlay*). Keterbacaan teks dicapai melalui pencahayaan optis alami dan bayangan teks tajam (`drop-shadow`).
+    * **Kedalaman Gerak Parallax Multi-Bidang (*Multi-Plane Parallax Depth*):**
+      * Latar belakang foto bergerak pada kecepatan 40% scroll (`translate3d(0, scrollY * 0.4px, 0) scale(1 + scrollY * 0.0003)`), menghadirkan ilusi kedalaman 3 dimensi yang taktil.
+      * Teks judul dan elemen aksi melayang secara mandiri pada kecepatan 18% scroll (`translate3d(0, scrollY * 0.18px, 0)` dengan *gentle fade-out* seiring scroll).
+      * Lembaran kanvas Warm Linen di bawahnya meluncur naik di atas bidang hero dengan kecepatan normal (1.0x), menutup panggung hero secara alami saat pengguna menyelami data ilmiah.
     * **Navbar Adaptif Berpindah Mode:** Saat di puncak hero, navbar berlatar transparan kaca gelap dengan teks putih. Saat lembaran tirai meluncur naik melewati 40px scroll, navbar bertransisi mulus menjadi bilah kaca linen frosted dengan kontras teks gelap yang kokoh.
 * **Karakter Visual:** Sinematik, hangat, berbobot, ilmiah, dan berempati.
 
@@ -54,10 +57,10 @@ Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk
 
 ## 4. Perilaku Hero Sinematik & Interaksi
 
-1. **Full-Bleed Screen-Time Carousel (Hero Background):**
+1. **Full-Bleed Screen-Time Carousel with Scroll-Driven Parallax:**
    - Menggunakan transisi *crossfade* otomatis (interval 4.5 detik) dengan kontrol navigasi indikator slide dan tombol manual.
-   - Dilengkapi *vignette & darkening overlay* horizontal untuk menjaga rasio kontras teks $\ge 4.5:1$ (WCAG AA).
-   - Memiliki efek tirai fisik (*Curtain Sheet Overlap*): Hero `sticky top-0 h-screen z-0` dipadukan dengan lembaran konten `relative z-10 rounded-t-[2.5rem] md:rounded-t-[4rem] shadow-[0_-30px_80px_rgba(0,0,0,0.35)]` yang meluncur naik menutupi hero saat digulir.
+   - Mengusung **Parallax multi-plane**: Background bergerak 0.4x scroll dengan slow zoom, teks hero melayang 0.18x scroll, dan lembaran konten bawah naik 1.0x scroll.
+   - Menghindari lapisan overlay gelap tebal; kejernihan foto dipertahankan dengan filter optis alami dan text shadow tajam.
    - Navbar beradaptasi dinamis: transparan di puncak hero, lalu frosted linen solid saat lembaran tirai menggulir menutupi hero.
 2. **Auto-Clamping Slider:** Pada *What-If Simulator*, jika slider `daily_screen_time_hours` diturunkan melewati `social_media_hours`, otomatis geser `social_media_hours` ke bawah agar form tidak pernah mengirim payload tidak valid (`422`).
 3. **Debounce:** Pemanggilan simulasi API di-debounce 250 ms untuk menjaga responsivitas tanpa membanjiri server.
