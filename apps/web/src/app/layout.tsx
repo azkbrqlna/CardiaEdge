@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans, Syne, Playfair_Display } from 'next/font/google';
+import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import './globals.css';
 
 const syne = Syne({
@@ -43,6 +44,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${syne.variable} ${playfair.variable} ${plusJakartaSans.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] overflow-x-clip">
+        <SmoothScroll />
         {children}
       </body>
     </html>
