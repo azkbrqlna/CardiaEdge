@@ -9,14 +9,14 @@ Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk
 * **Konsep:** *"Warm Cinematic Editorial & Botanical Calm"*
 * **Prinsip Utama:** *"Produk Nyata yang Berempati & Berbobot Sinematik"*
   * Antarmuka didesain sebagai produk digital yang hidup, tenang, dan siap pakai secara profesional, bukan prototipe perlombaan yang dipenuhi label teknis atau stempel kompetisi.
-  * **Hero Full-Bleed Photographic Background & Multi-Plane Parallax Motion:**
+  * **Hero Full-Bleed Photographic Background & Pure Flat Parallax Motion:**
     * Bagian atas hero menggunakan latar belakang fotografi sinematik resolusi tinggi yang berganti dinamis (*auto-crossfade*), menggambarkan spektrum kebiasaan layar nyata (gulir larut malam di kamar tidur, kelelahan layar meja kerja, hingga pemulihan membaca tanpa gawai).
-    * **Bukan Overlay Gelap Buatan, Melainkan Parallax Sejati:** Foto tampil jernih, alami, dan kaya tanpa ditutupi oleh lapisan gradien hitam pekat (*no muddy heavy overlay*). Keterbacaan teks dicapai melalui pencahayaan optis alami dan bayangan teks tajam (`drop-shadow`).
-    * **Kedalaman Gerak Parallax Multi-Bidang (*Multi-Plane Parallax Depth*):**
-      * Latar belakang foto bergerak pada kecepatan 40% scroll (`translate3d(0, scrollY * 0.4px, 0) scale(1 + scrollY * 0.0003)`), menghadirkan ilusi kedalaman 3 dimensi yang taktil.
-      * Teks judul dan elemen aksi melayang secara mandiri pada kecepatan 18% scroll (`translate3d(0, scrollY * 0.18px, 0)` dengan *gentle fade-out* seiring scroll).
-      * Lembaran kanvas Warm Linen di bawahnya meluncur naik di atas bidang hero dengan kecepatan normal (1.0x), menutup panggung hero secara alami saat pengguna menyelami data ilmiah.
-    * **Navbar Adaptif Berpindah Mode:** Saat di puncak hero, navbar berlatar transparan kaca gelap dengan teks putih. Saat lembaran tirai meluncur naik melewati 40px scroll, navbar bertransisi mulus menjadi bilah kaca linen frosted dengan kontras teks gelap yang kokoh.
+    * **Desain Rata Murni (Tanpa Bentuk Overlay / Sheet Drawer):** Tidak menggunakan lengkungan kartu melayang (*no rounded sheet*), tidak menggunakan bayangan tebal kartu melayang (*no floating box-shadow*), tidak menggunakan pegangan tirai (*no pull-tab*), dan tanpa lapisan film gelap buatan (*no artificial dark tint*).
+    * **Efek Parallax Murni (*Pure Flat Parallax Scroll*):**
+      * Latar belakang foto bergerak pada kecepatan 0.45x scroll (`translate3d(0, scrollY * 0.45px, 0)`), menciptakan ilusi kedalaman ruang 3 dimensi yang taktil.
+      * Teks judul dan elemen aksi melayang halus (0.2x scroll) dan memudar perlahan seiring scroll.
+      * Section berikutnya (Audit Ilmiah) naik secara alami dengan batas arsitektural rata yang bersih (`border-t hairline-border`), melintasi panggung hero dengan kedalaman optis murni tanpa terkesan seperti modal/overlay buatan.
+    * **Navbar Adaptif Berpindah Mode:** Saat di puncak hero, navbar berlatar transparan kaca gelap dengan teks putih. Saat section bawah menggulir naik melewati 40px scroll, navbar bertransisi mulus menjadi bilah kaca linen frosted dengan kontras teks gelap yang kokoh.
 * **Karakter Visual:** Sinematik, hangat, berbobot, ilmiah, dan berempati.
 
 ---

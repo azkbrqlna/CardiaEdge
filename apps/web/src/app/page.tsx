@@ -209,20 +209,17 @@ export default function HomePage() {
                 <img
                   src={slide.imageUrl}
                   alt={slide.alt}
-                  className="w-full h-full object-cover object-center brightness-[0.72] contrast-[1.05]"
+                  className="w-full h-full object-cover object-center brightness-[0.75] contrast-[1.05]"
                 />
               </div>
             ))}
-
-            {/* Natural atmospheric grade - tanpa lapisan overlay gelap buatan yang tebal */}
-            <div className="absolute inset-0 bg-stone-950/25 pointer-events-none" />
           </div>
 
-          {/* Hero Content Container (Parallax floating at 0.18x speed with smooth fade) */}
+          {/* Hero Content Container (Parallax floating at 0.2x speed with smooth fade) */}
           <div
-            className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-20 pt-24 pb-20 md:pt-28 md:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10 will-change-transform"
+            className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-10 pt-24 pb-20 md:pt-28 md:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10 will-change-transform"
             style={{
-              transform: `translate3d(0, ${scrollY * 0.18}px, 0)`,
+              transform: `translate3d(0, ${scrollY * 0.2}px, 0)`,
               opacity: Math.max(0, 1 - scrollY / 600),
             }}
           >
@@ -308,17 +305,11 @@ export default function HomePage() {
         </section>
 
         {/* =====================================================
-            CURTAIN SHEET CONTAINER
-            Meluncur naik secara fisik menutupi hero sinematik saat scroll
+            2. SECTION KONTEN BERIKUTNYA (Pure Flat Parallax Transition)
         ===================================================== */}
-        <div className="relative z-10 bg-[var(--bg)] rounded-t-[2.5rem] md:rounded-t-[3.5rem] shadow-[0_-30px_80px_rgba(0,0,0,0.35)] border-t border-stone-200/80 dark:border-stone-800 -mt-12 md:-mt-16 pt-8 md:pt-12">
-          {/* Visual Pull Tab / Sheet Handle */}
-          <div className="w-full flex justify-center pb-8">
-            <div className="w-12 h-1.5 rounded-full bg-stone-300 dark:bg-stone-700 transition-colors" />
-          </div>
-
+        <div className="relative z-10 bg-[var(--bg)] border-t hairline-border">
           {/* =====================================================
-              2. AUDIT ILMIAH MONOGRAPH (Section "Mengapa Penting")
+              AUDIT ILMIAH MONOGRAPH (Section "Mengapa Penting")
           ===================================================== */}
         <section id="evidence" className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b hairline-border">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
