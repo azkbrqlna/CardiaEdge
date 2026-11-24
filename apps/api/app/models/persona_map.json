@@ -1,0 +1,68 @@
+{
+  "cluster_to_persona_id": {
+    "0": 1,
+    "3": 2,
+    "2": 4,
+    "1": 3
+  },
+  "personas": {
+    "1": {
+      "name": "Late-Night Doomscroller",
+      "tagline": "Disrupsi Sirkadian & Paparan Blue-Light Larut Malam",
+      "summary": "Pola penggunaan layar intensif di tempat tidur yang menekan melatonin dan memotong fase pemulihan tidur."
+    },
+    "2": {
+      "name": "Notification Chaser",
+      "tagline": "Atensi Terfragmentasi & Keterikatan Respons Cepat",
+      "summary": "Pemeriksaan gawai secara kompulsif akibat denting notifikasi dan dorongan Fear of Missing Out (FOMO)."
+    },
+    "3": {
+      "name": "Digital Overwhelmed",
+      "tagline": "Beban Kognitif Tinggi & Kejenuhan Layar Kumulatif",
+      "summary": "Waktu layar harian sangat panjang yang memicu kelelahan mental, stres konstan, dan batas kerja yang kabur."
+    },
+    "4": {
+      "name": "Mindful Navigator",
+      "tagline": "Keseimbangan Sadar & Batas Digital yang Terjaga",
+      "summary": "Penggunaan teknologi dengan batasan sehat, waktu istirahat teratur, dan tingkat stres yang terkontrol."
+    }
+  },
+  "raw_centroids": {
+    "0": {
+      "daily_screen_time_hours": 2.129394091136705,
+      "social_media_hours": 1.2964446670005008,
+      "sleep_hours": 6.8109664496745115,
+      "late_night_scrolling": 4.328993490235353,
+      "fomo_score": 3.7826740110165247,
+      "stress_level": 4.28042063094642,
+      "notifications_per_day": 37.53680520781172
+    },
+    "1": {
+      "daily_screen_time_hours": 4.32087967644085,
+      "social_media_hours": 2.7359453993933265,
+      "sleep_hours": 6.649241658240648,
+      "late_night_scrolling": 3.1253791708796763,
+      "fomo_score": 5.556117290192113,
+      "stress_level": 5.537917087967644,
+      "notifications_per_day": 75.04600606673408
+    },
+    "2": {
+      "daily_screen_time_hours": 2.293611357586513,
+      "social_media_hours": 1.423070097604259,
+      "sleep_hours": 7.626708074534161,
+      "late_night_scrolling": 1.4161490683229814,
+      "fomo_score": 3.906832298136646,
+      "stress_level": 3.9614019520851818,
+      "notifications_per_day": 41.255102040816325
+    },
+    "3": {
+      "daily_screen_time_hours": 6.859143968871595,
+      "social_media_hours": 4.518677042801556,
+      "sleep_hours": 6.244228274967575,
+      "late_night_scrolling": 2.979247730220493,
+      "fomo_score": 6.6705577172503245,
+      "stress_level": 6.636835278858626,
+      "notifications_per_day": 150.42671854734112
+    }
+  }
+}

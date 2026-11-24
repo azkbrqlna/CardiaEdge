@@ -8,11 +8,14 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- 1. USERS & PROFILES (Pengganti Supabase Auth di Docker Lokal)
 CREATE TABLE IF NOT EXISTS public.users (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  email TEXT UNIQUE NOT NULL,
+  email TEXT NOT NULL,
   password_hash TEXT NOT NULL,
-  full_name TEXT NOT NULL,
+  full_name TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
+
+-- Email unik tanpa memandang huruf besar/kecil (sesuai rancangan.md §6)
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx ON public.users (lower(email));
 
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID REFERENCES public.users(id) ON DELETE CASCADE PRIMARY KEY,

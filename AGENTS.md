@@ -1,204 +1,224 @@
 # AGENTS.md — Instruksi Pengembangan DetoxNet (Techcomfest 2027)
 
-Dokumen ini adalah panduan wajib bagi AI Coding Agent dalam membangun proyek **DetoxNet** oleh **tim beranggotakan 3 orang**. Patuhi seluruh arsitektur, aturan teknis, pembagian kepemilikan folder, dan batasan lomba di bawah ini sebelum menulis atau mengubah kode. Jika ada konflik antara dokumen ini dan `rancangan.md`, **`rancangan.md` menang untuk kontrak data/API**, sedangkan dokumen ini menang untuk gaya kode, UI, dan proses kerja tim.
+Dokumen ini adalah panduan wajib bagi AI Coding Agent dalam membangun proyek **DetoxNet** oleh **tim beranggotakan 3 orang**. Baca seluruhnya sebelum menulis atau mengubah kode.
+
+### Hierarki Sumber Kebenaran (jika ada konflik)
+| Topik | Dokumen yang menang |
+| :--- | :--- |
+| Visual: token warna, tipografi, komponen, gerak | `DESIGN.md` |
+| Kontrak data: API, skema DB, tipe, alur pengguna, roadmap | `rancangan.md` |
+| Gaya kode, proses kerja, kepemilikan folder, aturan keamanan | `AGENTS.md` (dokumen ini) |
+
+Jika perlu mengubah kontrak/token, **ubah dokumen sumbernya terlebih dahulu**, beri tahu 2 anggota lain, baru ubah kode.
 
 ---
 
 ## 1. Konteks Proyek & Aturan Lomba
-- **Nama Proyek:** DetoxNet — *AI-Powered Digital Wellbeing & Detox Companion*
-- **Kompetisi:** Web Application Competition Techcomfest 2027 (Sub-Tema 3: *Smart Lifestyle & Digital Wellbeing* — SDG 3).
-- **Bahasa Antarmuka:** Bahasa Indonesia (seluruh teks UI, pesan error, dan output Gemini). Nama kode, variabel, dan komentar teknis boleh Bahasa Inggris.
+- **Proyek:** DetoxNet — *AI-Powered Digital Wellbeing & Detox Companion*.
+- **Kompetisi:** Web Application Competition Techcomfest 2027, Sub-Tema 3 *Smart Lifestyle & Digital Wellbeing* (SDG 3). Batas submit: **18 Des 2026 23.59 WIB** (target internal: 17 Des malam).
+- **Bahasa Antarmuka:** Bahasa Indonesia (UI, pesan error, output Gemini). Nama kode/variabel/komentar teknis boleh Bahasa Inggris.
 - **Aturan Kritis Rulebook:**
-  1. **Monorepo Wajib:** Seluruh kode *frontend*, *backend*, *machine learning*, dan skema database berada dalam **satu repository GitHub**.
-  2. **Tanpa Template Jadi:** Dilarang menyalin *template* web utuh. Semua komponen UI dibangun kustom dengan **Tailwind CSS** (boleh primitif ringan: `lucide-react`, `recharts`).
-  3. **Kode Mudah Dijelaskan:** Seluruh 3 anggota tim wajib bisa menjelaskan kode dan model AI saat final. Tulis kode modular dan bersih, beri komentar singkat pada logika AI/algoritma utama, hindari *over-engineering*.
-  4. **Keamanan Data:** Jangan pernah mengekspos `GEMINI_API_KEY` atau secret key di *client*. `NEXT_PUBLIC_*` hanya untuk URL API publik. Jangan commit `.env`; sediakan `.env.example`.
-  5. **Infrastruktur & Penyimpanan:** Menggunakan **PostgreSQL mandiri (Docker)**, **BUKAN Supabase**. Deployment menggunakan **Docker & Docker Compose di VPS**, bukan serverless/PaaS proprietary.
+  1. **Monorepo Wajib:** frontend, backend, ML, skema DB, dan konfigurasi deploy dalam **satu repository GitHub**.
+  2. **Tanpa Template Jadi:** dilarang menyalin template web utuh. UI dibangun kustom dengan **Tailwind CSS** (primitif ringan diizinkan: `lucide-react`, `recharts`).
+  3. **Kode Mudah Dijelaskan:** ketiga anggota harus bisa menjelaskan kode dan model AI saat final. Kode modular, komentar singkat pada logika AI/algoritma, hindari *over-engineering*.
+  4. **Keamanan Data:** jangan ekspos `GEMINI_API_KEY`, `AUTH_SECRET`, atau kredensial DB di client. `NEXT_PUBLIC_*` hanya untuk nilai publik. Jangan commit `.env`; sediakan `.env.example`.
+  5. **Infrastruktur:** **PostgreSQL 16 mandiri (Docker)**, **BUKAN Supabase**. Deploy dengan **Docker Compose di VPS**, bukan serverless/PaaS proprietary.
 
 ### Prinsip Etika (wajib tercermin di UI)
-- DetoxNet adalah **alat refleksi diri, bukan alat diagnosis medis**. Tampilkan disclaimer singkat di halaman hasil, dashboard, dan footer.
-- Jika `risk_level = Severe` atau `show_professional_help = true`, tampilkan kartu ajakan mencari bantuan profesional (psikolog/konselor kampus/layanan kesehatan jiwa setempat). Jangan menggunakan bahasa menakut-nakuti atau melabeli pengguna ("kecanduan parah"). Gunakan bahasa suportif ("pola yang perlu perhatian").
-- Mode Guest: data **tidak dikirim/disimpan ke server**, hanya di `localStorage`. Backend `/analyze` dan `/simulate` bersifat *stateless* dan tidak melakukan *logging* isi input. Tampilkan banner info singkat pada mode Guest bahwa data tersimpan lokal di browser ini dan tidak otomatis berpindah saat login/mendaftar akun.
+- DetoxNet adalah **alat refleksi diri, bukan alat diagnosis medis**. Tampilkan disclaimer di hasil, dashboard, dan footer.
+- Jika `risk_level = Severe` atau `show_professional_help = true`, tampilkan `ProfessionalHelpCard`. Gunakan bahasa suportif ("pola yang perlu perhatian"), jangan melabeli ("kecanduan parah"), jangan menakut-nakuti.
+- **Mode Guest:** data hanya di `localStorage`, tidak dikirim ke database. Tampilkan banner bahwa data tersimpan lokal di browser ini dan tidak otomatis pindah saat membuat akun.
+- Backend AI (`/analyze`, `/simulate`) **stateless** dan **tidak mencatat isi input** ke log.
+- Tanpa *dark pattern*: tanpa hitungan mundur menekan, tanpa notifikasi agresif, tanpa *streak shaming*.
 
 ---
 
-## 2. Pembagian Peran Tim (3 Orang) & Kepemilikan Folder
+## 2. Arsitektur Ringkas
 
-Agar ketiga anggota (dan AI Coding Agent masing-masing) bisa bekerja **secara paralel tanpa *merge conflict***, patuhi batas kepemilikan folder berikut:
+```text
+Browser ──HTTPS──> Caddy (reverse proxy, TLS otomatis)
+                     ├── /ai/*  ──> api  (FastAPI, STATELESS: ML + Gemini, tanpa DB)
+                     └── /*     ──> web  (Next.js: halaman + Route Handlers)
+                                        └──> db (PostgreSQL 16, hanya di jaringan internal Docker)
+```
+- **`api` (FastAPI)** hanya melakukan inferensi ML & generate rencana. Tidak menyentuh database, tidak mengenal sesi login.
+- **`web` (Next.js)** menyajikan UI **dan** menjadi lapisan data/auth lewat Route Handlers (`apps/web/src/app/api/**`) yang berbicara ke PostgreSQL.
+- Browser memanggil FastAPI lewat path same-origin `/ai/...` (tanpa CORS di produksi). Saat dev lokal, memanggil `http://localhost:8000` (CORS dari env).
+- Port `db` dan `api` **tidak dipublikasikan** ke internet; hanya Caddy (80/443).
 
-| Peran | Fokus Utama | Kepemilikan Folder & File | Prefix Branch Git |
+---
+
+## 3. Pembagian Peran Tim & Kepemilikan Folder
+
+| Peran | Fokus | Kepemilikan | Prefix Branch |
 | :--- | :--- | :--- | :--- |
-| **Anggota 1 — AI/ML & Backend Lead** | Dataset, training model, FastAPI, Gemini + fallback, deploy API, `model_card.md` | `ml/**`, `apps/api/**`, `docs/model_card.md` | `feat/ai-*` atau `feat/api-*` |
-| **Anggota 2 — Frontend UI/UX & Experience** | Design system, Layout, Landing, Multi-step Assessment, Focus Timer, Export Kartu, Video Demo | `apps/web/src/app/page.tsx`, `apps/web/src/app/assessment/**`, `apps/web/src/app/focus/**`, `apps/web/src/components/layout/**`, `apps/web/src/components/ui/**`, `apps/web/src/data/**`, `apps/web/src/app/globals.css`, `tailwind.config.*` | `feat/ui-*` |
-| **Anggota 3 — Database, Auth & Core Integration** | PostgreSQL schema, Auth, Guest/DB Storage, API Client, Dashboard, What-If Simulator, Coach, Settings, User Testing, Deploy VPS Docker | `docker/**`, `apps/web/src/lib/**`, `apps/web/src/app/auth/**`, `apps/web/src/app/dashboard/**`, `apps/web/src/app/coach/**`, `apps/web/src/app/settings/**`, `apps/web/src/components/charts/**`, `docs/user_testing.md` | `feat/data-*` atau `feat/app-*` |
+| **A1 — AI/ML, Backend & Infra** | Dataset, training, FastAPI, Gemini+fallback, `model_card`, **seluruh deploy (Docker, Caddy, VPS)** | `ml/**`, `apps/api/**`, `docs/model_card.md`, `docker-compose*.yml`, `Caddyfile`, `apps/web/Dockerfile`, `.dockerignore`, `scripts/**` | `feat/ai-*`, `feat/api-*`, `chore/infra-*` |
+| **A2 — Frontend UI/UX** | Design system (`DESIGN.md`), Landing + hero, Assessment, Focus, **Settings (UI)**, Export Kartu, komponen UI, Video Demo | `DESIGN.md`, `apps/web/src/app/page.tsx`, `app/assessment/**`, `app/focus/**`, `app/settings/**`, `components/layout/**`, `components/ui/**`, `components/persona/**`, `components/export/**`, `src/data/**`, `app/globals.css`, `tailwind.config.*`, `public/**` | `feat/ui-*` |
+| **A3 — Data, Auth & Core Integration** | Skema Postgres, auth, data layer, API client, Dashboard, What-If Simulator, Coach, User Testing | `docker/postgres/**`, `apps/web/src/server/**`, `apps/web/src/app/api/**`, `apps/web/src/lib/**`, `app/auth/**`, `app/dashboard/**`, `app/coach/**`, `components/charts/**`, `components/dashboard/**`, `components/coach/**`, `docs/user_testing.md` | `feat/data-*`, `feat/app-*` |
 
-### Aturan Kolaborasi Git & Anti-Konflik (Wajib Dipatuhi Agent)
-1. **Jangan mengedit folder milik anggota lain** tanpa instruksi eksplisit dari developer. Jika butuh perubahan lintas folder (mis. komponen UI baru atau perubahan kontrak API), catat kebutuhan tersebut agar dikoordinasikan terlebih dahulu.
-2. **File Bersama (`rancangan.md`, `AGENTS.md`, `apps/web/src/lib/types.ts`, `package.json`, `README.md`):** hanya diubah saat *Sync Point* atau setelah kesepakatan tim. Selalu `git pull origin main` sebelum memulai sesi coding baru.
-3. **Alur Branch Sederhana:**
-   - `main` harus selalu dalam kondisi **bisa di-build (`npm run build` & `pytest` hijau)**.
-   - Setiap fitur dikerjakan di *branch* terpisah sesuai prefix peran, lalu digabung lewat *Pull Request* ke `main` setelah lolos verifikasi lokal.
-4. **Mode Mock untuk Kerja Paralel:** Anggota 2 dan 3 **tidak perlu menunggu** backend Anggota 1 selesai. Gunakan kontrak di `apps/web/src/lib/types.ts` dan mode mock (`NEXT_PUBLIC_USE_MOCK_API=true` di `apps/web/src/lib/api.ts`) selama Minggu 1, lalu ubah ke `false` saat integrasi di Step 2.
+> Rebalancing dari versi sebelumnya: seluruh infra deploy dipindah ke A1 (beban ML/API A1 mereda setelah 3 Des), `/settings` UI dipindah ke A2, agar beban A3 tidak menumpuk. Jika tim sepakat lain, ubah tabel ini lebih dulu.
+
+### Aturan Kolaborasi Git & Anti-Konflik
+1. **Jangan mengedit folder milik anggota lain** tanpa instruksi eksplisit. Butuh perubahan lintas folder? Catat sebagai permintaan (handoff) untuk dikoordinasikan.
+2. **File bersama** (`rancangan.md`, `AGENTS.md`, `DESIGN.md` [A2 memiliki], `apps/web/src/lib/types.ts`, `package.json`, `README.md`, `.env.example`): hanya diubah saat *Sync Point* atau setelah kesepakatan tim. `git pull origin main` sebelum setiap sesi.
+3. **Branch:** `main` harus selalu bisa di-build (`npm run build` & `pytest` hijau). Fitur dikerjakan di branch sesuai prefix lalu di-*merge* lewat Pull Request setelah lolos verifikasi lokal.
+4. **Commit message:** `tipe(area): ringkasan` (mis. `feat(api): tambah endpoint simulate`). Satu commit = satu perubahan logis.
+5. **Mode Mock untuk kerja paralel:** A2 & A3 tidak menunggu backend A1. Gunakan `apps/web/src/lib/types.ts` + `mockApi.ts` dengan `NEXT_PUBLIC_USE_MOCK_API=true` di Minggu 1; ubah ke `false` pada Sync 2.
 
 ---
 
-## 3. Tech Stack & Struktur Monorepo
-Gunakan struktur folder berikut secara konsisten:
+## 4. Struktur Monorepo
 
 ```text
 detoxnet/
-├── AGENTS.md                 # File aturan ini
-├── rancangan.md              # Blueprint, PRD, kontrak API, skema DB & step-by-step tim
-├── README.md                 # Instalasi, arsitektur, metodologi ML & disclaimer untuk juri
-├── .env.example              # Daftar variabel lingkungan (tanpa nilai rahasia)
-├── .gitignore                # Abaikan .env & ml/dataset/*.csv, JANGAN abaikan apps/api/app/models/*.joblib
-├── docker/                   # [Anggota 3] Konfigurasi Docker & database
-│   └── postgres/init.sql     # Skema PostgreSQL (users, profiles, assessments, detox_plans, daily_logs)
-├── docker-compose.yml        # Orchestration multi-container (web, api, db) untuk local dev & VPS deploy
-├── docs/
-│   ├── model_card.md         # [Anggota 1] Penjelasan asal data/label, centroid, metrik, batasan model
-│   └── user_testing.md       # [Anggota 3 + Tim] Hasil uji pengguna (SUS, kutipan, perbaikan)
-├── apps/
-│   ├── web/                  # Frontend: Next.js (App Router) + TypeScript + Tailwind CSS
-│   │   ├── src/
-│   │   │   ├── app/          # Landing/Assessment/Focus [A2] | Auth/Dashboard/Coach/Settings [A3]
-│   │   │   ├── components/   # layout & ui [A2] | charts [A3]
-│   │   │   ├── lib/          # [A3] types.ts, mockApi.ts, api.ts, storage.ts, date.ts
-│   │   │   └── data/         # [A2] Preset data demo + konten statistik bersumber
-│   │   └── package.json
-│   └── api/                  # [Anggota 1] Backend & AI Inference: Python FastAPI
-│       ├── app/
-│       │   ├── main.py       # Entrypoint FastAPI + CORS + lifespan + global error handler
-│       │   ├── schemas.py    # Pydantic v2 models (validasi ketat, enum platform, social <= daily)
-│       │   ├── core/
-│       │   │   ├── config.py       # Baca env (GEMINI_MODEL, CORS_ORIGINS, dll.)
-│       │   │   └── rate_limit.py   # Rate limiter per IP (dukung X-Forwarded-For)
-│       │   ├── services/
-│       │   │   ├── ml_service.py       # Load .joblib, prediksi, radar, triggers, risk
-│       │   │   ├── llm_service.py      # Gemini (Structured JSON) + validasi Pydantic + cache
-│       │   │   └── fallback_plans.py   # Rencana statis per persona (fallback cerdas)
-│       │   └── models/       # Artefak model (.joblib) + persona_map.json + metrics.json
-│       ├── tests/            # Test ringan (pytest) untuk ml_service, monotonisitas, & schema
-│       ├── Dockerfile        # Konfigurasi container untuk Render / Hugging Face Spaces
-│       ├── .python-version   # Versi Python terkunci (mis. 3.11)
-│       └── requirements.txt  # Versi paket ML (scikit-learn, numpy, joblib) wajib di-pin
-└── ml/                       # [Anggota 1] Eksperimen & Training Model
-    ├── dataset/              # Sample dataset (file CSV besar di-gitignore)
-    ├── requirements.txt      # Versi scikit-learn, numpy, pandas, joblib identik dengan apps/api
-    ├── column_mapping.md     # Pemetaan kolom dataset -> 8 fitur form & audit keaslian data
-    ├── train_model.py        # Training K-Means (7 numerik) + RF (8 fitur) -> export artefak
-    └── notebook.ipynb        # EDA, korelasi, elbow/silhouette, evaluasi, feature importance
+├── AGENTS.md  rancangan.md  DESIGN.md  README.md
+├── .env.example  .gitignore  .dockerignore
+├── docker-compose.yml            # [A1] prod-like: db, api, web, caddy
+├── docker-compose.dev.yml        # [A1] override dev: publish db ke 127.0.0.1:5432
+├── Caddyfile                     # [A1] routing /ai/* -> api, /* -> web
+├── scripts/                      # [A1] backup_db.sh, deploy.sh
+├── docker/postgres/init.sql      # [A3] skema PostgreSQL (idempoten)
+├── docs/ model_card.md [A1] | user_testing.md [A3]
+├── ml/                           # [A1]
+│   ├── dataset/  requirements.txt  column_mapping.md
+│   └── train_model.py  notebook.ipynb
+└── apps/
+    ├── api/                      # [A1] FastAPI (stateless)
+    │   ├── app/{main.py, schemas.py, core/{config,rate_limit}.py,
+    │   │        services/{ml_service,llm_service,fallback_plans}.py, models/}
+    │   ├── tests/  Dockerfile  .python-version  requirements.txt
+    └── web/                      # Next.js App Router + TS + Tailwind
+        ├── public/hero/*.webp
+        └── src/
+            ├── app/              # page.tsx [A2], assessment [A2], focus [A2], settings [A2],
+            │                     # auth [A3], dashboard [A3], coach [A3], api/** [A3]
+            ├── components/       # layout, ui, persona, export [A2] | charts, dashboard, coach [A3]
+            ├── server/           # [A3] db.ts (pg Pool), session.ts, repositories/*, ratelimit.ts
+            ├── lib/              # [A3] types.ts, constants.ts, mockApi.ts, api.ts, storage.ts, date.ts, streak.ts
+            └── data/             # [A2] demoPresets.ts, sources.ts, photoCredits.ts
 ```
 
----
-
-## 4. Standar Coding & Arsitektur
-
-### Frontend (`apps/web`)
-- **Next.js App Router** dengan **TypeScript** (`strict: true`).
-- **Tailwind CSS** untuk seluruh *styling*, 100% responsif (mobile-first, uji di lebar 360px dan 1280px).
-- **Recharts** untuk *Radar Chart* & *Line/Area Chart*; **Lucide React** untuk ikon.
-- Pisahkan *Server Components* dan *Client Components* (`"use client"` hanya pada komponen interaktif).
-- Wajib ada *loading state* (skeleton/spinner), *empty state*, dan *error state* ramah pengguna.
-- **Cold start backend:** API di hosting gratis bisa "tidur". Saat Landing Page dimuat, kirim ping `GET /health` di latar belakang (*warm-up*), dan tampilkan pesan "Menyiapkan mesin AI..." bila respons $> 3$ detik.
-- **What-If Simulator:**
-  - **Debounce** pemanggilan `/simulate` (sekitar 250 ms) agar slider tidak membanjiri API.
-  - Terapkan **auto-clamping** pada slider: jika pengguna menurunkan `daily_screen_time_hours` di bawah `social_media_hours`, otomatis turunkan `social_media_hours` mengikuti nilainya (dan jika `social_media_hours` dinaikkan melebihi `daily_screen_time_hours`, naikkan `daily_screen_time_hours` atau batasi nilai maksimumnya) agar tidak pernah memicu error validasi `422`.
-- **Zona Waktu Check-in & Streak:** Saat menyimpan *daily check-in* ke database (PostgreSQL) atau `localStorage`, **selalu kirim tanggal lokal perangkat** dalam format `YYYY-MM-DD` (berbasis `Intl.DateTimeFormat` lokal, bukan `toISOString().slice(0, 10)` yang memakai UTC) agar check-in pukul 00.00--06.59 WIB tidak tercatat di hari kemarin.
-- **Pengaturan & Privasi (`/settings`):** Sediakan halaman `/settings` yang memuat toggle Mode Malam (Dark Mode), informasi Mode Guest, serta tombol **"Hapus semua data saya"** dengan dialog konfirmasi.
-- **Aksesibilitas:** semua kontrol punya label, fokus terlihat, kontras teks $\ge 4.5:1$, status risiko selalu disertai **ikon + teks** (bukan hanya warna), hormati `prefers-reduced-motion`.
-- Jangan simpan token/kunci rahasia di `localStorage`; Guest hanya menyimpan hasil analisis & progres.
-
-### Backend (`apps/api`)
-- **FastAPI** + **Pydantic v2**. Semua request divalidasi ketat (rentang nilai, enum `primary_platform`, dan `social_media_hours <= daily_screen_time_hours`).
-- Artefak `.joblib` dan `.json` **di-load sekali saat startup** (`lifespan`), disimpan di `app.state`.
-- **CORS** hanya untuk origin dari env `CORS_ORIGINS` (default `http://localhost:3000`; production: URL Vercel). Jangan gunakan `*`.
-- **Format error standar** (lihat `rancangan.md` Bagian 5): `{"error": {"code": "...", "message": "..."}}`. Pasang *exception handler* global agar stack trace tidak bocor.
-- **Rate limiting & Reverse Proxy:**
-  - `/generate-plan` maks 10 request/menit/IP; `/analyze` & `/simulate` maks 60 request/menit/IP.
-  - Wajib ekstrak IP klien dari header `X-Forwarded-For` (ambil IP pertama bila berupa daftar dipisah koma) dengan fallback ke `request.client.host`, agar seluruh pengguna di balik proxy Render / Hugging Face Spaces tidak berbagi kuota IP yang sama.
-  - Jalankan produksi dengan `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1` agar *in-memory cache* dan *rate limiter* tetap konsisten dalam satu proses.
-  - Cache hasil `/generate-plan` untuk input identik (mis. 3 preset demo) agar demo juri tidak menghabiskan kuota Gemini.
-- **Gemini API:**
-  - Nama model dibaca dari env `GEMINI_MODEL` (default `gemini-2.5-flash`), jangan di-*hardcode*.
-  - Wajib *Structured Output* (JSON schema) + validasi ulang dengan Pydantic (tepat 7 hari, `day` 1--7 unik).
-  - *Timeout* 15 detik, 1x retry. Jika gagal/rate limit/JSON tidak valid, kembalikan **fallback plan statis per persona** dengan `source: "fallback"` dan status HTTP `200`.
-  - Prompt wajib meminta **Bahasa Indonesia**, nada suportif, **tanpa diagnosis/klaim medis**, dan aktivitas pengganti yang realistis untuk pelajar/mahasiswa.
-- **Logika ML harus deterministik dan dapat dijelaskan** (radar, risk level, top triggers = aturan eksplisit, bukan "kotak hitam"). Rumus ada di `rancangan.md` Bagian 3.
-
-### Machine Learning (`ml/`)
-- Seed tetap (`random_state=42`) di semua langkah.
-- **Kunci versi dependensi:** Versi `scikit-learn`, `numpy`, dan `joblib` di `ml/requirements.txt` dan `apps/api/requirements.txt` **harus identik** agar file `.joblib` tidak gagal di-load di server produksi.
-- **Pemisahan input K-Means vs Random Forest:**
-  - `KMeans` hanya dilatih pada **7 fitur numerik perilaku** yang distandarisasi (`cluster_scaler.joblib`), tanpa `primary_platform`, agar cluster mencerminkan pola kebiasaan, bukan merek aplikasi.
-  - `RandomForestRegressor` dilatih pada seluruh **8 fitur** (`rf_preprocessor.joblib`: `StandardScaler` + `OneHotEncoder(handle_unknown="ignore")`) dengan `min_samples_leaf=5` agar prediksi simulator halus.
-- **Mapping cluster ke persona dilakukan berdasarkan centroid terstandarisasi (z-score)**, bukan indeks cluster maupun penjumlahan skala mentah. Simpan hasil pemetaan beserta ringkasan centroid skala asli di `apps/api/app/models/persona_map.json`. Jangan pernah hardcode "cluster 1 = Doomscroller".
-- `train_model.py` wajib mengekspor 6 artefak ke `apps/api/app/models/`:
-  1. `cluster_scaler.joblib`
-  2. `kmeans_persona.joblib`
-  3. `rf_preprocessor.joblib`
-  4. `rf_wellbeing.joblib`
-  5. `persona_map.json`
-  6. `metrics.json` ($R^2$, MAE, 5-fold CV, baseline Linear Regression, silhouette, permutation importance).
-- Jalankan **sanity check** otomatis di akhir `train_model.py`: (a) uji monotonisitas perbaikan kebiasaan (`delta_score > 0`), (b) uji 3 preset demo menghasilkan level risiko sesuai ekspektasi.
-- Dokumentasikan secara jujur sumber dataset (asli vs hibrida/sintetis) dan asal label `wellbeing_score` di `docs/model_card.md` (lihat `rancangan.md` Bagian 3).
-
-### Database & Deployment (`PostgreSQL, Docker, & VPS`)
-- Database menggunakan **PostgreSQL 16 mandiri** yang dijalankan via Docker (`docker/postgres/init.sql`), **bukan Supabase**.
-- Skema mencakup tabel `users`, `profiles`, `assessments`, `detox_plans`, dan `daily_logs` dengan relasi foreign key, validasi constraint ketat, dan trigger pembuatan profil otomatis.
-- Deployment menggunakan **VPS (Virtual Private Server)** dengan arsitektur multi-container Docker Compose (`web`, `api`, `db`) sehingga seluruh sistem mandiri, terisolasi, portabel, dan tidak bergantung pada vendor cloud pihak ketiga.
-
-### Testing Minimum
-- `pytest`: validasi schema (nilai di luar rentang & `social_media_hours > daily_screen_time_hours` ditolak), `ml_service` (output dalam rentang 0--100, risk level & override sesuai ambang, uji monotonisitas `/simulate`, uji 3 preset demo), dan fallback plan untuk 4 persona.
-- Frontend: `npm run build` dan `npm run lint` harus bersih sebelum modul dianggap selesai dan di-merge ke `main`.
+**Dependensi yang diizinkan (whitelist, jangan menambah tanpa kesepakatan):**
+- Web: `next`, `react`, `typescript`, `tailwindcss`, `lucide-react`, `recharts`, `pg`, `bcryptjs`, `jose`, `zod`, `html-to-image` *(opsional, ekspor PNG)*.
+- API: `fastapi`, `uvicorn`, `pydantic`, `scikit-learn`, `numpy`, `pandas` (hanya `ml/`), `joblib`, `google-genai`, `pytest`, `httpx`.
 
 ---
 
-## 5. Panduan UI/UX (Target: Best Visual Aesthetics)
+## 5. Standar Coding & Arsitektur
 
-- **Arah Visual:** *"Deep Calm & Clarity"* — ketenangan digital wellbeing + metafora **"menyelam ke dalam kebiasaan digitalmu"** (selaras tema *Champions of the Deep*). Wujudkan lewat ilustrasi gelombang/lapisan kedalaman halus, istilah seperti "Permukaan $\rightarrow$ Kedalaman" pada progres, dan gradien teal ke sky yang tenang. Hindari neon/ungu-pink yang terkesan *gaming*.
-- **Palet Warna (design tokens, definisikan di `tailwind.config` / CSS variables):**
+### 5.1 Frontend (`apps/web`)
+- Next.js App Router, TypeScript `strict: true`, Tailwind, 100% responsif (mobile-first; uji 360px & 1280px).
+- *Server Components* secara default; `"use client"` hanya untuk komponen interaktif.
+- **Semua token visual dari CSS variables sesuai `DESIGN.md`**; dilarang hex hardcode di komponen. Warna risiko selalu lewat `RiskBadge` (ikon + teks).
+- Setiap halaman/komponen data wajib punya **loading (skeleton), empty, dan error state** ramah pengguna beserta tombol "Coba lagi".
+- **Satu pintu data:** halaman tidak boleh memanggil `localStorage`/`fetch` langsung. Gunakan `lib/storage.ts` (antarmuka `StorageAdapter` dengan dua implementasi: `guestStorage` ↔ `remoteStorage`) dan `lib/api.ts` (FastAPI). Mode dipilih oleh `useSession()`.
+- **Pemanggilan AI:** `NEXT_PUBLIC_API_BASE_URL` (prod: `/ai`, dev: `http://localhost:8000`). Saat Landing dimuat, kirim `GET /health` di latar belakang (*warm-up* & indikator "Menyiapkan mesin AI…" bila > 3 detik).
+- **What-If Simulator:** debounce ±250 ms, `AbortController` untuk membatalkan permintaan lama, **auto-clamping** (`social ≤ daily`), rentang slider diambil dari `lib/constants.ts` (`INPUT_RANGES`) yang sama dengan rentang data latih.
+- **Tanggal lokal:** check-in & streak memakai tanggal perangkat `YYYY-MM-DD` dari `lib/date.ts` (berbasis `Intl.DateTimeFormat`/komponen tanggal lokal), **bukan** `toISOString().slice(0,10)` (UTC).
+- **Hero & motion:** ikuti `DESIGN.md` §1.1–1.2 dan §5 (reduced-motion, tombol jeda, scrim, bobot foto).
+- **Aksesibilitas:** label di semua kontrol, fokus terlihat, kontras ≥ 4.5:1, `aria-live` untuk hasil simulator/error, grafik punya alternatif teks.
+- `localStorage` hanya menyimpan data Guest + tema; **jangan simpan token/kunci**. Gunakan kunci berversi: `detoxnet:v1:{mode|assessment|plan|logs|theme}`. Selalu bungkus akses dengan `try/catch` (mode privat browser bisa menolak).
 
-| Token | Hex | Penggunaan |
-|---|---|---|
-| `bg` | `#F8FAFC` | Latar utama (mode terang) |
-| `surface` | `#FFFFFF` + border `#E2E8F0` | Kartu |
-| `mist` | `#ECFEFF` / `#CCFBF1` | Latar lembut sekunder |
-| `ink` | `#0F172A` | Teks utama / latar mode gelap |
-| `ocean` | `#0B3B4C` | Header, teks tegas, hero gelap |
-| `primary` | `#0D9488` | Brand, tombol sekunder, grafik (teal) |
-| `primary-strong` | `#0F766E` | **Teks teal berukuran kecil** (kontras aman) |
-| `secondary` | `#0284C7` | Aksen digital, tautan, grafik kedua |
-| `accent` | `#FB7185` (coral) atau `#F4A261` (sand) | **CTA utama & angka penting** (pilih satu, konsisten) |
-| Risk Low | `#10B981` | + ikon centang + teks "Rendah" |
-| Risk Moderate | `#EAB308` | + ikon info + teks "Sedang" |
-| Risk High | `#F97316` | + ikon peringatan + teks "Tinggi" |
-| Risk Severe | `#DC2626` | + ikon perhatian + teks "Perlu Perhatian" |
+### 5.2 Data & Auth Layer (`apps/web/src/server`, `apps/web/src/app/api`) — milik A3
+- **Route Handlers** memakai `export const runtime = "nodejs"`. Akses DB via `pg` `Pool` tunggal (`server/db.ts`) dari `DATABASE_URL`.
+- **SQL wajib terparameter** (`$1, $2`). Dilarang menyusun SQL dengan string concatenation.
+- **Isolasi data (wajib):** setiap fungsi repository menerima `userId` dari **sesi server** (bukan dari body/query client) dan **selalu** memfilter `WHERE user_id = $n`. Wajib ada tes yang membuktikan user A tidak bisa membaca/mengubah data user B.
+- **Auth:** email + password. Hash dengan `bcryptjs` (cost 12). Sesi = JWT HS256 (`jose`) ditandatangani `AUTH_SECRET` (≥ 32 karakter acak), disimpan di cookie `dn_session` dengan `httpOnly`, `sameSite=lax`, `secure` di produksi, masa berlaku 7 hari. Normalisasi email ke huruf kecil.
+- **Validasi input** semua Route Handler dengan `zod` (rentang sama dengan kontrak). Pesan error mengikuti format standar (`{ error: { code, message } }`).
+- **Proteksi dasar:** (a) tolak request mutasi yang `Content-Type` bukan `application/json`; (b) cek header `Origin` sama dengan host; (c) rate limit in-memory untuk `/api/auth/login` & `/register` (mis. 10 percobaan / 15 menit / IP); (d) pesan gagal login generik ("Email atau kata sandi salah").
+- **Jangan** log password, token, atau isi assessment.
+- Row Level Security PostgreSQL bersifat **opsional hardening** (Step 4+, jika waktu). Perlindungan utama = filter `user_id` di repository + tes isolasi.
 
-- **Aturan 60-30-10:** 60% netral (`bg`/`surface`), 30% teal/navy, 10% aksen hangat.
-- **Dark Mode:** latar `#0F172A`, teks `#E2E8F0`, kartu `#1E293B`. Prioritaskan konsep "Mode Malam" (relevan dengan masalah *late-night scrolling*). Dark mode mengikuti `prefers-color-scheme` dengan toggle manual.
-- **Tipografi:** `Plus Jakarta Sans` untuk *heading*, `Inter` untuk *body* (muat via `next/font`).
-- **Prinsip UX:**
-  - Jangan membanjiri layar dengan teks panjang; gunakan *card* dengan padding lega dan whitespace cukup.
-  - Satu CTA utama per layar.
-  - Micro-interactions halus (transisi gauge, hover kartu), tidak mengganggu.
-  - Tidak ada *dark pattern*: aplikasi detoks tidak boleh memakai notifikasi agresif, hitungan mundur menekan, atau *streak shaming*. Saat streak putus, tampilkan pesan menyemangati.
-  - Halaman Landing memuat bagian **"Mengapa ini penting"** dengan 2--3 statistik bersumber (nama sumber + tahun + tautan). Jangan memakai angka tanpa sumber.
+### 5.3 Backend AI (`apps/api`) — milik A1
+- **FastAPI + Pydantic v2**. Validasi ketat (rentang, enum `primary_platform`, `social_media_hours ≤ daily_screen_time_hours`).
+- Artefak `.joblib`/`.json` **di-load sekali saat startup** (`lifespan`) ke `app.state`.
+- **CORS** hanya dari env `CORS_ORIGINS` (dev: `http://localhost:3000`). Dilarang `*`. Di produksi lewat Caddy (same-origin) CORS praktis tidak terpakai.
+- **Format error standar** + *exception handler* global (tanpa bocor stack trace). Kode: `VALIDATION_ERROR` (422), `RATE_LIMITED` (429), `MODEL_NOT_READY` (503), `INTERNAL_ERROR` (500).
+- **Rate limit:** `/generate-plan` 10/menit/IP; `/analyze` & `/simulate` 60/menit/IP. IP klien dari `X-Forwarded-For` (IP pertama) dengan fallback `request.client.host`. Port API tidak terbuka publik, hanya Caddy yang meneruskan permintaan, sehingga header ini dapat dipercaya.
+- **Produksi:** `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1` agar cache & rate limiter in-memory konsisten dalam satu proses.
+- **Cache** hasil `/generate-plan` untuk input identik (3 preset demo) agar kuota Gemini tidak habis saat juri mencoba.
+- **Gemini:** model dari env `GEMINI_MODEL` (default `gemini-2.5-flash`, jangan di-hardcode); *Structured Output* JSON + validasi Pydantic (tepat 7 hari, `day` 1–7 unik); timeout 15 dtk, retry 1x; gagal → **fallback statis per persona** dengan `source: "fallback"` & **HTTP 200**. Prompt: Bahasa Indonesia, suportif, **tanpa diagnosis/klaim medis/saran obat**, realistis untuk pelajar/mahasiswa.
+- **Logika ML harus deterministik & dapat dijelaskan:** radar, risk level, top triggers = aturan eksplisit (`rancangan.md` §5).
+
+### 5.4 Machine Learning (`ml/`) — milik A1
+- Seed tetap `random_state=42`. Versi `scikit-learn`, `numpy`, `joblib` **identik** di `ml/requirements.txt` dan `apps/api/requirements.txt`; versi Python dikunci (`.python-version`).
+- **K-Means** hanya pada **7 fitur numerik** terstandarisasi (`cluster_scaler.joblib`), tanpa `primary_platform`. **RandomForest** pada **8 fitur** (`rf_preprocessor.joblib`) dengan `min_samples_leaf=5`.
+- **Mapping cluster → persona berdasarkan centroid z-score**, simpan di `persona_map.json` (+ centroid skala asli). Jangan pernah hardcode "cluster 1 = Doomscroller". Tambahkan `assert` bahwa 4 persona terpetakan ke 4 cluster berbeda.
+- `train_model.py` mengekspor **6 artefak** ke `apps/api/app/models/`: `cluster_scaler.joblib`, `kmeans_persona.joblib`, `rf_preprocessor.joblib`, `rf_wellbeing.joblib`, `persona_map.json`, `metrics.json` (R², MAE, 5-fold CV, baseline LinearRegression, silhouette, permutation importance, **`feature_ranges`** min/max data latih).
+- **Sanity check** otomatis di akhir training: monotonisitas perbaikan kebiasaan (`delta_score > 0`) dan 3 preset demo menghasilkan level risiko sesuai harapan.
+- **Jangan menyetel ambang risiko/bobot secara diam-diam hanya agar preset lolos.** Jika ambang diubah, catat alasannya di `docs/model_card.md`.
+- Dokumentasikan secara jujur asal dataset (asli/hibrida/sintetis) dan asal label di `docs/model_card.md`. Hindari *data leakage* (jangan memakai fitur input langsung dalam rumus target).
+
+### 5.5 Docker, Deploy & Operasional (VPS) — milik A1
+- **Compose:** layanan `db` (postgres:16-alpine, volume `pgdata`, `healthcheck pg_isready`, init dari `docker/postgres/init.sql`), `api`, `web`, `caddy`. `web` `depends_on` `db: service_healthy`. `restart: unless-stopped` di semua layanan.
+- **Image:** multi-stage; Next.js `output: "standalone"`; semua proses berjalan sebagai **user non-root**; `.dockerignore` mengecualikan `.env`, `node_modules`, `.git`, `ml/dataset`.
+- **Rahasia** lewat file `.env` di server (tidak masuk git) → `env_file`/`environment`. **Dilarang** menaruh rahasia di `ENV` Dockerfile atau `COPY .env`.
+- **Jaringan:** hanya Caddy yang mempublikasikan port 80/443. `docker-compose.dev.yml` (dipakai eksplisit saat dev) mempublikasikan `db` ke `127.0.0.1:5432` saja.
+- **Hardening VPS minimum:** login SSH dengan key (nonaktifkan password), firewall `ufw` hanya 22/80/443, update paket, rotasi log Docker (`max-size`), tanpa login root langsung.
+- **Memori:** build Next.js bisa butuh RAM besar. VPS ≥ 2 GB, atau tambah swap 2 GB, atau build image di laptop/CI lalu pull.
+- **Backup:** `scripts/backup_db.sh` menjalankan `pg_dump` ke file bertanggal; jalankan manual sebelum setiap deploy besar dan sebelum submit.
+- **Deploy:** `git pull && docker compose up -d --build`, lalu verifikasi `/health`, halaman utama, dan alur demo.
+- **Domain & TLS:** gunakan domain/subdomain agar Caddy mengeluarkan sertifikat otomatis. Pastikan DNS A-record sudah mengarah ke VPS sebelum hari submit.
+
+### 5.6 Testing Minimum
+- **API (`pytest`):** schema (di luar rentang & `social > daily` ditolak), `ml_service` (skor 0–100, risk level & override), monotonisitas `/simulate`, 3 preset demo, fallback untuk 4 persona, parser rencana 7 hari.
+- **Data layer:** tes isolasi user A vs B, upsert `daily_logs` per tanggal, hapus semua data.
+- **Web:** `npm run build` & `npm run lint` bersih; uji manual alur demo di HP.
 
 ---
 
-## 6. Protokol Step-by-Step Vibe Coding untuk Agent
+## 6. Panduan UI/UX (ringkasan; detail lengkap di `DESIGN.md`)
+- Konsep **"Warm Cinematic Editorial & Botanical Calm"**: palet Kertas Udang (`--bg #D4C3A3`) dan Botanical Pine (`--primary #184635`), aksen Terracotta (`--accent #B3482C`) hanya sebagai fill CTA/elemen besar.
+- Font: `Plus Jakarta Sans` (heading), `Inter` (body), `Playfair Display` *italic* (aksen hero), `JetBrains Mono` (angka). Semua via `next/font`.
+- Hero sinematik full-bleed + lembaran parallax naik; navbar adaptif; wajib tombol jeda & dukungan reduced-motion.
+- Dark mode "Obsidian Deep" berbasis class + toggle; relevan dengan tema *late-night scrolling*.
+- Landing memuat **Audit Ilmiah** (2–3 statistik **bersumber**: nama sumber, tahun, tautan) dan **Arketipe** (4 persona). Jangan memakai angka tanpa sumber.
+- Satu CTA utama per layar; card lega; micro-interaction halus.
 
-Setiap kali menerima tugas dari salah satu anggota tim, ikuti urutan 6 langkah ini:
+---
 
-1. **Identifikasi Peran & Step:** Pastikan peran developer yang sedang bekerja (**Anggota 1**, **Anggota 2**, atau **Anggota 3**) serta tahap di `rancangan.md` Bagian 7--8 agar file yang disentuh sesuai kepemilikan folder (Bagian 2).
-2. **Pahami Konteks Kontrak:** Baca `rancangan.md` (terutama Bagian 4 & 5) sebelum menulis kode agar nama kolom DB, tipe TypeScript (`apps/web/src/lib/types.ts`), dan kontrak API tetap sinkron. Jika perlu mengubah kontrak, **ubah `rancangan.md` dan informasikan ke 2 anggota lain terlebih dahulu**.
-3. **Kerjakan Per Step (Incremental):** Jangan mengenerate seluruh aplikasi sekaligus. Selesaikan satu sub-modul sesuai tahap, pastikan tidak melanggar batas folder anggota lain, baru lanjut.
-4. **Definition of Done sebelum Merge ke `main`:**
-   - (a) `npm run build` & `npm run lint` (web) atau `pytest` (api) bersih tanpa error,
-   - (b) tersedia loading/empty/error state untuk komponen UI,
-   - (c) responsif di lebar 360px dan 1280px,
-   - (d) bekerja penuh di mode Guest maupun Login,
-   - (e) disclaimer/aksesibilitas terpenuhi bila relevan.
-5. **Prioritaskan Demoability & Verifikasi Mandiri:** Tombol **"Isi Data Demo"** selalu berfungsi mulus agar juri menyelesaikan alur AI $< 30$ detik. Jalankan atau sertakan perintah verifikasi (`npm run build`, `pytest`, `uvicorn app.main:app --reload`, atau `curl` ke endpoint).
-6. **Jangan Mengarang Data & Beri Catatan Handoff:** Jangan membuat statistik, kutipan, atau metrik model palsu. Akhiri setiap tugas dengan ringkasan: (a) file yang dibuat/diubah, (b) cara mengetesnya, dan (c) **catatan *handoff*** bila ada komponen/endpoint/env baru yang perlu diketahui anggota lain.
+## 7. Protokol Vibe Coding (Wajib Diikuti Agent)
+
+### 7.1 Template Pembuka Sesi (disalin developer ke agent)
+> "Saya **Anggota {1|2|3}**, mengerjakan **Step {n} — {nama tugas}**. Baca `AGENTS.md`, `rancangan.md` (bagian {x}), dan `DESIGN.md` (jika menyentuh UI). Hanya ubah folder milik saya. Kerjakan bertahap, jalankan verifikasi, lalu beri catatan handoff."
+
+### 7.2 Langkah Kerja Agent
+1. **Identifikasi peran & step.** Pastikan file yang disentuh sesuai kepemilikan (Bagian 3). Jika tidak, berhenti dan laporkan.
+2. **Baca kontrak.** Cek `rancangan.md` (API, skema DB, tipe, acceptance criteria) dan `types.ts` sebelum menulis kode.
+3. **Rencana singkat.** Tulis 3–6 butir rencana (file yang dibuat/diubah) sebelum mengeksekusi.
+4. **Kerjakan inkremental.** Satu sub-modul per giliran; jangan mengenerate seluruh aplikasi sekaligus; jangan menambah fitur di luar step.
+5. **Verifikasi mandiri** (jalankan, jangan hanya menyarankan): `npm run build`, `npm run lint`, `pytest`, `curl`, atau `docker compose build`.
+6. **Definition of Done** sebelum merge ke `main`:
+   - (a) build/lint/pytest hijau; (b) ada loading/empty/error state; (c) responsif 360px & 1280px; (d) berfungsi di mode Guest **dan** Login (jika relevan); (e) disclaimer & aksesibilitas terpenuhi; (f) tanpa hex hardcode, tanpa rahasia di repo; (g) acceptance criteria fitur di `rancangan.md` terpenuhi.
+7. **Jangan mengarang data.** Dilarang membuat statistik, kutipan, atau metrik model palsu. Metrik dari `metrics.json` nyata; statistik UI dari sumber terverifikasi.
+8. **Catatan handoff** di akhir setiap tugas: (a) file dibuat/diubah, (b) cara menjalankan/menguji, (c) env/endpoint/komponen baru yang perlu diketahui anggota lain, (d) hal yang belum selesai.
+
+### 7.3 Larangan Keras
+- Memakai Supabase/Firebase/layanan BaaS apa pun.
+- Memanggil database langsung dari client/browser.
+- Menaruh `GEMINI_API_KEY`, `AUTH_SECRET`, atau kredensial DB di kode client / repo / image.
+- Menyusun SQL dengan string concatenation.
+- Menambah dependensi di luar whitelist tanpa kesepakatan.
+- Mengedit folder anggota lain tanpa instruksi eksplisit.
+- Membiarkan `main` dalam kondisi gagal build.
+
+### 7.4 Prioritaskan Demoability
+Tombol **"Isi Data Demo"** harus selalu berfungsi sehingga juri menyelesaikan alur AI **< 30 detik**. Alur demo harus tetap jalan saat Gemini gagal (fallback) dan saat pengguna memilih Guest (tanpa akun).
+
+---
+
+## 8. Variabel Lingkungan (`.env.example`)
+
+| Variabel | Dipakai oleh | Keterangan |
+| :--- | :--- | :--- |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | db | Kredensial database (password kuat di server) |
+| `DATABASE_URL` | web (server only) | `postgresql://USER:PASS@db:5432/DB` |
+| `AUTH_SECRET` | web (server only) | ≥ 32 karakter acak untuk menandatangani JWT |
+| `NEXT_PUBLIC_API_BASE_URL` | web (publik) | Prod `/ai`; dev `http://localhost:8000` |
+| `NEXT_PUBLIC_USE_MOCK_API` | web (publik) | `true` selama Minggu 1, lalu `false` |
+| `GEMINI_API_KEY` | api | Rahasia, jangan ke client |
+| `GEMINI_MODEL` | api | Default `gemini-2.5-flash` |
+| `CORS_ORIGINS` | api | Dev: `http://localhost:3000` |
+| `SITE_ADDRESS` | caddy | Domain produksi, atau `:80` untuk lokal |
+
+> Catatan: variabel `NEXT_PUBLIC_*` ditanam **saat build** Next.js. Di Dockerfile web, set nilai default sebagai `ARG` (mis. `/ai`).

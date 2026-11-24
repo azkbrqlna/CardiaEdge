@@ -1,0 +1,94 @@
+services:
+  # 1. Database: PostgreSQL 16 (Volume Persisten Produksi)
+  db:
+    image: postgres:16-alpine
+    container_name: detoxnet-db-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-detoxnet}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-detoxnet_secure_prod_password}
+      POSTGRES_DB: ${POSTGRES_DB:-detoxnet_db}
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-detoxnet} -d ${POSTGRES_DB:-detoxnet_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - detoxnet-network
+
+  # 2. Backend API: FastAPI (Python 3.11 Produksi)
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: detoxnet-api-prod
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+    environment:
+      PORT: 8000
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-detoxnet}:${POSTGRES_PASSWORD:-detoxnet_secure_prod_password}@db:5432/${POSTGRES_DB:-detoxnet_db}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://127.0.0.1}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      RATE_LIMIT_PLAN_PER_MINUTE: ${RATE_LIMIT_PLAN_PER_MINUTE:-10}
+      RATE_LIMIT_ANALYZE_PER_MINUTE: ${RATE_LIMIT_ANALYZE_PER_MINUTE:-60}
+    expose:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - detoxnet-network
+
+  # 3. Frontend Web: Next.js Standalone (Ringan & Cepat)
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api/v1}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost}
+        NEXT_PUBLIC_USE_MOCK_API: "false"
+    container_name: detoxnet-web-prod
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-detoxnet}:${POSTGRES_PASSWORD:-detoxnet_secure_prod_password}@db:5432/${POSTGRES_DB:-detoxnet_db}
+      AUTH_SECRET: ${AUTH_SECRET}
+    expose:
+      - "3000"
+    depends_on:
+      - api
+      - db
+    networks:
+      - detoxnet-network
+
+  # 4. Nginx Reverse Proxy: Menggabungkan Web & API dalam satu Domain / IP
+  nginx:
+    image: nginx:alpine
+    container_name: detoxnet-nginx-prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web
+      - api
+    networks:
+      - detoxnet-network
+
+volumes:
+  postgres_data_prod:
+    name: detoxnet_postgres_data_prod
+
+networks:
+  detoxnet-network:
+    name: detoxnet-prod-network
+    driver: bridge
