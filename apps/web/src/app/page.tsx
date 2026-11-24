@@ -108,14 +108,14 @@ const ARCHETYPES: ArchetypeDetail[] = [
   },
 ];
 
-// Screen time narrative slides
+// Screen time narrative scenes for full-bleed hero
 const SCREENTIME_SLIDES = [
   {
     id: 'night-scroll',
     tag: '01 / Fenomena Malam',
     title: 'Disrupsi Sirkadian di Tempat Tidur',
     description: 'Paparan spektrum blue-light sebelum tidur menekan pelepasan melatonin, menggeser fase REM, dan menunda kantuk alami hingga 3 jam.',
-    imageUrl: 'https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=2000&q=85',
     alt: 'Seseorang menatap layar smartphone di dalam kegelapan kamar tidur',
     highlightMetric: '42.8% Generasi Muda Mengalami Insomnia Ringan',
   },
@@ -124,7 +124,7 @@ const SCREENTIME_SLIDES = [
     tag: '02 / Waktu Layar Kumulatif',
     title: 'Kelelahan Kognitif Multitasking',
     description: 'Denting notifikasi konstan memecah konsentrasi berpikir mendalam menjadi rentetan atensi mikro yang menguras daya tahan mental.',
-    imageUrl: 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=2000&q=85',
     alt: 'Mahasiswa bekerja di depan layar laptop dengan beban kerja digital',
     highlightMetric: 'Rata-rata 8.5 Jam Waktu Layar Harian di Indonesia',
   },
@@ -133,7 +133,7 @@ const SCREENTIME_SLIDES = [
     tag: '03 / Pemulihan Sadar',
     title: 'Seni Merebut Kembali Keheningan',
     description: 'Bukan tentang memusuhi teknologi, melainkan menyusun batasan santun untuk mengembalikan energi batin dan ketenangan tidur malam.',
-    imageUrl: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=2000&q=85',
     alt: 'Pagi hari yang tenang dengan secangkir kopi hangat dan buku tanpa gawai',
     highlightMetric: 'Rencana 7 Hari Menurunkan Stres hingga 28%',
   },
@@ -166,147 +166,108 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* =====================================================
-            1. HERO SECTION (Refined Scale & Cinematic Narrative)
+            1. HERO SECTION (Full-Bleed Photographic Background + Smooth Bottom Overlay)
         ===================================================== */}
-        <section className="relative pt-10 pb-16 md:pt-16 md:pb-24 px-4 sm:px-8 max-w-7xl mx-auto border-b hairline-border">
-          {/* Hero Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
-            {/* Left Column: Headline & Value Proposition (6 Cols) */}
-            <div className="lg:col-span-6 space-y-6">
-              <h1 className="font-display font-extrabold uppercase text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] tracking-tight leading-[1.12] text-[var(--ink)]">
+        <section
+          className="relative min-h-[580px] sm:min-h-[640px] md:min-h-[700px] flex items-center overflow-hidden border-b hairline-border"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          {/* Background Rotating Images with Crossfade */}
+          {SCREENTIME_SLIDES.map((slide, index) => (
+            <div
+              key={slide.id}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                index === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+              }`}
+              style={{ transitionProperty: 'opacity, transform' }}
+            >
+              <img
+                src={slide.imageUrl}
+                alt={slide.alt}
+                className="w-full h-full object-cover object-center brightness-[0.70]"
+              />
+            </div>
+          ))}
+
+          {/* Left-to-Right Darkening Overlay for Pristine Typography Contrast */}
+          <div className="absolute inset-0 bg-gradient-to-r from-stone-950/92 via-stone-950/70 to-stone-950/30 pointer-events-none z-10" />
+
+          {/* Bottom Gradient Fade Overlay (Memudar ke Warna Background Linen) */}
+          <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-b from-transparent via-[var(--bg)]/80 to-[var(--bg)] pointer-events-none z-10" />
+
+          {/* Hero Content Container */}
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-20 pt-16 pb-28 md:pt-20 md:pb-36 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+            {/* Left Column: Monolithic White & Serif Typography (Exact Reference Style) */}
+            <div className="max-w-2xl space-y-6">
+              <h1 className="font-display font-extrabold uppercase text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.4rem] tracking-tight leading-[0.98] text-white">
                 Menyelami <br />
-                <span className="font-editorial italic font-normal tracking-tight text-[#1D4A38] dark:text-teal-400 lowercase">
+                <span className="font-editorial italic font-normal tracking-tight text-emerald-200/90 lowercase">
                   kebiasaan layar,
                 </span> <br />
                 Menemukan <br />
-                <span className="font-editorial italic font-normal tracking-tight text-stone-600 dark:text-stone-300 lowercase">
+                <span className="font-editorial italic font-normal tracking-tight text-stone-300 lowercase">
                   kejernihan hidup.
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-xl font-normal">
-                Gawai mencatat durasi layarmu secara angka tanpa memahami kelelahan batinmu. DetoxNet membedah pola interaksi digital lewat model pembelajaran mesin, memetakan arketipe kebiasaan yang jujur, dan memandumu menata ulang ritme istirahat tanpa rasa bersalah.
+              <p className="text-base sm:text-lg text-stone-200/90 leading-relaxed font-normal pt-1 max-w-xl">
+                Gawai mencatat durasi layarmu secara angka tanpa memahami kelelahan batinmu. DetoxNet membedah pola interaksi digital lewat pembelajaran mesin untuk memandumu menata ulang ritme istirahat tanpa rasa bersalah.
               </p>
 
               {/* Action Buttons */}
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 <a
                   href="#demo"
-                  className="px-8 py-3.5 rounded-full bg-[#1D4A38] hover:bg-[#15382B] text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+                  className="px-8 py-3.5 rounded-full bg-white text-stone-950 font-display font-bold text-xs uppercase tracking-wider hover:bg-stone-100 transition-all duration-300 flex items-center justify-center gap-2 shadow-lg active:scale-[0.98]"
                 >
                   <span>Mulai Evaluasi Mandiri</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 text-stone-950" />
                 </a>
 
                 <a
                   href="#demo"
-                  className="px-7 py-3.5 rounded-full border hairline-border hover:border-[#1D4A38]/50 bg-[var(--surface)] text-xs font-semibold uppercase tracking-wider text-[var(--ink)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+                  className="px-7 py-3.5 rounded-full border border-white/40 hover:border-white hover:bg-white/10 text-white font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 backdrop-blur-sm active:scale-[0.98]"
                 >
-                  <Compass className="w-4 h-4 text-[#1D4A38] dark:text-teal-400" />
+                  <Compass className="w-4 h-4 text-white" />
                   <span>Uji Skenario Demo (&lt; 30 Detik)</span>
                 </a>
               </div>
 
               {/* Privacy Assurance */}
-              <div className="pt-1 flex items-center gap-2.5 text-xs text-[var(--ink-muted)]">
-                <Lock className="w-3.5 h-3.5 text-[#1D4A38] dark:text-teal-400 shrink-0" />
+              <div className="pt-1 flex items-center gap-2.5 text-xs text-stone-300">
+                <Lock className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                 <span>Privasi Penuh: Data Mode Tamu tersimpan 100% lokal di browsermu tanpa pengiriman ke server.</span>
               </div>
             </div>
 
-            {/* Right Column: Cinematic Screen-Time Visual Gallery (6 Cols) */}
-            <div
-              className="lg:col-span-6 relative"
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
-            >
-              <div className="relative h-[420px] sm:h-[480px] w-full rounded-3xl overflow-hidden border hairline-border shadow-md bg-stone-900 group">
-                {/* Background Rotating Images */}
-                {SCREENTIME_SLIDES.map((slide, index) => (
-                  <div
-                    key={slide.id}
-                    className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                      index === activeSlideIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+            {/* Right Column: Floating Scene Switcher Pill & Caption */}
+            <div className="hidden lg:flex flex-col items-end gap-3 z-20 pb-4">
+              <div className="bg-stone-950/70 backdrop-blur-md border border-white/15 px-5 py-3.5 rounded-2xl text-white text-right space-y-1 shadow-lg max-w-xs">
+                <span className="text-[10px] font-mono tracking-wider text-emerald-300 uppercase block font-semibold">
+                  {currentSlide.tag}
+                </span>
+                <span className="text-xs font-semibold text-white block">
+                  {currentSlide.title}
+                </span>
+                <span className="text-[11px] text-stone-300 block line-clamp-2">
+                  {currentSlide.description}
+                </span>
+              </div>
+
+              {/* Slide Navigation Dots */}
+              <div className="flex items-center gap-2">
+                {SCREENTIME_SLIDES.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setActiveSlideIndex(i)}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      i === activeSlideIndex ? 'w-8 bg-white' : 'w-2.5 bg-white/40 hover:bg-white/70'
                     }`}
-                    style={{ transitionProperty: 'opacity, transform' }}
-                  >
-                    <img
-                      src={slide.imageUrl}
-                      alt={slide.alt}
-                      className="w-full h-full object-cover brightness-[0.78]"
-                    />
-                    {/* Atmospheric gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
-                  </div>
+                    aria-label={`Pindah ke scene ${i + 1}`}
+                  />
                 ))}
-
-                {/* Top Navigation Bar inside Canvas */}
-                <div className="absolute top-5 left-5 right-5 flex items-center justify-between z-10">
-                  {/* Slide Indicators */}
-                  <div className="flex items-center gap-2">
-                    {SCREENTIME_SLIDES.map((_, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setActiveSlideIndex(i)}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${
-                          i === activeSlideIndex ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
-                        }`}
-                        aria-label={`Lihat slide ${i + 1}`}
-                      />
-                    ))}
-                  </div>
-
-                  {/* Manual Arrow Controls */}
-                  <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md p-1 rounded-full border border-white/10 text-white">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setActiveSlideIndex((prev) => (prev === 0 ? SCREENTIME_SLIDES.length - 1 : prev - 1))
-                      }
-                      className="p-1 rounded-full hover:bg-white/20 transition"
-                      aria-label="Slide sebelumnya"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setActiveSlideIndex((prev) => (prev + 1) % SCREENTIME_SLIDES.length)
-                      }
-                      className="p-1 rounded-full hover:bg-white/20 transition"
-                      aria-label="Slide berikutnya"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Bottom Overlay Card */}
-                <div className="absolute bottom-5 left-5 right-5 z-10 bg-stone-900/80 backdrop-blur-md border border-white/15 p-5 rounded-2xl text-white space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono tracking-wider text-emerald-300 uppercase font-semibold">
-                      {currentSlide.tag}
-                    </span>
-                    <span className="text-[10px] font-mono tracking-wider text-stone-400 uppercase">
-                      {activeSlideIndex + 1} / {SCREENTIME_SLIDES.length}
-                    </span>
-                  </div>
-
-                  <h3 className="font-display font-bold text-lg text-white">
-                    {currentSlide.title}
-                  </h3>
-
-                  <p className="text-xs text-stone-300 leading-relaxed font-sans">
-                    {currentSlide.description}
-                  </p>
-
-                  <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-stone-400">
-                    <span className="font-mono text-emerald-300 font-medium">
-                      {currentSlide.highlightMetric}
-                    </span>
-                  </div>
-                </div>
               </div>
             </div>
           </div>

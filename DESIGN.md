@@ -1,4 +1,4 @@
-# DESIGN.md — Sistem Desain DetoxNet: "Warm Linen & Botanical Calm"
+# DESIGN.md — Sistem Desain DetoxNet: "Warm Cinematic Editorial & Botanical Calm"
 
 Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk seluruh modul antarmuka DetoxNet.
 
@@ -6,12 +6,13 @@ Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk
 
 ## 1. Filosofi & Visi Estetika
 
-* **Konsep:** *"Warm Linen & Botanical Calm"*
-* **Prinsip Utama:** *"Produk Nyata yang Berempati & Alami"*
-  * Antarmuka didesain sebagai produk digital yang tenang, matang, dan siap pakai secara profesional, bukan prototipe perlombaan yang dipenuhi label teknis atau stempel kompetisi.
-  * Mengeliminasi kontras warna sintetis yang janggal. Mengganti perpaduan kuning/sian dengan harmoni **Warm Ceramic Linen (`#F6F4EF`)** dan aksen **Deep Botanical Pine (`#1D4A38`)** yang menenangkan sistem saraf mata.
-  * Bagian visual hero menggunakan kanvas narasi visual dinamis (*Cinematic Screen-Time Slideshow*) yang menampilkan realitas gulir malam hari, kelelahan layar, dan ketenangan jeda digital.
-* **Karakter Visual:** Alami, hangat, berbobot, ilmiah, dan berempati.
+* **Konsep:** *"Warm Cinematic Editorial & Botanical Calm"*
+* **Prinsip Utama:** *"Produk Nyata yang Berempati & Berbobot Sinematik"*
+  * Antarmuka didesain sebagai produk digital yang hidup, tenang, dan siap pakai secara profesional, bukan prototipe perlombaan yang dipenuhi label teknis atau stempel kompetisi.
+  * **Hero Full-Bleed Photographic Background:** Bagian atas hero menggunakan latar belakang fotografi sinematik resolusi tinggi yang berganti dinamis (*auto-crossfade*), menggambarkan spektrum kebiasaan layar nyata (gulir larut malam di kamar tidur, kelelahan layar meja kerja, hingga pemulihan membaca tanpa gawai).
+  * **Tipografi Putih Kontras Tinggi (Awwwards Editorial Style):** Judul utama ditempatkan langsung di atas latar belakang foto gelap hangat (*warm moody photography*) dengan kontras teks putih bersih (`#FFFFFF`) dan aksen italic serif editorial yang anggun.
+  * **Overlay Gradien Vertikal Halus:** Bagian bawah hero memudar (*fade-out gradient*) secara lembut menyatu ke dalam latar belakang kanvas Warm Linen (`#F6F4EF`) pada bagian Audit Ilmiah dan seterusnya.
+* **Karakter Visual:** Sinematik, hangat, berbobot, ilmiah, dan berempati.
 
 ---
 
@@ -22,7 +23,7 @@ Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk
 | **60% Dominan** | `bg` | `#F6F4EF` (Warm Ceramic Linen) | `#0E1013` (Obsidian Deep) | Latar belakang kanvas utama |
 | **60% Dominan** | `surface` | `#FFFFFF` | `#161920` (Surface Dark) | Permukaan kartu, panel, dialog |
 | **60% Dominan** | `border` / `hairline` | `#E5E0D8` (Warm Stone Border) | `rgba(255, 255, 255, 0.08)` | Garis pemisah, batas kartu halus |
-| **30% Struktural** | `ink` | `#191A19` (Deep Carbon Ink) | `#F4F4F5` (Zinc 100) | Teks utama, judul tegas |
+| **30% Struktural** | `ink` | `#191A19` (Deep Carbon Ink) | `#F4F4F5` (Zinc 100) | Teks utama, judul bagian bawah |
 | **30% Struktural** | `ink-muted` | `#6B6861` (Warm Earth Slate) | `#A1A1AA` (Zinc 400) | Teks sekunder, deskripsi, label |
 | **30% Struktural** | `ocean` | `#133E35` (Deep Botanical Pine) | `#38BDF8` (Sky 400) | Aksen heading arketipe |
 | **30% Struktural** | `primary` | `#1D4A38` (Deep Forest Evergreen) | `#2DD4BF` (Teal 400) | Brand, tombol primer, elemen fokus |
@@ -40,16 +41,21 @@ Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk
 
 ## 3. Tipografi & Hierarki Skala
 
-* **Display & Judul Utama:** `Plus Jakarta Sans` (Bold/Extrabold dengan kerning proporsional `-0.02em`, ukuran judul terkendali `2.5rem` hingga `3.25rem`, tidak berlebihan).
-* **Aksen Sastra & Frasa Refleksi:** `Playfair Display` (Italic Serif) untuk frasa kunci seperti *"kebiasaan layar,"* dan *"kejernihan hidup."* memberikan sentuhan humanis dan reflektif.
+* **Hero Display (Di Atas Foto Sinematik):**
+  * `Plus Jakarta Sans` Bold/Extrabold dalam warna putih murni (`#FFFFFF`) dengan kerning rapat `-0.02em` untuk kata *"Menyelami"* dan *"Menemukan"*.
+  * `Playfair Display` Italic Serif dalam warna aksen putih lembut / soft mint untuk frasa *"kebiasaan layar,"* dan *"kejernihan hidup."*.
+* **Judul Bagian Bawah:** `Plus Jakarta Sans` (Ukuran terkendali `2.25rem` hingga `3rem`, warna `var(--ink)`).
 * **Body & Data:** `Inter` (Line-height `1.6`, nyaman untuk pembacaan esai dan artikel refleksi).
 * **Monospace:** `JetBrains Mono` / `ui-monospace` untuk jam, persentase, dan angka metrik.
 
 ---
 
-## 4. Perilaku Interaktif & Hero Visual
+## 4. Perilaku Hero Sinematik & Interaksi
 
-1. **Cinematic Screen-Time Gallery (Hero Visual):** Menggantikan kartu statis dengan transisi visual otomatis (crossfade 4.5 detik) yang memperlihatkan spektrum kebiasaan digital: dari gulir layar larut malam, kelelahan layar di meja kerja, hingga momen pemulihan membaca tanpa gawai.
+1. **Full-Bleed Screen-Time Carousel (Hero Background):**
+   - Menggunakan transisi *crossfade* otomatis (interval 4.5 detik) dengan kontrol navigasi indikator slide dan tombol manual.
+   - Dilengkapi *vignette & darkening overlay* horizontal untuk menjaga rasio kontras teks $\ge 4.5:1$ (WCAG AA).
+   - Memudar ke bawah dengan gradien vertikal ke warna kanvas `--bg` (`#F6F4EF`).
 2. **Auto-Clamping Slider:** Pada *What-If Simulator*, jika slider `daily_screen_time_hours` diturunkan melewati `social_media_hours`, otomatis geser `social_media_hours` ke bawah agar form tidak pernah mengirim payload tidak valid (`422`).
 3. **Debounce:** Pemanggilan simulasi API di-debounce 250 ms untuk menjaga responsivitas tanpa membanjiri server.
 4. **Zero Dark Pattern:** Tidak ada hitungan mundur yang menekan, tidak ada ancaman kehilangan streak (*no streak shaming*).
