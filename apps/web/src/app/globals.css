@@ -11,26 +11,26 @@
 }
 
 :root {
-  /* Warm Linen & Botanical Pine Palette */
-  --bg: #F6F4EF;
-  --surface: #FFFFFF;
-  --surface-border: #E5E0D8;
-  --hairline: #E5E0D8;
-  --ink: #191A19;
-  --ink-muted: #6B6861;
-  --ocean: #133E35;
-  --primary: #1D4A38;
-  --primary-strong: #15382B;
-  --mist: #EDE9E0;
-  --secondary: #2D5A46;
-  --accent: #C86749;
+  /* Warm Kraft Paper / Kertas Udang & Forest Green Palette */
+  --bg: #D4C3A3;
+  --surface: #DFD0B5;
+  --surface-border: #BAA789;
+  --hairline: #BAA789;
+  --ink: #241D17;
+  --ink-muted: #645444;
+  --ocean: #153C32;
+  --primary: #184635;
+  --primary-strong: #103326;
+  --mist: #C8B695;
+  --secondary: #225240;
+  --accent: #B3482C;
   --abyss: #0E1013;
 
   /* Risk status tokens */
-  --risk-low: #1E5E41;
-  --risk-moderate: #B46E1B;
-  --risk-high: #C85A32;
-  --risk-severe: #B91C1C;
+  --risk-low: #1B563A;
+  --risk-moderate: #9A5A14;
+  --risk-high: #B3482C;
+  --risk-severe: #A81B1B;
 }
 
 .dark {

@@ -95,16 +95,16 @@ export function Navbar() {
         {/* Desktop Nav Links */}
         <nav className="hidden md:flex items-center gap-7 lg:gap-9 text-xs font-medium tracking-wide shrink-0">
           <a href="/#evidence" className={`transition-colors ${navLinkClasses}`}>
-            Audit Ilmiah
+            Fakta &amp; Data
           </a>
           <a href="/#personas" className={`transition-colors ${navLinkClasses}`}>
-            Empat Arketipe
+            Tipe Kebiasaan
           </a>
           <a href="/#demo" className={`transition-colors ${navLinkClasses}`}>
-            Uji Coba Cepat
+            Contoh Hasil
           </a>
           <a href="/#manifesto" className={`transition-colors ${navLinkClasses}`}>
-            Etika &amp; Privasi
+            Komitmen Kami
           </a>
         </nav>
 
@@ -151,7 +151,7 @@ export function Navbar() {
             href="/assessment"
             className={`hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-full transition-all duration-300 active:scale-95 ${ctaClasses}`}
           >
-            <span>Mulai Evaluasi</span>
+            <span>Cek Kebiasaan</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
 
@@ -178,33 +178,33 @@ export function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 border-b hairline-border"
             >
-              Audit Ilmiah
+              Fakta &amp; Data
             </a>
             <a
               href="/#personas"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 border-b hairline-border"
             >
-              Empat Arketipe Persona
+              Tipe Kebiasaan
             </a>
             <a
               href="/#demo"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 border-b hairline-border"
             >
-              Uji Coba Cepat
+              Contoh Hasil
             </a>
             <a
               href="/#manifesto"
               onClick={() => setMobileMenuOpen(false)}
               className="py-2 border-b hairline-border"
             >
-              Etika &amp; Privasi
+              Komitmen Kami
             </a>
             <a
               href="/auth"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 flex items-center gap-2 text-[#1D4A38] dark:text-teal-400 font-semibold"
+              className="py-2 flex items-center gap-2 text-[#184635] dark:text-teal-400 font-semibold"
             >
               <User className="w-4 h-4" />
               <span>Masuk ke Akun</span>
@@ -214,9 +214,9 @@ export function Navbar() {
             <a
               href="/assessment"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-3 rounded-xl bg-[#1D4A38] text-white font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-[#184635] text-white font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
             >
-              <span>Mulai Evaluasi Diri</span>
+              <span>Cek Kebiasaan Layarmu</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
