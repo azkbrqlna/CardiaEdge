@@ -1,5 +1,5 @@
 services:
-  # 1. Database: PostgreSQL 16 (Pure SQL & Persistent Volume)
+  # 1. Database: PostgreSQL 16 (Volume Persisten)
   db:
     image: postgres:16-alpine
     container_name: detoxnet-db
@@ -19,16 +19,19 @@ services:
       timeout: 5s
       retries: 5
 
-  # 2. Backend API: FastAPI (Python + ML + Gemini)
+  # 2. Backend API: FastAPI (Live Reload Otomatis)
   api:
     build:
       context: ./apps/api
       dockerfile: Dockerfile
     container_name: detoxnet-api
     restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./apps/api:/app
     environment:
       PORT: 8000
-      ENVIRONMENT: production
+      ENVIRONMENT: development
       DATABASE_URL: postgresql://${POSTGRES_USER:-detoxnet}:${POSTGRES_PASSWORD:-detoxnet_secret}@db:5432/${POSTGRES_DB:-detoxnet_db}
       CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
@@ -41,17 +44,24 @@ services:
       db:
         condition: service_healthy
 
-  # 3. Frontend Web: Next.js 15 (Tailwind + Recharts)
+  # 3. Frontend Web: Next.js 15 (Live Hot-Reload Otomatis)
   web:
-    build:
-      context: ./apps/web
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_API_URL: http://localhost:8000
-        NEXT_PUBLIC_APP_URL: http://localhost:3000
-        NEXT_PUBLIC_USE_MOCK_API: "false"
+    image: node:22-alpine
     container_name: detoxnet-web
     restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_USE_MOCK_API: "true"
+      WATCHPACK_POLLING: "true"
     ports:
       - "3000:3000"
     depends_on:
