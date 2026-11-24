@@ -42,7 +42,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id" className={`${syne.variable} ${playfair.variable} ${plusJakartaSans.variable} ${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)]">
+      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] overflow-x-clip">
         {children}
       </body>
     </html>

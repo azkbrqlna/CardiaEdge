@@ -161,15 +161,15 @@ export default function HomePage() {
   const currentSlide = SCREENTIME_SLIDES[activeSlideIndex];
 
   return (
-    <div className="flex-1 flex flex-col min-h-screen bg-[var(--bg)] text-[var(--ink)] selection:bg-[#1D4A38] selection:text-white transition-colors overflow-x-hidden">
+    <div className="flex-1 flex flex-col min-h-screen bg-[var(--bg)] text-[var(--ink)] selection:bg-[#1D4A38] selection:text-white transition-colors">
       <Navbar />
 
       <main className="flex-1">
         {/* =====================================================
-            1. HERO SECTION (Full-Bleed Photographic Background + Smooth Bottom Overlay)
+            1. HERO STAGE (Pinned / Sticky behind the curtain)
         ===================================================== */}
         <section
-          className="relative min-h-[580px] sm:min-h-[640px] md:min-h-[700px] flex items-center overflow-hidden border-b hairline-border"
+          className="sticky top-0 h-screen min-h-[620px] max-h-[960px] w-full z-0 flex items-center overflow-hidden"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
@@ -193,11 +193,11 @@ export default function HomePage() {
           {/* Left-to-Right Darkening Overlay for Pristine Typography Contrast */}
           <div className="absolute inset-0 bg-gradient-to-r from-stone-950/92 via-stone-950/70 to-stone-950/30 pointer-events-none z-10" />
 
-          {/* Bottom Gradient Fade Overlay (Memudar ke Warna Background Linen) */}
-          <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-b from-transparent via-[var(--bg)]/80 to-[var(--bg)] pointer-events-none z-10" />
+          {/* Bottom Vignette for Dramatic Cinematic Finish */}
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-stone-950/60 to-transparent pointer-events-none z-10" />
 
           {/* Hero Content Container */}
-          <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-20 pt-16 pb-28 md:pt-20 md:pb-36 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-20 pt-24 pb-20 md:pt-28 md:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
             {/* Left Column: Monolithic White & Serif Typography (Exact Reference Style) */}
             <div className="max-w-2xl space-y-6">
               <h1 className="font-display font-extrabold uppercase text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.4rem] tracking-tight leading-[0.98] text-white">
@@ -271,11 +271,27 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+
+          {/* Subtle Scroll Hint */}
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 hidden md:flex flex-col items-center gap-1.5 text-stone-300 text-[11px] font-mono tracking-widest uppercase opacity-75">
+            <span>Gulir ke Bawah</span>
+            <span className="inline-block animate-bounce text-xs">↓</span>
+          </div>
         </section>
 
         {/* =====================================================
-            2. AUDIT ILMIAH MONOGRAPH (Section "Mengapa Penting")
+            CURTAIN SHEET CONTAINER
+            Meluncur naik secara fisik menutupi hero sinematik saat scroll
         ===================================================== */}
+        <div className="relative z-10 bg-[var(--bg)] rounded-t-[2.5rem] md:rounded-t-[3.5rem] shadow-[0_-30px_80px_rgba(0,0,0,0.35)] border-t border-stone-200/80 dark:border-stone-800 -mt-12 md:-mt-16 pt-8 md:pt-12">
+          {/* Visual Pull Tab / Sheet Handle */}
+          <div className="w-full flex justify-center pb-8">
+            <div className="w-12 h-1.5 rounded-full bg-stone-300 dark:bg-stone-700 transition-colors" />
+          </div>
+
+          {/* =====================================================
+              2. AUDIT ILMIAH MONOGRAPH (Section "Mengapa Penting")
+          ===================================================== */}
         <section id="evidence" className="py-16 md:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b hairline-border">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
             <div className="lg:col-span-5 space-y-3">
@@ -637,12 +653,14 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-      </main>
 
-      {/* Modal Evaluasi Skenario Demo */}
-      <DemoModal preset={selectedPreset} onClose={() => setSelectedPreset(null)} />
+        {/* Footer berada di dalam lembaran tirai */}
+        <Footer />
+      </div>
+    </main>
 
-      <Footer />
-    </div>
-  );
+    {/* Modal Evaluasi Skenario Demo */}
+    <DemoModal preset={selectedPreset} onClose={() => setSelectedPreset(null)} />
+  </div>
+);
 }
