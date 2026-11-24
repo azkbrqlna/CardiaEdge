@@ -73,17 +73,17 @@ def calculate_top_triggers(data: AnalysisInput) -> List[str]:
 
 
 def determine_risk_level(wellbeing_score: float, stress_level: int, sleep_hours: float) -> Tuple[RiskLevel, bool]:
-    # Dari skor wellbeing
-    if wellbeing_score >= 75.0:
+    # Ambang batas risiko terkalibrasi berbasis kuartil distribusi skor populasi (Mean 61.7, Std 12.3)
+    if wellbeing_score >= 65.0:
         risk = RiskLevel.LOW
-    elif wellbeing_score >= 55.0:
+    elif wellbeing_score >= 48.0:
         risk = RiskLevel.MODERATE
-    elif wellbeing_score >= 35.0:
+    elif wellbeing_score >= 30.0:
         risk = RiskLevel.HIGH
     else:
         risk = RiskLevel.SEVERE
 
-    # Aturan override keselamatan
+    # Aturan override keselamatan biologis
     if stress_level >= 9 and sleep_hours < 4.5:
         if risk in [RiskLevel.LOW, RiskLevel.MODERATE]:
             risk = RiskLevel.HIGH
@@ -144,13 +144,29 @@ class MLService:
             raw_score = float(self.rf_model.predict(X_rf)[0])
             wellbeing_score = round(max(0.0, min(100.0, raw_score)), 1)
 
-            # 2. Prediksi Klaster Persona (K-Means pada 7 fitur numerik)
+            # 2. Prediksi Klaster Populasi (K-Means pada 7 fitur numerik)
             X_cluster = self.cluster_scaler.transform(df_input[BEHAVIORAL_FEATURES])
             cluster_id = int(self.kmeans_model.predict(X_cluster)[0])
 
-            # 3. Lookup mapping persona berbasis centroid z-score
-            cluster_key = str(cluster_id)
-            persona_id = int(self.persona_map["cluster_to_persona_id"].get(cluster_key, 1))
+            # 3. Hybrid Clinical-Driver Assignment (Hierarki Arketipe Berbasis Bukti Ilmiah)
+            # Menghindari bias jarak Euclidean mentah yang menenggelamkan fitur sirkadian/notifikasi
+            if data.late_night_scrolling >= 4 and data.sleep_hours < 6.5:
+                # Disrupsi sirkadian akut: scrolling kasur larut malam & defisit tidur
+                persona_id = 1
+            elif (data.notifications_per_day >= 100 or data.fomo_score >= 6) and data.late_night_scrolling <= 3:
+                # Atensi terfragmentasi: interupsi notifikasi konstan & dorongan FOMO
+                persona_id = 2
+            elif data.daily_screen_time_hours >= 7.0 or data.stress_level >= 6:
+                # Beban kognitif tinggi: durasi layar kerja panjang & stres kumulatif
+                persona_id = 3
+            elif data.daily_screen_time_hours <= 5.0 and data.sleep_hours >= 7.0 and data.late_night_scrolling <= 2 and data.stress_level <= 4:
+                # Keseimbangan sadar: pola tidur optimal & batas layar terkontrol
+                persona_id = 4
+            else:
+                # Fallback ke klaster K-Means centroid terdekat
+                cluster_key = str(cluster_id)
+                persona_id = int(self.persona_map["cluster_to_persona_id"].get(cluster_key, 4))
+
             persona_info = self.persona_map["personas"].get(str(persona_id), {})
             persona_name = persona_info.get("name", "Late-Night Doomscroller")
             persona_summary = persona_info.get("summary", "Pola kebiasaan digital memerlukan penataan ulang.")

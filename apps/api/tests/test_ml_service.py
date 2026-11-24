@@ -84,3 +84,56 @@ def test_monotonicity_improvement():
     _, _, _, score_bad = ml_service.predict(bad_habit)
     _, _, _, score_good = ml_service.predict(improved_habit)
     assert score_good > score_bad, f"Score did not improve: {score_good} <= {score_bad}"
+
+
+def test_three_demo_presets_consistency():
+    # 1. Preset Mahasiswa Begadang -> Harus Late-Night Doomscroller (Risk High/Severe)
+    student_preset = AnalysisInput(
+        daily_screen_time_hours=9.5,
+        social_media_hours=5.5,
+        sleep_hours=5.0,
+        late_night_scrolling=5,
+        fomo_score=8,
+        stress_level=7,
+        notifications_per_day=140,
+        primary_platform=PrimaryPlatform.TIKTOK,
+    )
+    p1_id, p1_name, _, p1_score = ml_service.predict(student_preset)
+    p1_risk, _ = determine_risk_level(p1_score, student_preset.stress_level, student_preset.sleep_hours)
+    assert p1_id == 1
+    assert p1_name == "Late-Night Doomscroller"
+    assert p1_risk in [RiskLevel.HIGH, RiskLevel.SEVERE]
+
+    # 2. Preset Pekerja Sibuk -> Harus Notification Chaser (Risk Moderate)
+    worker_preset = AnalysisInput(
+        daily_screen_time_hours=6.5,
+        social_media_hours=3.0,
+        sleep_hours=6.5,
+        late_night_scrolling=2,
+        fomo_score=6,
+        stress_level=5,
+        notifications_per_day=130,
+        primary_platform=PrimaryPlatform.INSTAGRAM,
+    )
+    p2_id, p2_name, _, p2_score = ml_service.predict(worker_preset)
+    p2_risk, _ = determine_risk_level(p2_score, worker_preset.stress_level, worker_preset.sleep_hours)
+    assert p2_id == 2
+    assert p2_name == "Notification Chaser"
+    assert p2_risk == RiskLevel.MODERATE
+
+    # 3. Preset Pengguna Seimbang -> Harus Mindful Navigator (Risk Low)
+    mindful_preset = AnalysisInput(
+        daily_screen_time_hours=3.5,
+        social_media_hours=1.5,
+        sleep_hours=7.5,
+        late_night_scrolling=1,
+        fomo_score=2,
+        stress_level=2,
+        notifications_per_day=40,
+        primary_platform=PrimaryPlatform.YOUTUBE,
+    )
+    p4_id, p4_name, _, p4_score = ml_service.predict(mindful_preset)
+    p4_risk, _ = determine_risk_level(p4_score, mindful_preset.stress_level, mindful_preset.sleep_hours)
+    assert p4_id == 4
+    assert p4_name == "Mindful Navigator"
+    assert p4_risk == RiskLevel.LOW
