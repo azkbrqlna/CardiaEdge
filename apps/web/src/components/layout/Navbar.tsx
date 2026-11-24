@@ -5,13 +5,12 @@ import { Compass, Moon, Sun, ArrowUpRight, Menu, X } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 
 export function Navbar() {
-  const [isDark, setIsDark] = useState<boolean>(true); // Default dark for oceanic Awwwards mood
-  const [apiStatus, setApiStatus] = useState<string>('ONLINE');
+  const [isDark, setIsDark] = useState<boolean>(true);
+  const [apiStatus, setApiStatus] = useState<string>('Privasi Lokal');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('detoxnet_theme');
-    // Default to dark mode for cinematic oceanic contrast
     if (savedTheme === 'light') {
       document.documentElement.classList.remove('dark');
       setIsDark(false);
@@ -24,13 +23,13 @@ export function Navbar() {
       .checkHealth()
       .then((res) => {
         if (res.status === 'ok') {
-          setApiStatus(res.models_loaded ? 'ENGINE READY' : 'ONLINE');
+          setApiStatus(res.models_loaded ? 'Mesin AI Siap' : 'Aktif');
         } else {
-          setApiStatus('GUEST MODE');
+          setApiStatus('Privasi Lokal');
         }
       })
       .catch(() => {
-        setApiStatus('GUEST MODE');
+        setApiStatus('Privasi Lokal');
       });
   }, []);
 
@@ -49,55 +48,54 @@ export function Navbar() {
   return (
     <header className="border-b hairline-border bg-[var(--bg)]/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
-        {/* Brand & Telemetry */}
+        {/* Brand & Editorial Title */}
         <div className="flex items-center gap-6">
           <a href="#" className="flex items-center gap-3 group">
-            <div className="w-8 h-8 rounded-full border border-teal-500/40 flex items-center justify-center text-teal-500 group-hover:scale-110 group-hover:border-teal-400 transition-all duration-300">
-              <Compass className="w-4 h-4 animate-[spin_12s_linear_infinite]" />
+            <div className="w-8 h-8 rounded-full border border-teal-500/40 flex items-center justify-center text-teal-600 dark:text-teal-400 group-hover:scale-105 transition-all duration-300">
+              <Compass className="w-4 h-4" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-baseline gap-2">
                 <span className="font-display font-extrabold text-xl tracking-tight text-[var(--ink)]">
                   DETOXNET
                 </span>
-                <span className="text-[9px] font-mono tracking-widest text-teal-600 dark:text-teal-400 uppercase">
-                  v2027
+                <span className="text-[10px] font-mono tracking-widest text-teal-600 dark:text-teal-400 uppercase">
+                  2027
                 </span>
               </div>
             </div>
           </a>
 
-          {/* Architectural divider */}
-          <div className="hidden lg:block h-5 w-[1px] bg-slate-300 dark:bg-slate-800" />
+          <div className="hidden lg:block h-4 w-[1px] bg-slate-300 dark:bg-slate-800" />
 
-          {/* Telemetry metadata */}
-          <div className="hidden lg:flex items-center gap-4 text-[10px] font-mono tracking-wider text-[var(--ink-muted)] uppercase">
-            <span>CORE // SDG 3 WELLBEING</span>
-            <span>DEPTH // BATHYMETRIC REFLECTION</span>
+          <div className="hidden lg:flex items-center gap-3 text-[11px] font-sans tracking-wide text-[var(--ink-muted)]">
+            <span>Inisiatif Kesejahteraan Digital</span>
+            <span>•</span>
+            <span>Techcomfest 2027</span>
           </div>
         </div>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-8 text-xs font-mono tracking-widest uppercase text-[var(--ink-muted)]">
-          <a href="#demo" className="hover:text-teal-500 transition-colors flex items-center gap-1 group">
-            <span>[01] Demo Preset</span>
-            <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+        <nav className="hidden md:flex items-center gap-8 text-xs font-medium tracking-wide text-[var(--ink-muted)]">
+          <a href="#evidence" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+            Audit Ilmiah
           </a>
-          <a href="#personas" className="hover:text-teal-500 transition-colors flex items-center gap-1 group">
-            <span>[02] 4 Persona</span>
-            <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+          <a href="#personas" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+            Empat Arketipe
           </a>
-          <a href="#evidence" className="hover:text-teal-500 transition-colors flex items-center gap-1 group">
-            <span>[03] Audit Ilmiah</span>
-            <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+          <a href="#demo" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+            Uji Coba Cepat
+          </a>
+          <a href="#manifesto" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+            Etika &amp; Privasi
           </a>
         </nav>
 
         {/* Right Controls */}
         <div className="flex items-center gap-3">
           {/* Status badge */}
-          <div className="hidden sm:flex items-center gap-2 text-[10px] font-mono tracking-widest text-[var(--ink-muted)] px-3 py-1 rounded-full border hairline-border bg-[var(--surface)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-ping" />
+          <div className="hidden sm:flex items-center gap-2 text-[11px] font-sans text-[var(--ink-muted)] px-3 py-1 rounded-full border hairline-border bg-[var(--surface)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
             <span>{apiStatus}</span>
           </div>
 
@@ -111,46 +109,68 @@ export function Navbar() {
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
           </button>
 
-          {/* Editorial CTA */}
+          {/* CTA */}
           <a
             href="#demo"
-            className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-teal-600 hover:text-white transition-all duration-300 shadow-sm active:scale-95"
+            className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-full bg-[var(--ink)] text-[var(--bg)] hover:bg-teal-600 hover:text-white transition-all duration-300 shadow-sm active:scale-95"
           >
-            <span>Mulai Refleksi</span>
+            <span>Mulai Evaluasi</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
 
-          {/* Mobile hamburger */}
+          {/* Mobile menu button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden w-10 h-10 rounded-full border hairline-border flex items-center justify-center text-[var(--ink)]"
-            aria-label="Buka menu"
+            className="md:hidden p-2 rounded-lg border hairline-border text-[var(--ink)]"
+            aria-label="Menu navigasi"
           >
-            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t hairline-border bg-[var(--bg)] px-6 py-6 space-y-4 font-mono text-xs uppercase tracking-widest">
-          <a href="#demo" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[var(--ink)] hover:text-teal-500">
-            [01] Demo Preset
-          </a>
-          <a href="#personas" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[var(--ink)] hover:text-teal-500">
-            [02] 4 Persona Digital
-          </a>
-          <a href="#evidence" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[var(--ink)] hover:text-teal-500">
-            [03] Audit Ilmiah
-          </a>
-          <div className="pt-4 border-t hairline-border">
+        <div className="md:hidden border-t hairline-border bg-[var(--surface)] px-6 py-6 space-y-4">
+          <nav className="flex flex-col space-y-3 text-sm font-medium text-[var(--ink)]">
+            <a
+              href="#evidence"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 border-b hairline-border"
+            >
+              Audit Ilmiah
+            </a>
+            <a
+              href="#personas"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 border-b hairline-border"
+            >
+              Empat Arketipe Persona
+            </a>
             <a
               href="#demo"
               onClick={() => setMobileMenuOpen(false)}
-              className="block w-full text-center py-3 rounded-full bg-teal-600 text-white font-bold"
+              className="py-2 border-b hairline-border"
             >
-              Mulai Refleksi Sekarang
+              Uji Coba Cepat
+            </a>
+            <a
+              href="#manifesto"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2"
+            >
+              Etika &amp; Privasi
+            </a>
+          </nav>
+          <div className="pt-2">
+            <a
+              href="#demo"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full py-3 rounded-xl bg-teal-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+            >
+              <span>Mulai Evaluasi Diri</span>
+              <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
         </div>
