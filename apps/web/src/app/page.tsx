@@ -191,13 +191,8 @@ export default function HomePage() {
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {/* Parallax Background Layer (drifts down at 0.4x scroll speed + subtle slow zoom) */}
-          <div
-            className="absolute inset-0 pointer-events-none will-change-transform"
-            style={{
-              transform: `translate3d(0, ${scrollY * 0.4}px, 0) scale(${1 + scrollY * 0.0003})`,
-            }}
-          >
+          {/* Background Rotating Images: Firmly anchored at top (No downward translation to avoid top gap) */}
+          <div className="absolute inset-0 pointer-events-none">
             {SCREENTIME_SLIDES.map((slide, index) => (
               <div
                 key={slide.id}
@@ -215,12 +210,11 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Hero Content Container (Parallax floating at 0.2x speed with smooth fade) */}
+          {/* Hero Content Container: Fades gently as bottom section rises */}
           <div
             className="max-w-7xl mx-auto w-full px-4 sm:px-8 relative z-10 pt-24 pb-20 md:pt-28 md:pb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10 will-change-transform"
             style={{
-              transform: `translate3d(0, ${scrollY * 0.2}px, 0)`,
-              opacity: Math.max(0, 1 - scrollY / 600),
+              opacity: Math.max(0, 1 - scrollY / 450),
             }}
           >
             {/* Left Column: Monolithic White & Serif Typography with Crisp Text Shadows */}

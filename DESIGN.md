@@ -9,14 +9,13 @@ Dokumen ini adalah acuan positif identitas visual, estetika, dan interaksi untuk
 * **Konsep:** *"Warm Cinematic Editorial & Botanical Calm"*
 * **Prinsip Utama:** *"Produk Nyata yang Berempati & Berbobot Sinematik"*
   * Antarmuka didesain sebagai produk digital yang hidup, tenang, dan siap pakai secara profesional, bukan prototipe perlombaan yang dipenuhi label teknis atau stempel kompetisi.
-  * **Hero Full-Bleed Photographic Background & Pure Flat Parallax Motion:**
+  * **Hero Full-Bleed Photographic Background & Fixed Parallax Reveal:**
     * Bagian atas hero menggunakan latar belakang fotografi sinematik resolusi tinggi yang berganti dinamis (*auto-crossfade*), menggambarkan spektrum kebiasaan layar nyata (gulir larut malam di kamar tidur, kelelahan layar meja kerja, hingga pemulihan membaca tanpa gawai).
-    * **Desain Rata Murni (Tanpa Bentuk Overlay / Sheet Drawer):** Tidak menggunakan lengkungan kartu melayang (*no rounded sheet*), tidak menggunakan bayangan tebal kartu melayang (*no floating box-shadow*), tidak menggunakan pegangan tirai (*no pull-tab*), dan tanpa lapisan film gelap buatan (*no artificial dark tint*).
-    * **Efek Parallax Murni (*Pure Flat Parallax Scroll*):**
-      * Latar belakang foto bergerak pada kecepatan 0.45x scroll (`translate3d(0, scrollY * 0.45px, 0)`), menciptakan ilusi kedalaman ruang 3 dimensi yang taktil.
-      * Teks judul dan elemen aksi melayang halus (0.2x scroll) dan memudar perlahan seiring scroll.
-      * Section berikutnya (Audit Ilmiah) naik secara alami dengan batas arsitektural rata yang bersih (`border-t hairline-border`), melintasi panggung hero dengan kedalaman optis murni tanpa terkesan seperti modal/overlay buatan.
-    * **Navbar Adaptif Berpindah Mode:** Saat di puncak hero, navbar berlatar transparan kaca gelap dengan teks putih. Saat section bawah menggulir naik melewati 40px scroll, navbar bertransisi mulus menjadi bilah kaca linen frosted dengan kontras teks gelap yang kokoh.
+    * **Panggung Hero Terkunci Presisi di Puncak (*Firmly Anchored at Top*):** Latar belakang foto terkunci rapat di puncak layar (`sticky top-0 h-screen inset-0`) tanpa translasi ke bawah, sehingga tidak ada celah putih yang bocor di bawah navbar saat di-scroll.
+    * **Interaksi Parallax Naik dari Bawah (*Bottom-Up Section Parallax Reveal*):**
+      * Hanya section bawah (Audit Ilmiah & Arketipe) yang meluncur naik ke atas secara flat dan bersih (`relative z-10 bg-[var(--bg)] border-t hairline-border`), menutup bidang hero secara alami seiring scroll.
+      * Teks hero memudar secara halus (*gentle fade-out*) saat section bawah mulai menutupnya.
+    * **Navbar Adaptif Berpindah Mode:** Saat di puncak hero, navbar berlatar transparan kaca dengan teks putih. Saat section bawah menggulir naik melewati 40px scroll, navbar bertransisi mulus menjadi bilah kaca linen frosted dengan kontras teks gelap yang kokoh.
 * **Karakter Visual:** Sinematik, hangat, berbobot, ilmiah, dan berempati.
 
 ---
