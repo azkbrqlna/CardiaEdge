@@ -9,38 +9,38 @@
 }
 
 :root {
-  /* Warm Ivory Palette (#FDFCE8) */
-  --bg: #FDFCE8;
+  /* Warm Linen & Botanical Pine Palette */
+  --bg: #F6F4EF;
   --surface: #FFFFFF;
-  --surface-border: #EBEAD0;
-  --hairline: #EBEAD0;
-  --ink: #1A1A16;
-  --ink-muted: #707062;
-  --ocean: #0F3A47;
-  --primary: #0F766E;
-  --primary-strong: #115E59;
-  --mist: #F6F5DC;
-  --secondary: #0284C7;
-  --accent: #E06D53;
-  --abyss: #0C0E12;
+  --surface-border: #E5E0D8;
+  --hairline: #E5E0D8;
+  --ink: #191A19;
+  --ink-muted: #6B6861;
+  --ocean: #133E35;
+  --primary: #1D4A38;
+  --primary-strong: #15382B;
+  --mist: #EDE9E0;
+  --secondary: #2D5A46;
+  --accent: #C86749;
+  --abyss: #0E1013;
 
   /* Risk status tokens */
-  --risk-low: #059669;
-  --risk-moderate: #D97706;
-  --risk-high: #EA580C;
-  --risk-severe: #DC2626;
+  --risk-low: #1E5E41;
+  --risk-moderate: #B46E1B;
+  --risk-high: #C85A32;
+  --risk-severe: #B91C1C;
 }
 
 .dark {
-  --bg: #0C0E12;
+  --bg: #0E1013;
   --surface: #161920;
   --surface-border: rgba(255, 255, 255, 0.08);
   --hairline: rgba(255, 255, 255, 0.08);
   --ink: #F4F4F5;
   --ink-muted: #A1A1AA;
   --ocean: #38BDF8;
-  --primary: #14B8A6;
-  --primary-strong: #2DD4BF;
+  --primary: #2DD4BF;
+  --primary-strong: #14B8A6;
   --mist: #112328;
   --secondary: #38BDF8;
   --accent: #F43F5E;
@@ -55,7 +55,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tipografi Editorial Awwwards: Plus Jakarta Sans (Headings tegas) + Playfair Display (Aksen sastra italic) */
+/* Tipografi Editorial Awwwards: Plus Jakarta Sans + Playfair Display */
 .font-display {
   font-family: var(--font-heading), sans-serif;
   letter-spacing: -0.02em;

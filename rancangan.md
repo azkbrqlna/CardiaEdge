@@ -25,10 +25,11 @@ Aplikasi web berbasis AI (*Machine Learning* + *Generative AI*) yang:
 - Skor adalah **indeks wellbeing digital** berbasis pola data, bukan ukuran klinis.
 - Untuk hasil berisiko tinggi, aplikasi mengarahkan pengguna ke bantuan profesional.
 
-### Narasi Tema & Desain "Warm Ivory & Clarity"
+### Narasi Tema & Desain "Warm Linen & Botanical Calm"
 Metafora **"menyelam ke dalam kebiasaan digitalmu"**: Persona = "penghuni kedalaman" yang kamu temukan; Detox Plan = "perjalanan naik ke permukaan"; Streak = "napas panjang".
-- **Arah Visual & Palet:** Latar belakang mengusung nuansa **Warm Ivory (`#FDFCE8`)** yang menenangkan mata dan hangat layaknya kertas buku klasik bermutu tinggi, dipadukan dengan tipografi proporsional `Plus Jakarta Sans` dan aksen reflektif `Playfair Display` Italic.
-- **Karakter Produk Nyata:** Antarmuka disajikan secara otentik sebagai produk siap pakai profesional. Stempel atau banner metadata kompetisi (seperti teks kategori/sub-tema yang mencolok di atas judul utama) dihilangkan dari tampilan hero agar pengalaman pengguna terasa nyata, kredibel, dan berfokus penuh pada nilai kesehatan mental pengguna (penyebutan kompetisi hanya dicantumkan secara elegan pada catatan kaki).
+- **Arah Visual & Palet:** Latar belakang mengusung nuansa **Warm Ceramic Linen (`#F6F4EF`)** yang menenangkan mata dan berpadu alami dengan aksen **Deep Botanical Pine (`#1D4A38`)** serta **Warm Terracotta Clay (`#C86749`)**, dipadukan dengan tipografi proporsional `Plus Jakarta Sans` dan aksen reflektif `Playfair Display` Italic.
+- **Hero Visual Dinamis:** Menggantikan kartu statis dengan transisi narasi visual dinamis (*Cinematic Screen-Time Slideshow*) yang menggambarkan realitas waktu layar: dari kebiasaan gulir larut malam hingga ketenangan jeda digital.
+- **Karakter Produk Nyata:** Antarmuka disajikan secara otentik sebagai produk siap pakai profesional. Stempel atau banner metadata kompetisi dihilangkan dari tampilan hero agar pengalaman pengguna terasa nyata, kredibel, dan berfokus penuh pada nilai kesehatan mental pengguna (penyebutan kompetisi hanya dicantumkan secara elegan pada catatan kaki).
 
 ---
 

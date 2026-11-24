@@ -42,9 +42,7 @@ export default function AuthPage() {
 
     setIsLoading(true);
     try {
-      // Simulasi / integrasi login API
       await new Promise((resolve) => setTimeout(resolve, 600));
-      // Simpan status session auth mock
       localStorage.setItem('detoxnet_auth_token', 'mock_token_' + Date.now());
       localStorage.setItem('detoxnet_user_name', email.split('@')[0]);
       setSuccessMsg('Berhasil masuk. Mengarahkan ke dashboard...');
@@ -95,18 +93,17 @@ export default function AuthPage() {
   };
 
   const handleContinueAsGuest = () => {
-    // Pastikan token login dihapus agar status murni Mode Tamu
     localStorage.removeItem('detoxnet_auth_token');
     localStorage.setItem('detoxnet_guest_session', 'active');
     router.push('/dashboard');
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col justify-between selection:bg-teal-500 selection:text-white transition-colors">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col justify-between selection:bg-[#1D4A38] selection:text-white transition-colors">
       {/* Top Bar Minimalis */}
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 h-20 flex items-center justify-between">
         <a href="/" className="flex items-center gap-3 group">
-          <div className="w-8 h-8 rounded-full border border-teal-600/30 flex items-center justify-center text-teal-700 dark:text-teal-400 group-hover:scale-105 transition-all">
+          <div className="w-8 h-8 rounded-full border border-[#1D4A38]/30 flex items-center justify-center text-[#1D4A38] dark:text-teal-400 group-hover:scale-105 transition-all">
             <Compass className="w-4 h-4" />
           </div>
           <span className="font-display font-extrabold text-xl tracking-tight text-[var(--ink)]">
@@ -174,14 +171,14 @@ export default function AuthPage() {
 
           {/* Feedback Alerts */}
           {errorMsg && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-400 flex items-start gap-2.5">
+            <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-700 dark:text-emerald-400 flex items-start gap-2.5">
+            <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-300 flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
@@ -202,7 +199,7 @@ export default function AuthPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nama@email.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-teal-700"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[#1D4A38]"
                   />
                 </div>
               </div>
@@ -219,7 +216,7 @@ export default function AuthPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-teal-700"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[#1D4A38]"
                   />
                   <button
                     type="button"
@@ -235,7 +232,7 @@ export default function AuthPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 rounded-full bg-teal-700 hover:bg-teal-600 disabled:opacity-50 text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] mt-2"
+                className="w-full py-3 rounded-full bg-[#1D4A38] hover:bg-[#15382B] disabled:opacity-50 text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] mt-2"
               >
                 <span>{isLoading ? 'Memproses...' : 'Masuk ke Akun'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -255,7 +252,7 @@ export default function AuthPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nama Anda"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-teal-700"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[#1D4A38]"
                   />
                 </div>
               </div>
@@ -272,7 +269,7 @@ export default function AuthPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nama@email.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-teal-700"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[#1D4A38]"
                   />
                 </div>
               </div>
@@ -289,7 +286,7 @@ export default function AuthPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimal 6 karakter"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-teal-700"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[#1D4A38]"
                   />
                   <button
                     type="button"
@@ -314,7 +311,7 @@ export default function AuthPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Ulangi kata sandi"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-teal-700"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[#1D4A38]"
                   />
                 </div>
               </div>
@@ -322,7 +319,7 @@ export default function AuthPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 rounded-full bg-teal-700 hover:bg-teal-600 disabled:opacity-50 text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] mt-2"
+                className="w-full py-3 rounded-full bg-[#1D4A38] hover:bg-[#15382B] disabled:opacity-50 text-white font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] mt-2"
               >
                 <span>{isLoading ? 'Mendaftarkan...' : 'Daftar Akun Baru'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -341,7 +338,7 @@ export default function AuthPage() {
           {/* Opsi Mode Tamu (Sesuai rancangan.md) */}
           <div className="p-4 rounded-2xl border hairline-border bg-[var(--bg)] space-y-3">
             <div className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+              <ShieldCheck className="w-4 h-4 text-[#1D4A38] dark:text-teal-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <span className="font-semibold text-xs text-[var(--ink)] block">
                   Mode Tamu (Privat &amp; Anonim)
@@ -355,7 +352,7 @@ export default function AuthPage() {
             <button
               type="button"
               onClick={handleContinueAsGuest}
-              className="w-full py-2.5 rounded-full border hairline-border hover:border-teal-700/50 bg-[var(--surface)] text-xs font-semibold uppercase tracking-wider text-[var(--ink)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+              className="w-full py-2.5 rounded-full border hairline-border hover:border-[#1D4A38]/50 bg-[var(--surface)] text-xs font-semibold uppercase tracking-wider text-[var(--ink)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
             >
               <span>Lanjut sebagai Tamu</span>
               <ArrowRight className="w-3.5 h-3.5" />
