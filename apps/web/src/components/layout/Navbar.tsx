@@ -43,19 +43,19 @@ export function Navbar() {
 
   // Dynamic classes based on scroll state
   const navContainerClasses = isScrolled
-    ? 'bg-[var(--bg)]/95 backdrop-blur-md border-b hairline-border shadow-xs text-[var(--ink)]'
-    : 'bg-stone-950/20 backdrop-blur-sm border-b border-white/10 text-white';
+    ?'bg-[#F5EFE3]/90 dark:bg-[#15181C]/90 backdrop-blur-md border-b border-[#DAC8B0]/80 shadow-xs text-[#241D17] dark:text-[#F5EFE6]'
+    : 'bg-stone-950/25 backdrop-blur-sm border-b border-white/10 text-white';
 
-  const brandTextClasses = isScrolled ? 'text-[var(--ink)]' : 'text-white';
+  const brandTextClasses = isScrolled ? 'text-[#241D17] dark:text-white' : 'text-white';
   const iconBorderClasses = isScrolled
-    ? 'border-[#1D4A38]/30 text-[#1D4A38] dark:text-teal-400 bg-[var(--surface)] shadow-xs'
-    : 'border-white/30 text-white bg-white/10';
+      ? 'border-[#184635]/30 text-[#184635] dark:text-teal-400 bg-white/70 dark:bg-stone-800 shadow-xs'
+      : 'border-white/30 text-white bg-white/10';
   const navLinkClasses = isScrolled
-    ? 'text-[var(--ink-muted)] hover:text-[#1D4A38] dark:hover:text-teal-400 font-medium'
-    : 'text-stone-200 hover:text-white font-medium';
+      ? 'text-[#574738] hover:text-[#184635] dark:text-stone-300 dark:hover:text-teal-400 font-medium'
+      : 'text-stone-200 hover:text-white font-medium';
   const ctaClasses = isScrolled
-    ? 'bg-[#1D4A38] text-white hover:bg-[#15382B]'
-    : 'bg-white text-stone-950 hover:bg-stone-100 shadow-md';
+      ? 'bg-[#184635] text-white hover:bg-[#103326] shadow-sm'
+      : 'bg-white text-stone-950 hover:bg-stone-100 shadow-md';
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${navContainerClasses}`}>
@@ -95,10 +95,9 @@ export function Navbar() {
           {/* Link Masuk / Akun */}
           <a
             href="/auth"
-            className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${
-              isScrolled
-                ? 'border-transparent text-[var(--ink-muted)] hover:text-[#1D4A38] hover:bg-stone-200/50 dark:hover:bg-stone-800'
-                : 'border-white/20 text-stone-200 hover:text-white hover:bg-white/10'
+            className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${isScrolled
+                  ? 'border-transparent text-[#574738] hover:text-[#184635] hover:bg-[#E5D6BD]/50 dark:hover:bg-stone-800'
+                  : 'border-white/20 text-stone-200 hover:text-white hover:bg-white/10'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -109,10 +108,9 @@ export function Navbar() {
           <button
             type="button"
             onClick={toggleDarkMode}
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 ${
-              isScrolled
-                ? 'border hairline-border bg-[var(--surface)] text-[var(--ink)] hover:border-[#1D4A38]/50 shadow-xs'
-                : 'border border-white/20 bg-black/30 text-white hover:bg-black/50'
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 ${isScrolled
+                  ? 'border border-[#DAC8B0] bg-[#EFE7D8]/80 text-[#241D17] hover:border-[#184635]/50 shadow-xs'
+                  : 'border border-white/20 bg-black/30 text-white hover:bg-black/50'
             }`}
             aria-label="Toggle tema gelap"
           >
@@ -131,45 +129,45 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`md:hidden p-2 rounded-lg border transition-colors ${
-              isScrolled ? 'hairline-border text-[var(--ink)]' : 'border-white/20 text-white'
+              isScrolled ? 'border-[#DAC8B0] text-[#241D17]' : 'border-white/20 text-white'
             }`}
-            aria-label="Menu navigasi"
+          aria-label="Menu navigasi"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
       </div>
+    </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t hairline-border bg-[var(--surface)] text-[var(--ink)] px-6 py-6 space-y-4 shadow-xl">
+      {/* Mobile Drawer */ }
+  {
+    mobileMenuOpen && (
+        <div className="md:hidden border-t border-[#DAC8B0] bg-[#F5EFE3] dark:bg-[#15181C] text-[#241D17] dark:text-[#F5EFE6] px-6 py-6 space-y-4 shadow-xl">
           <nav className="flex flex-col space-y-3 text-sm font-medium">
             <a
               href="/#evidence"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 border-b hairline-border"
+              className="py-2 border-b border-[#DAC8B0]"
             >
               Fakta &amp; Data
             </a>
             <a
               href="/#personas"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 border-b hairline-border"
+              className="py-2 border-b border-[#DAC8B0]"
             >
               Tipe Kebiasaan
             </a>
             <a
               href="/#pillars"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 border-b hairline-border"
+              className="py-2 border-b border-[#DAC8B0]"
             >
               4 Pilar Keseimbangan
             </a>
             <a
               href="/#manifesto"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 border-b hairline-border"
+              className="py-2 border-b border-[#DAC8B0]"
             >
               Komitmen Kami
             </a>
@@ -193,6 +191,6 @@ export function Navbar() {
           </div>
         </div>
       )}
-    </header>
-  );
-}
+      </header>
+    );
+  }
