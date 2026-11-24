@@ -148,7 +148,7 @@ export function Navbar() {
 
           {/* CTA Button */}
           <a
-            href="/#demo"
+            href="/assessment"
             className={`hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-full transition-all duration-300 active:scale-95 ${ctaClasses}`}
           >
             <span>Mulai Evaluasi</span>
@@ -212,7 +212,7 @@ export function Navbar() {
           </nav>
           <div className="pt-2">
             <a
-              href="/#demo"
+              href="/assessment"
               onClick={() => setMobileMenuOpen(false)}
               className="w-full py-3 rounded-xl bg-[#1D4A38] text-white font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
             >

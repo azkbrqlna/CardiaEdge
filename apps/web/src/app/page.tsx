@@ -237,7 +237,7 @@ export default function HomePage() {
               {/* Action Buttons */}
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 <a
-                  href="#demo"
+                  href="/assessment"
                   className="px-8 py-3.5 rounded-full bg-white text-stone-950 font-display font-bold text-xs uppercase tracking-wider hover:bg-stone-100 transition-all duration-300 flex items-center justify-center gap-2 shadow-xl active:scale-[0.98]"
                 >
                   <span>Mulai Evaluasi Mandiri</span>
@@ -652,7 +652,7 @@ export default function HomePage() {
                 <span>Mendukung gaya hidup digital yang sehat dan berimbang.</span>
               </div>
               <a
-                href="#demo"
+                href="/assessment"
                 className="px-8 py-3.5 rounded-full bg-[#1D4A38] hover:bg-[#15382B] text-white font-display font-bold text-xs uppercase tracking-wider transition-all shrink-0 active:scale-95 shadow-sm text-center"
               >
                 Mulai Refleksi Sekarang
