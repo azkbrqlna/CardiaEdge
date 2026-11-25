@@ -1,148 +1,146 @@
-import {
-  AnalysisInput,
+import { STORAGE_KEYS } from './constants';
+import { getLocalDateString } from './date';
+import type {
   AnalysisResult,
-  DetoxPlanResponse,
-  DailyLogEntry,
-  UserProfile,
-  UserMode,
+  DailyLog,
+  RecoveryPlanResponse,
+  ScanMetricsInput,
+  ScanMode,
+  StoredPlan,
+  StoredPlanDay,
+  StoredScan,
 } from './types';
-import { calculateStreakFromLogs, getLocalDateString } from './date';
 
-const GUEST_ASSESSMENT_KEY = 'detoxnet_guest_assessment';
-const GUEST_INPUT_KEY = 'detoxnet_guest_input';
-const GUEST_PLAN_KEY = 'detoxnet_guest_plan';
-const GUEST_LOGS_KEY = 'detoxnet_guest_logs';
-const AUTH_TOKEN_KEY = 'detoxnet_auth_token';
+export interface StorageAdapter {
+  saveScan(scanMode: ScanMode, input: ScanMetricsInput, result: AnalysisResult): Promise<StoredScan>;
+  getLatestScan(): Promise<StoredScan | null>;
+  listScans(limit?: number): Promise<StoredScan[]>;
+  getPlan(scanId: string): Promise<StoredPlan | null>;
+  savePlan(scanId: string, res: RecoveryPlanResponse): Promise<StoredPlan>;
+  setMissionCompleted(planDayId: string, done: boolean): Promise<StoredPlanDay | null>;
+  upsertLog(log: DailyLog): Promise<DailyLog>;
+  listLogs(): Promise<DailyLog[]>;
+  deleteAllData(): Promise<void>;
+}
 
-/**
- * Lapisan abstraksi penyimpanan data:
- * Bekerja seragam untuk Mode Tamu (localStorage) dan Mode Terdaftar (PostgreSQL via Backend API).
- */
-export const storageService = {
-  // Mendapatkan status mode user saat ini
-  async getUserMode(): Promise<{ mode: UserMode; user: UserProfile | null }> {
-    if (typeof window === 'undefined') {
-      return { mode: 'guest', user: null };
-    }
+function readJson<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    if (!token) {
-      return { mode: 'guest', user: null };
-    }
+function writeJson(key: string, value: unknown): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Abaikan jika penyimpanan lokal diblokir mode privat.
+  }
+}
 
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-      const res = await fetch(`${apiUrl}/api/v1/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const user = await res.json();
-        return { mode: 'authenticated', user };
-      }
-    } catch {
-      // Fallback ke guest jika backend offline
-    }
-
-    return { mode: 'guest', user: null };
+export const guestStorage: StorageAdapter = {
+  async saveScan(scanMode, input, result) {
+    const scan: StoredScan = {
+      id: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `scan-${Date.now()}`,
+      created_at: new Date().toISOString(),
+      scan_mode: scanMode,
+      input,
+      result,
+    };
+    const existing = readJson<StoredScan[]>(STORAGE_KEYS.scans, []);
+    writeJson(STORAGE_KEYS.scans, [scan, ...existing].slice(0, 30));
+    return scan;
   },
 
-  // Menyimpan hasil assessment
-  async saveAssessment(input: AnalysisInput, result: AnalysisResult): Promise<void> {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(GUEST_INPUT_KEY, JSON.stringify(input));
-      localStorage.setItem(GUEST_ASSESSMENT_KEY, JSON.stringify(result));
-    }
+  async getLatestScan() {
+    const scans = readJson<StoredScan[]>(STORAGE_KEYS.scans, []);
+    return scans[0] ?? null;
   },
 
-  // Mengambil assessment terbaru
-  async getLatestAssessment(): Promise<{ input: AnalysisInput | null; result: AnalysisResult | null }> {
-    if (typeof window !== 'undefined') {
-      const rawInput = localStorage.getItem(GUEST_INPUT_KEY);
-      const rawRes = localStorage.getItem(GUEST_ASSESSMENT_KEY);
-      return {
-        input: rawInput ? JSON.parse(rawInput) : null,
-        result: rawRes ? JSON.parse(rawRes) : null,
-      };
-    }
-    return { input: null, result: null };
+  async listScans(limit = 14) {
+    const scans = readJson<StoredScan[]>(STORAGE_KEYS.scans, []);
+    return scans.slice(0, limit);
   },
 
-  // Menyimpan Detox Plan
-  async saveDetoxPlan(planResponse: DetoxPlanResponse): Promise<void> {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(GUEST_PLAN_KEY, JSON.stringify(planResponse));
-    }
+  async getPlan(scanId) {
+    const plans = readJson<Record<string, StoredPlan>>(STORAGE_KEYS.protocol, {});
+    return plans[scanId] ?? null;
   },
 
-  // Mengambil Detox Plan
-  async getDetoxPlan(): Promise<DetoxPlanResponse | null> {
-    if (typeof window !== 'undefined') {
-      const raw = localStorage.getItem(GUEST_PLAN_KEY);
-      return raw ? JSON.parse(raw) : null;
-    }
-    return null;
+  async savePlan(scanId, res) {
+    const plans = readJson<Record<string, StoredPlan>>(STORAGE_KEYS.protocol, {});
+    if (plans[scanId]) return plans[scanId];
+
+    const stored: StoredPlan = {
+      scan_id: scanId,
+      source: res.source,
+      immediate_action: res.immediate_action,
+      days: res.plan.map((item) => ({
+        ...item,
+        id: `${scanId}:day:${item.day}`,
+        is_completed: false,
+        completed_at: null,
+      })),
+    };
+    plans[scanId] = stored;
+    writeJson(STORAGE_KEYS.protocol, plans);
+    return stored;
   },
 
-  // Toggle checklist misi detoks
-  async toggleMission(day: number): Promise<DetoxPlanResponse | null> {
-    const current = await this.getDetoxPlan();
-    if (!current) return null;
+  async setMissionCompleted(planDayId, done) {
+    const plans = readJson<Record<string, StoredPlan>>(STORAGE_KEYS.protocol, {});
+    let updated: StoredPlanDay | null = null;
 
-    const updatedMissions = current.plan.map((m) => {
-      if (m.day === day) {
-        const isDone = !m.is_completed;
-        return {
-          ...m,
-          is_completed: isDone,
-          completed_at: isDone ? new Date().toISOString() : null,
+    for (const scanId of Object.keys(plans)) {
+      const plan = plans[scanId];
+      const nextDays = plan.days.map((d) => {
+        if (d.id !== planDayId) return d;
+        updated = {
+          ...d,
+          is_completed: done,
+          completed_at: done ? new Date().toISOString() : null,
         };
-      }
-      return m;
-    });
-
-    const updatedPlan: DetoxPlanResponse = { ...current, plan: updatedMissions };
-    await this.saveDetoxPlan(updatedPlan);
-    return updatedPlan;
-  },
-
-  // Check-in harian (Daily Log)
-  async saveDailyLog(log: Omit<DailyLogEntry, 'created_at'>): Promise<{ current_streak: number; longest_streak: number }> {
-    const todayStr = log.log_date || getLocalDateString();
-
-    let logs: DailyLogEntry[] = [];
-    if (typeof window !== 'undefined') {
-      const raw = localStorage.getItem(GUEST_LOGS_KEY);
-      logs = raw ? JSON.parse(raw) : [];
+        return updated;
+      });
+      plans[scanId] = { ...plan, days: nextDays };
     }
 
-    const filtered = logs.filter((l) => l.log_date !== todayStr);
-    const newEntry: DailyLogEntry = { ...log, log_date: todayStr, created_at: new Date().toISOString() };
-    filtered.push(newEntry);
-
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(GUEST_LOGS_KEY, JSON.stringify(filtered));
+    if (updated) {
+      writeJson(STORAGE_KEYS.protocol, plans);
     }
-
-    return calculateStreakFromLogs(filtered.map((l) => l.log_date));
+    return updated;
   },
 
-  // Mengambil seluruh Daily Logs
-  async getDailyLogs(): Promise<DailyLogEntry[]> {
-    if (typeof window !== 'undefined') {
-      const raw = localStorage.getItem(GUEST_LOGS_KEY);
-      return raw ? JSON.parse(raw) : [];
-    }
-    return [];
+  async upsertLog(log) {
+    const logDate = log.log_date || getLocalDateString();
+    const entry: DailyLog = { ...log, log_date: logDate };
+    const existing = readJson<DailyLog[]>(STORAGE_KEYS.logs, []);
+    const next = [...existing.filter((l) => l.log_date !== logDate), entry].sort((a, b) =>
+      a.log_date.localeCompare(b.log_date),
+    );
+    writeJson(STORAGE_KEYS.logs, next);
+    return entry;
   },
 
-  // Menghapus seluruh data pengguna (Hak Privasi / Settings)
-  async clearAllData(): Promise<void> {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(GUEST_INPUT_KEY);
-      localStorage.removeItem(GUEST_ASSESSMENT_KEY);
-      localStorage.removeItem(GUEST_PLAN_KEY);
-      localStorage.removeItem(GUEST_LOGS_KEY);
-      localStorage.removeItem(AUTH_TOKEN_KEY);
+  async listLogs() {
+    return readJson<DailyLog[]>(STORAGE_KEYS.logs, []).sort((a, b) =>
+      a.log_date.localeCompare(b.log_date),
+    );
+  },
+
+  async deleteAllData() {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.scans);
+      window.localStorage.removeItem(STORAGE_KEYS.protocol);
+      window.localStorage.removeItem(STORAGE_KEYS.logs);
+      window.localStorage.removeItem(STORAGE_KEYS.mode);
+    } catch {
+      // abaikan
     }
   },
 };

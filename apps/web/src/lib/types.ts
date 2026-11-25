@@ -1,97 +1,130 @@
 // =====================================================
-// KONTRAK TIPE DATA DETOXNET (Frontend & API Sync)
-// Sesuai rancangan.md Bagian 4 & 5
+// KONTRAK TIPE DATA CARDIAEDGE (Frontend & API Sync)
+// Sesuai rancangan.md §7.4
 // =====================================================
-
-export type PrimaryPlatform = 'TikTok' | 'Instagram' | 'YouTube' | 'X/Twitter' | 'Gaming';
 
 export type RiskLevel = 'Low' | 'Moderate' | 'High' | 'Severe';
 
-export interface AnalysisInput {
-  daily_screen_time_hours: number;
-  social_media_hours: number;
+export type ActivityContext =
+  | 'Istirahat'
+  | 'Kerja/Belajar'
+  | 'Setelah Kafein'
+  | 'Kurang Tidur'
+  | 'Pasca Olahraga';
+
+export type ScanMode = 'camera' | 'demo';
+
+export type UserMode = 'guest' | 'user';
+
+export interface ScanMetricsInput {
+  heart_rate_bpm: number;
+  rmssd_ms: number;
+  sdnn_ms: number;
+  pnn50_pct: number;
+  lf_hf_ratio: number;
+  signal_quality: number;
+  irregular_rhythm_flag: boolean;
   sleep_hours: number;
-  late_night_scrolling: number; // 0 - 5
-  fomo_score: number; // 1 - 10
-  stress_level: number; // 1 - 10
-  notifications_per_day: number; // 10 - 300
-  primary_platform: PrimaryPlatform;
+  caffeine_cups: number;
+  activity_context: ActivityContext;
 }
 
-export interface RadarMetrics {
-  sleep_health: number; // 0 - 100
-  screen_control: number; // 0 - 100
-  focus_stability: number; // 0 - 100
-  mental_calm: number; // 0 - 100
+export interface AutonomicRadar {
+  vagal_tone: number;
+  autonomic_balance: number;
+  cardiac_calm: number;
+  recovery_readiness: number;
 }
 
 export interface AnalysisResult {
-  persona_id: number;
-  persona_name: string;
-  persona_summary: string;
-  wellbeing_score: number; // 0 - 100
+  profile_id: number;
+  profile_name: string;
+  profile_summary: string;
+  stress_score: number;
+  sympathetic_pct: number;
+  parasympathetic_pct: number;
   risk_level: RiskLevel;
-  radar_metrics: RadarMetrics;
+  radar_metrics: AutonomicRadar;
   top_triggers: string[];
   show_professional_help: boolean;
   disclaimer: string;
-  created_at?: string;
-}
-
-export interface BaselineModifiedSummary {
-  wellbeing_score: number;
-  risk_level: RiskLevel;
-  persona_name: string;
-  radar_metrics?: RadarMetrics;
 }
 
 export interface SimulateRequest {
-  baseline: AnalysisInput;
-  modified: AnalysisInput;
+  baseline: ScanMetricsInput;
+  modified: ScanMetricsInput;
 }
 
 export interface SimulateResponse {
-  baseline: BaselineModifiedSummary;
-  modified: BaselineModifiedSummary;
+  baseline: {
+    stress_score: number;
+    risk_level: RiskLevel;
+    profile_name: string;
+    sympathetic_pct: number;
+  };
+  modified: {
+    stress_score: number;
+    risk_level: RiskLevel;
+    profile_name: string;
+    sympathetic_pct: number;
+    radar_metrics: AutonomicRadar;
+  };
   delta_score: number;
   risk_changed: boolean;
 }
 
-export interface DetoxMission {
-  day: number; // 1 - 7
+export interface ImmediateAction {
+  title: string;
+  technique: string;
+  duration_minutes: number;
+  steps: string[];
+  rationale: string;
+}
+
+export interface PlanDay {
+  day: number;
   title: string;
   description: string;
-  offline_alternative: string;
+  breathing_technique: string;
   estimated_minutes: number;
-  is_completed?: boolean;
-  completed_at?: string | null;
 }
 
-export interface DetoxPlanResponse {
+export interface RecoveryPlanResponse {
   source: 'gemini' | 'fallback';
-  plan: DetoxMission[];
-  assessment_id?: string;
+  immediate_action: ImmediateAction;
+  plan: PlanDay[];
 }
 
-export interface DailyLogEntry {
-  log_date: string; // YYYY-MM-DD (tanggal lokal perangkat)
-  actual_screen_time_hours: number;
-  mood_score?: number; // 1 - 5
-  notes?: string;
-  created_at?: string;
-}
-
-export interface UserProfile {
+export interface StoredScan {
   id: string;
-  full_name: string;
-  current_streak: number;
-  longest_streak: number;
   created_at: string;
+  scan_mode: ScanMode;
+  input: ScanMetricsInput;
+  result: AnalysisResult;
 }
 
-export type UserMode = 'guest' | 'authenticated';
+export interface StoredPlanDay extends PlanDay {
+  id: string;
+  is_completed: boolean;
+  completed_at: string | null;
+}
 
-/** Profil pemilik sesi dari `/api/auth/me` (tanpa data sensitif). */
+export interface StoredPlan {
+  scan_id: string;
+  source: 'gemini' | 'fallback';
+  immediate_action: ImmediateAction;
+  days: StoredPlanDay[];
+}
+
+export interface DailyLog {
+  log_date: string; // YYYY-MM-DD lokal perangkat
+  morning_bpm: number | null;
+  morning_rmssd: number | null;
+  mood_score: number | null;
+  sleep_hours: number | null;
+  notes: string | null;
+}
+
 export interface SessionUser {
   id: string;
   email: string;
@@ -99,9 +132,14 @@ export interface SessionUser {
   created_at: string;
 }
 
-export interface ApiErrorBody {
-  error: { code: string; message: string };
+export interface ApiError {
+  error: {
+    code: string;
+    message: string;
+  };
 }
+
+export type ApiErrorBody = ApiError;
 
 export interface HealthCheckResponse {
   status: string;

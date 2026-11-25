@@ -1,100 +1,79 @@
 -- =====================================================
--- DETOXNET POSTGRESQL INITIALIZATION SCRIPT (Docker)
--- Dijalankan otomatis saat container database pertama kali booting
+-- CARDIAEDGE POSTGRESQL INITIALIZATION SCRIPT (Docker)
+-- Idempoten; dijalankan otomatis saat volume pertama dibuat
 -- =====================================================
 
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 1. USERS & PROFILES (Pengganti Supabase Auth di Docker Lokal)
+-- 1. USERS
 CREATE TABLE IF NOT EXISTS public.users (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL DEFAULT '',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
--- Email unik tanpa memandang huruf besar/kecil (sesuai rancangan.md §6)
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx ON public.users (lower(email));
 
-CREATE TABLE IF NOT EXISTS public.profiles (
-  id UUID REFERENCES public.users(id) ON DELETE CASCADE PRIMARY KEY,
-  full_name TEXT,
-  current_streak INT NOT NULL DEFAULT 0,
-  longest_streak INT NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
-);
-
--- Trigger pembuatan profil otomatis saat user mendaftar
-CREATE OR REPLACE FUNCTION public.handle_new_user_profile()
-RETURNS trigger
-LANGUAGE plpgsql
-AS $$
-BEGIN
-  INSERT INTO public.profiles (id, full_name)
-  VALUES (new.id, new.full_name)
-  ON CONFLICT (id) DO NOTHING;
-  RETURN new;
-END;
-$$;
-
-DROP TRIGGER IF EXISTS on_user_created ON public.users;
-CREATE TRIGGER on_user_created
-  AFTER INSERT ON public.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user_profile();
-
--- 2. ASSESSMENTS (Input Kebiasaan + Hasil AI)
-CREATE TABLE IF NOT EXISTS public.assessments (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID REFERENCES public.users(id) ON DELETE CASCADE NOT NULL,
-  daily_screen_time_hours NUMERIC NOT NULL CHECK (daily_screen_time_hours BETWEEN 0 AND 18),
-  social_media_hours NUMERIC NOT NULL CHECK (social_media_hours BETWEEN 0 AND 16),
+-- 2. SCANS (hanya angka biometrik & hasil AI — TANPA video/gambar wajah)
+CREATE TABLE IF NOT EXISTS public.scans (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  scan_mode TEXT NOT NULL DEFAULT 'camera' CHECK (scan_mode IN ('camera', 'demo')),
+  heart_rate_bpm NUMERIC NOT NULL CHECK (heart_rate_bpm BETWEEN 40 AND 180),
+  rmssd_ms NUMERIC NOT NULL CHECK (rmssd_ms BETWEEN 5 AND 150),
+  sdnn_ms NUMERIC NOT NULL CHECK (sdnn_ms BETWEEN 8 AND 180),
+  pnn50_pct NUMERIC NOT NULL CHECK (pnn50_pct BETWEEN 0 AND 80),
+  lf_hf_ratio NUMERIC NOT NULL CHECK (lf_hf_ratio BETWEEN 0.2 AND 8.0),
+  signal_quality INT NOT NULL CHECK (signal_quality BETWEEN 0 AND 100),
+  irregular_rhythm_flag BOOLEAN NOT NULL DEFAULT FALSE,
   sleep_hours NUMERIC NOT NULL CHECK (sleep_hours BETWEEN 2 AND 12),
-  late_night_scrolling INT NOT NULL CHECK (late_night_scrolling BETWEEN 0 AND 5),
-  fomo_score INT NOT NULL CHECK (fomo_score BETWEEN 1 AND 10),
-  stress_level INT NOT NULL CHECK (stress_level BETWEEN 1 AND 10),
-  notifications_per_day INT NOT NULL CHECK (notifications_per_day BETWEEN 10 AND 300),
-  primary_platform TEXT NOT NULL CHECK (primary_platform IN ('TikTok','Instagram','YouTube','X/Twitter','Gaming')),
-  CHECK (social_media_hours <= daily_screen_time_hours),
-  persona_id INT NOT NULL,
-  persona_name TEXT NOT NULL,
-  persona_summary TEXT NOT NULL,
-  wellbeing_score NUMERIC NOT NULL CHECK (wellbeing_score BETWEEN 0 AND 100),
-  risk_level TEXT NOT NULL CHECK (risk_level IN ('Low','Moderate','High','Severe')),
-  radar_metrics JSONB NOT NULL DEFAULT '{}'::JSONB,
-  top_triggers JSONB NOT NULL DEFAULT '[]'::JSONB,
+  caffeine_cups INT NOT NULL CHECK (caffeine_cups BETWEEN 0 AND 8),
+  activity_context TEXT NOT NULL
+    CHECK (activity_context IN ('Istirahat', 'Kerja/Belajar', 'Setelah Kafein', 'Kurang Tidur', 'Pasca Olahraga')),
+  profile_id INT NOT NULL,
+  profile_name TEXT NOT NULL,
+  profile_summary TEXT NOT NULL,
+  stress_score NUMERIC NOT NULL CHECK (stress_score BETWEEN 0 AND 100),
+  sympathetic_pct INT NOT NULL CHECK (sympathetic_pct BETWEEN 0 AND 100),
+  parasympathetic_pct INT NOT NULL CHECK (parasympathetic_pct BETWEEN 0 AND 100),
+  risk_level TEXT NOT NULL CHECK (risk_level IN ('Low', 'Moderate', 'High', 'Severe')),
+  radar_metrics JSONB NOT NULL DEFAULT '{}'::jsonb,
+  top_triggers JSONB NOT NULL DEFAULT '[]'::jsonb,
   show_professional_help BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS idx_scans_user_created
+  ON public.scans (user_id, created_at DESC);
 
-CREATE INDEX IF NOT EXISTS idx_assessments_user_created
-  ON public.assessments (user_id, created_at DESC);
-
--- 3. DETOX_PLANS (7 Baris Misi per Assessment)
-CREATE TABLE IF NOT EXISTS public.detox_plans (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID REFERENCES public.users(id) ON DELETE CASCADE NOT NULL,
-  assessment_id UUID REFERENCES public.assessments(id) ON DELETE CASCADE NOT NULL,
+-- 3. RECOVERY_PLANS (1 immediate_action + 7 baris harian per scan)
+CREATE TABLE IF NOT EXISTS public.recovery_plans (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  scan_id UUID NOT NULL REFERENCES public.scans(id) ON DELETE CASCADE,
+  immediate_action JSONB NOT NULL DEFAULT '{}'::jsonb,
   day_number INT NOT NULL CHECK (day_number BETWEEN 1 AND 7),
   title TEXT NOT NULL,
   description TEXT NOT NULL,
-  offline_alternative TEXT NOT NULL,
-  estimated_minutes INT NOT NULL DEFAULT 15 CHECK (estimated_minutes BETWEEN 1 AND 120),
-  source TEXT NOT NULL DEFAULT 'gemini' CHECK (source IN ('gemini','fallback')),
+  breathing_technique TEXT NOT NULL,
+  estimated_minutes INT NOT NULL DEFAULT 10 CHECK (estimated_minutes BETWEEN 1 AND 60),
+  source TEXT NOT NULL DEFAULT 'gemini' CHECK (source IN ('gemini', 'fallback')),
   is_completed BOOLEAN NOT NULL DEFAULT FALSE,
   completed_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
-  UNIQUE (assessment_id, day_number)
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (scan_id, day_number)
 );
 
--- 4. DAILY_LOGS (Check-in Harian dengan Tanggal Lokal)
+-- 4. DAILY_LOGS (tanggal LOKAL YYYY-MM-DD)
 CREATE TABLE IF NOT EXISTS public.daily_logs (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID REFERENCES public.users(id) ON DELETE CASCADE NOT NULL,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   log_date DATE NOT NULL,
-  actual_screen_time_hours NUMERIC NOT NULL CHECK (actual_screen_time_hours BETWEEN 0 AND 24),
+  morning_bpm NUMERIC CHECK (morning_bpm IS NULL OR (morning_bpm BETWEEN 40 AND 180)),
+  morning_rmssd NUMERIC CHECK (morning_rmssd IS NULL OR (morning_rmssd BETWEEN 5 AND 150)),
   mood_score INT CHECK (mood_score BETWEEN 1 AND 5),
-  notes TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  sleep_hours NUMERIC CHECK (sleep_hours IS NULL OR (sleep_hours BETWEEN 2 AND 12)),
+  notes TEXT CHECK (notes IS NULL OR char_length(notes) <= 500),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (user_id, log_date)
 );

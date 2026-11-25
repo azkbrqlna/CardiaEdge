@@ -1,60 +1,62 @@
-import { AnalysisInput } from '../lib/types';
+import type { ScanMetricsInput } from '@/lib/types';
 
 export interface DemoPreset {
   id: string;
   name: string;
-  badge: string;
   subtitle: string;
-  data: AnalysisInput;
+  data: ScanMetricsInput;
 }
 
 export const DEMO_PRESETS: DemoPreset[] = [
   {
-    id: 'preset-mahasiswa-begadang',
-    name: 'Mahasiswa Begadang',
-    badge: 'Tinggi / Perlu Perhatian',
-    subtitle: 'Sering scroll TikTok & video pendek hingga larut malam sebelum tidur',
+    id: 'student-fight-or-flight',
+    name: 'Mahasiswa Begadang (Fight-or-Flight)',
+    subtitle: 'Simulasi stres tinggi akibat kurang tidur & kafein',
     data: {
-      daily_screen_time_hours: 9.5,
-      social_media_hours: 5.5,
-      sleep_hours: 5.0,
-      late_night_scrolling: 5,
-      fomo_score: 8,
-      stress_level: 7,
-      notifications_per_day: 140,
-      primary_platform: 'TikTok',
+      heart_rate_bpm: 96,
+      rmssd_ms: 18.5,
+      sdnn_ms: 26.0,
+      pnn50_pct: 4.0,
+      lf_hf_ratio: 3.8,
+      signal_quality: 91,
+      irregular_rhythm_flag: false,
+      sleep_hours: 4.5,
+      caffeine_cups: 3,
+      activity_context: 'Kurang Tidur',
     },
   },
   {
-    id: 'preset-pekerja-sibuk',
-    name: 'Pekerja Sibuk',
-    badge: 'Sedang',
-    subtitle: 'Banyak notifikasi pekerjaan dan interaksi media sosial intensif di sela tugas',
+    id: 'worker-deadline-strain',
+    name: 'Pekerja Tertekan Deadline',
+    subtitle: 'Simulasi beban adaptif saat bekerja/belajar intens',
     data: {
-      daily_screen_time_hours: 6.5,
-      social_media_hours: 3.0,
-      sleep_hours: 6.5,
-      late_night_scrolling: 2,
-      fomo_score: 6,
-      stress_level: 5,
-      notifications_per_day: 130,
-      primary_platform: 'Instagram',
+      heart_rate_bpm: 82,
+      rmssd_ms: 31.0,
+      sdnn_ms: 42.0,
+      pnn50_pct: 12.0,
+      lf_hf_ratio: 2.1,
+      signal_quality: 93,
+      irregular_rhythm_flag: false,
+      sleep_hours: 6.0,
+      caffeine_cups: 2,
+      activity_context: 'Kerja/Belajar',
     },
   },
   {
-    id: 'preset-pengguna-seimbang',
-    name: 'Pengguna Seimbang',
-    badge: 'Rendah',
-    subtitle: 'Pola tidur terjaga, notifikasi terkontrol, dan penggunaan layar terarah',
+    id: 'balanced-rest-and-digest',
+    name: 'Kondisi Rileks (Rest-and-Digest)',
+    subtitle: 'Simulasi keseimbangan parasimpatetik yang sehat',
     data: {
-      daily_screen_time_hours: 3.5,
-      social_media_hours: 1.5,
-      sleep_hours: 7.5,
-      late_night_scrolling: 1,
-      fomo_score: 2,
-      stress_level: 2,
-      notifications_per_day: 40,
-      primary_platform: 'YouTube',
+      heart_rate_bpm: 64,
+      rmssd_ms: 58.0,
+      sdnn_ms: 72.0,
+      pnn50_pct: 34.0,
+      lf_hf_ratio: 0.8,
+      signal_quality: 96,
+      irregular_rhythm_flag: false,
+      sleep_hours: 8.0,
+      caffeine_cups: 0,
+      activity_context: 'Istirahat',
     },
   },
 ];

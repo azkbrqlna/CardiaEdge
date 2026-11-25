@@ -1,7 +1,7 @@
+import { STORAGE_KEYS } from './constants';
 import type { ApiErrorBody, SessionUser } from './types';
 
-/** Kunci mode tamu (berversi sesuai AGENTS.md §5.1). */
-export const GUEST_MODE_KEY = 'detoxnet:v1:mode';
+export const GUEST_MODE_KEY = STORAGE_KEYS.mode;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -52,7 +52,6 @@ export async function logout(): Promise<void> {
   await request<null>('/api/auth/logout', { method: 'POST' });
 }
 
-/** Profil pemilik sesi saat ini, atau null bila belum/tidak lagi masuk. */
 export async function fetchSessionUser(): Promise<SessionUser | null> {
   const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
 
@@ -63,7 +62,6 @@ export async function fetchSessionUser(): Promise<SessionUser | null> {
   return body.user;
 }
 
-/** Aktifkan Mode Tamu: hanya penanda lokal, tidak ada data yang dikirim ke server. */
 export function rememberGuestMode(): void {
   try {
     window.localStorage.setItem(GUEST_MODE_KEY, 'guest');
@@ -88,11 +86,7 @@ export function hasGuestMode(): boolean {
   }
 }
 
-/**
- * Terima hanya path internal untuk `?next=`, mencegah open redirect.
- * Nilai seperti `//evil.com`, `https://evil.com`, atau `/\evil.com` ditolak.
- */
-export function safeInternalPath(value: string | null, fallback = '/assessment'): string {
+export function safeInternalPath(value: string | null, fallback = '/scan'): string {
   if (!value) return fallback;
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return fallback;
 

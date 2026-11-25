@@ -1,35 +1,46 @@
-import {
-  AnalysisInput,
+import { mockAnalyze, mockGeneratePlan, mockSimulate } from './mockApi';
+import type {
   AnalysisResult,
-  DetoxPlanResponse,
   HealthCheckResponse,
+  RecoveryPlanResponse,
+  ScanMetricsInput,
   SimulateRequest,
   SimulateResponse,
 } from './types';
-import { mockAnalyze, mockGeneratePlan, mockSimulate } from './mockApi';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://localhost:8000';
+
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_API === 'true';
 
 export const apiClient = {
-  // Ping status backend & cold start warm-up
   async checkHealth(): Promise<HealthCheckResponse> {
     if (USE_MOCK) {
-      return { status: 'ok', models_loaded: true, model_version: 'mock-2026', llm_configured: false };
+      return {
+        status: 'ok',
+        models_loaded: true,
+        model_version: 'mock-2026',
+        llm_configured: false,
+      };
     }
     try {
       const res = await fetch(`${API_BASE_URL}/health`, { method: 'GET' });
       if (!res.ok) throw new Error('Health check gagal');
-      return await res.json();
+      return (await res.json()) as HealthCheckResponse;
     } catch {
-      return { status: 'error', models_loaded: false, model_version: 'unknown', llm_configured: false };
+      return {
+        status: 'error',
+        models_loaded: false,
+        model_version: 'unknown',
+        llm_configured: false,
+      };
     }
   },
 
-  // Analisis kebiasaan digital
-  async analyze(input: AnalysisInput): Promise<AnalysisResult> {
+  async analyze(input: ScanMetricsInput, signal?: AbortSignal): Promise<AnalysisResult> {
     if (USE_MOCK) {
-      // Beri delay simulasi ringan 200ms
       await new Promise((r) => setTimeout(r, 200));
       return mockAnalyze(input);
     }
@@ -38,17 +49,17 @@ export const apiClient = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
+      signal,
     });
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || 'Gagal menganalisis kebiasaan.');
+      throw new Error(err?.error?.message || 'Gagal menganalisis metrik otonom.');
     }
-    return await res.json();
+    return (await res.json()) as AnalysisResult;
   },
 
-  // Simulasi perubahan What-If
-  async simulate(req: SimulateRequest): Promise<SimulateResponse> {
+  async simulate(req: SimulateRequest, signal?: AbortSignal): Promise<SimulateResponse> {
     if (USE_MOCK) {
       return mockSimulate(req);
     }
@@ -57,20 +68,24 @@ export const apiClient = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
+      signal,
     });
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || 'Gagal mensimulasikan perubahan.');
+      throw new Error(err?.error?.message || 'Gagal mensimulasikan skenario pemulihan.');
     }
-    return await res.json();
+    return (await res.json()) as SimulateResponse;
   },
 
-  // Pembuatan Rencana Detoks 7 Hari
-  async generatePlan(input: AnalysisInput, analysis: AnalysisResult): Promise<DetoxPlanResponse> {
+  async generatePlan(
+    input: ScanMetricsInput,
+    analysis: AnalysisResult,
+    signal?: AbortSignal,
+  ): Promise<RecoveryPlanResponse> {
     if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 400));
-      return mockGeneratePlan(analysis.persona_name, input.primary_platform);
+      await new Promise((r) => setTimeout(r, 250));
+      return mockGeneratePlan(analysis.profile_name);
     }
 
     const res = await fetch(`${API_BASE_URL}/api/v1/generate-plan`, {
@@ -79,18 +94,19 @@ export const apiClient = {
       body: JSON.stringify({
         input,
         analysis: {
-          persona_name: analysis.persona_name,
-          wellbeing_score: analysis.wellbeing_score,
+          profile_name: analysis.profile_name,
+          stress_score: analysis.stress_score,
+          sympathetic_pct: analysis.sympathetic_pct,
           risk_level: analysis.risk_level,
           top_triggers: analysis.top_triggers,
         },
       }),
+      signal,
     });
 
     if (!res.ok) {
-      // Fallback lokal jika request gagal
-      return mockGeneratePlan(analysis.persona_name, input.primary_platform);
+      return mockGeneratePlan(analysis.profile_name);
     }
-    return await res.json();
+    return (await res.json()) as RecoveryPlanResponse;
   },
 };

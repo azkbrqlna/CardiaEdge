@@ -2,7 +2,7 @@ import { cookies, headers } from 'next/headers';
 import { SignJWT, jwtVerify } from 'jose';
 import { ApiError } from './errors';
 
-export const SESSION_COOKIE = 'dn_session';
+export const SESSION_COOKIE = 'ce_session';
 
 const ALGORITHM = 'HS256';
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7; // 7 hari

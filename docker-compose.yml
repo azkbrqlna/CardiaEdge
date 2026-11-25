@@ -1,75 +1,59 @@
 services:
-  # 1. Database: PostgreSQL 16 (Volume Persisten)
   db:
     image: postgres:16-alpine
-    container_name: detoxnet-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-detoxnet}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-detoxnet_secret}
-      POSTGRES_DB: ${POSTGRES_DB:-detoxnet_db}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      POSTGRES_DB: ${POSTGRES_DB:-cardiaedge_db}
+      POSTGRES_USER: ${POSTGRES_USER:-cardiaedge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cardiaedge_dev_pass}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-detoxnet} -d ${POSTGRES_DB:-detoxnet_db}"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cardiaedge} -d ${POSTGRES_DB:-cardiaedge_db}"]
+      interval: 10s
       timeout: 5s
       retries: 5
 
-  # 2. Backend API: FastAPI (Live Reload Otomatis)
   api:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile
-    container_name: detoxnet-api
+    build: ./apps/api
     restart: unless-stopped
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-    volumes:
-      - ./apps/api:/app
     environment:
-      PORT: 8000
-      ENVIRONMENT: development
-      DATABASE_URL: postgresql://${POSTGRES_USER:-detoxnet}:${POSTGRES_PASSWORD:-detoxnet_secret}@db:5432/${POSTGRES_DB:-detoxnet_db}
-      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
-      RATE_LIMIT_PLAN_PER_MINUTE: ${RATE_LIMIT_PLAN_PER_MINUTE:-10}
-      RATE_LIMIT_ANALYZE_PER_MINUTE: ${RATE_LIMIT_ANALYZE_PER_MINUTE:-60}
-    ports:
-      - "8000:8000"
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: /ai
+        NEXT_PUBLIC_USE_MOCK_API: "false"
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cardiaedge}:${POSTGRES_PASSWORD:-cardiaedge_dev_pass}@db:5432/${POSTGRES_DB:-cardiaedge_db}
+      AUTH_SECRET: ${AUTH_SECRET}
     depends_on:
       db:
         condition: service_healthy
 
-  # 3. Frontend Web: Next.js 15 (Live Hot-Reload Otomatis)
-  web:
-    image: node:22-alpine
-    container_name: detoxnet-web
+  caddy:
+    image: caddy:2
     restart: unless-stopped
-    working_dir: /app
-    command: sh -c "npm install && npm run dev"
-    volumes:
-      - ./apps/web:/app
-      - /app/node_modules
-      - /app/.next
-    environment:
-      NODE_ENV: development
-      PORT: 3000
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
-      NEXT_PUBLIC_USE_MOCK_API: "true"
-      WATCHPACK_POLLING: "true"
-      # Route Handlers auth butuh akses DB + penandatangan JWT (server only)
-      DATABASE_URL: postgresql://${POSTGRES_USER:-detoxnet}:${POSTGRES_PASSWORD:-detoxnet_secret}@db:5432/${POSTGRES_DB:-detoxnet_db}
-      AUTH_SECRET: ${AUTH_SECRET:-dev-only-secret-change-me-min-32-characters-long}
     ports:
-      - "3000:3000"
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
+      - web
       - api
-      - db
 
 volumes:
-  postgres_data:
+  pgdata:
+  caddy_data:
+  caddy_config:

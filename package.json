@@ -1,17 +1,19 @@
 {
-  "name": "detoxnet",
+  "name": "cardiaedge",
   "version": "1.0.0",
   "private": true,
-  "description": "DetoxNet — AI-Powered Digital Wellbeing & Detox Companion Monorepo",
+  "description": "CardiaEdge — Contactless PulseCam rPPG & Autonomic Stress Screening Monorepo",
   "scripts": {
     "dev": "concurrently -n \"WEB,API\" -c \"cyan,magenta\" \"npm run dev:web\" \"npm run dev:api\"",
-    "dev:all": "npm run dev",
     "dev:web": "npm --prefix apps/web run dev",
     "dev:api": "uvicorn app.main:app --app-dir apps/api --reload --port 8000",
     "build": "npm --prefix apps/web run build",
+    "lint": "npm --prefix apps/web run lint",
+    "test:web": "npm --prefix apps/web test",
+    "test:api": "pytest apps/api/tests",
+    "docker:db": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db",
     "docker:up": "docker compose up -d --build",
-    "docker:down": "docker compose down",
-    "docker:rebuild": "docker compose build --no-cache && docker compose up -d"
+    "docker:down": "docker compose down"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

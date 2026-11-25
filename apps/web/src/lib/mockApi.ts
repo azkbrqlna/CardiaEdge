@@ -1,181 +1,299 @@
-import {
-  AnalysisInput,
+import { NON_DIAGNOSTIC_DISCLAIMER } from './constants';
+import type {
   AnalysisResult,
-  DetoxPlanResponse,
-  RadarMetrics,
+  AutonomicRadar,
+  ImmediateAction,
+  PlanDay,
+  RecoveryPlanResponse,
   RiskLevel,
+  ScanMetricsInput,
   SimulateRequest,
   SimulateResponse,
 } from './types';
 
-// Perhitungan Radar Metrics deterministik
-export function calculateMockRadar(data: AnalysisInput): RadarMetrics {
-  let sleep_health = 100;
-  if (data.sleep_hours < 7.0) {
-    sleep_health = Math.max(0, Math.round(100 - 25 * (7.0 - data.sleep_hours)));
-  } else if (data.sleep_hours > 9.0) {
-    sleep_health = Math.max(0, Math.round(100 - 25 * (data.sleep_hours - 9.0)));
-  }
-
-  const sc_val = 0.6 * (data.daily_screen_time_hours / 14.0) + 0.4 * (data.social_media_hours / 10.0);
-  const screen_control = Math.round(100 * Math.max(0, 1.0 - Math.min(1.0, sc_val)));
-
-  const fs_val = 0.5 * (data.notifications_per_day / 200.0) + 0.5 * (data.fomo_score / 10.0);
-  const focus_stability = Math.round(100 * Math.max(0, 1.0 - Math.min(1.0, fs_val)));
-
-  const mc_val = 0.6 * ((data.stress_level - 1.0) / 9.0) + 0.4 * (data.late_night_scrolling / 5.0);
-  const mental_calm = Math.round(100 * Math.max(0, 1.0 - Math.min(1.0, mc_val)));
-
-  return { sleep_health, screen_control, focus_stability, mental_calm };
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
 }
 
-export function calculateMockTriggers(data: AnalysisInput): string[] {
-  const triggers: string[] = [];
-  if (data.late_night_scrolling >= 4) triggers.push('Sering scrolling larut malam');
-  if (data.sleep_hours < 7.0) triggers.push('Jam tidur di bawah rekomendasi 7 jam');
-  if (data.daily_screen_time_hours >= 8.0) triggers.push('Durasi layar harian sangat tinggi');
-  if (data.social_media_hours >= 4.0) triggers.push('Waktu media sosial melebihi 4 jam');
-  if (data.notifications_per_day >= 120) triggers.push('Notifikasi sangat sering mengganggu');
-  if (data.fomo_score >= 7) triggers.push('FOMO tinggi mendorong cek ponsel berulang');
-  if (data.stress_level >= 7) triggers.push('Tingkat stres tinggi');
+function computeRadar(input: ScanMetricsInput): AutonomicRadar {
+  const vagal_tone = Math.min(100, Math.round((100 * input.rmssd_ms) / 70));
+  const autonomic_balance = Math.round(100 * (1 / (1 + input.lf_hf_ratio / 1.5)));
 
-  if (triggers.length === 0) {
-    triggers.push('Kebiasaan digitalmu relatif seimbang');
-  }
-  return triggers.slice(0, 3);
+  let bpmDist = 0;
+  if (input.heart_rate_bpm < 55) bpmDist = 55 - input.heart_rate_bpm;
+  else if (input.heart_rate_bpm > 75) bpmDist = input.heart_rate_bpm - 75;
+  const cardiac_calm = Math.max(0, Math.round(100 - 2.2 * bpmDist));
+
+  const sdnnPart = Math.min(100, (100 * input.sdnn_ms) / 80);
+  let sleepDist = 0;
+  if (input.sleep_hours < 7) sleepDist = 7 - input.sleep_hours;
+  else if (input.sleep_hours > 9) sleepDist = input.sleep_hours - 9;
+  const sleepPart = Math.max(0, 100 - 25 * sleepDist);
+  const recovery_readiness = Math.round(0.5 * sdnnPart + 0.5 * sleepPart);
+
+  return { vagal_tone, autonomic_balance, cardiac_calm, recovery_readiness };
 }
 
-export function mockAnalyze(input: AnalysisInput): AnalysisResult {
-  const radar = calculateMockRadar(input);
-  const triggers = calculateMockTriggers(input);
+function computeTriggers(input: ScanMetricsInput): string[] {
+  const candidates: { severity: number; text: string }[] = [];
 
-  const rawScore = 0.3 * radar.sleep_health + 0.25 * radar.screen_control + 0.25 * radar.focus_stability + 0.2 * radar.mental_calm;
-  const wellbeing_score = Number(Math.max(0, Math.min(100, rawScore)).toFixed(1));
+  if (input.lf_hf_ratio >= 2.5) {
+    candidates.push({
+      severity: input.lf_hf_ratio - 2.5,
+      text: 'Dominasi saraf simpatetik (mode Fight-or-Flight)',
+    });
+  }
+  if (input.rmssd_ms < 25) {
+    candidates.push({
+      severity: (25 - input.rmssd_ms) / 5,
+      text: 'Variabilitas detak (RMSSD) rendah — tanda kelelahan pemulihan',
+    });
+  }
+  if (input.activity_context !== 'Pasca Olahraga' && input.heart_rate_bpm >= 95) {
+    candidates.push({
+      severity: (input.heart_rate_bpm - 95) / 10,
+      text: 'Denyut jantung istirahat tergolong tinggi',
+    });
+  }
+  if (input.sleep_hours < 6.5) {
+    candidates.push({
+      severity: 6.5 - input.sleep_hours,
+      text: 'Durasi tidur kurang menghambat pemulihan otonom',
+    });
+  }
+  if (input.caffeine_cups >= 3) {
+    candidates.push({
+      severity: input.caffeine_cups - 2,
+      text: 'Asupan kafein tinggi memicu stimulasi jantung',
+    });
+  }
+  if (input.sdnn_ms < 30) {
+    candidates.push({
+      severity: (30 - input.sdnn_ms) / 6,
+      text: 'Daya adaptasi stres keseluruhan (SDNN) menurun',
+    });
+  }
 
-  let risk_level: RiskLevel = 'Moderate';
-  if (wellbeing_score >= 75) risk_level = 'Low';
-  else if (wellbeing_score >= 55) risk_level = 'Moderate';
-  else if (wellbeing_score >= 35) risk_level = 'High';
-  else risk_level = 'Severe';
+  if (candidates.length === 0) {
+    return ['Keseimbangan saraf otonommu tergolong stabil'];
+  }
 
-  if (input.stress_level >= 9 && input.sleep_hours < 4.5 && (risk_level === 'Low' || risk_level === 'Moderate')) {
+  return candidates
+    .sort((a, b) => b.severity - a.severity)
+    .slice(0, 3)
+    .map((item) => item.text);
+}
+
+export function mockAnalyze(input: ScanMetricsInput): AnalysisResult {
+  const sympathetic_pct = Math.round(
+    clamp(
+      100 *
+        (0.65 * (input.lf_hf_ratio / (1 + input.lf_hf_ratio)) +
+          0.35 * (1 - Math.min(input.rmssd_ms, 80) / 80)),
+      15,
+      85,
+    ),
+  );
+  const parasympathetic_pct = 100 - sympathetic_pct;
+
+  const rawStress =
+    sympathetic_pct * 0.65 +
+    Math.max(0, 7 - input.sleep_hours) * 5.5 +
+    input.caffeine_cups * 2.5 +
+    Math.max(0, input.heart_rate_bpm - 72) * 0.35 -
+    Math.max(0, input.rmssd_ms - 35) * 0.25;
+
+  const stress_score = Number(clamp(rawStress, 5, 96).toFixed(1));
+
+  let risk_level: RiskLevel = 'Low';
+  if (stress_score >= 80) risk_level = 'Severe';
+  else if (stress_score >= 60) risk_level = 'High';
+  else if (stress_score >= 30) risk_level = 'Moderate';
+
+  const isPostWorkout = input.activity_context === 'Pasca Olahraga';
+  if (isPostWorkout && risk_level === 'Severe') {
+    risk_level = 'High';
+  }
+  if (
+    !isPostWorkout &&
+    ((input.activity_context === 'Istirahat' && input.heart_rate_bpm >= 115) ||
+      (input.rmssd_ms < 15 && input.sleep_hours < 4.5)) &&
+    (risk_level === 'Low' || risk_level === 'Moderate')
+  ) {
     risk_level = 'High';
   }
 
-  const show_professional_help = risk_level === 'Severe' || input.stress_level >= 9;
+  const show_professional_help =
+    risk_level === 'Severe' ||
+    (!isPostWorkout && (input.heart_rate_bpm >= 120 || input.heart_rate_bpm < 45)) ||
+    input.irregular_rhythm_flag;
 
-  let persona_id = 4;
-  let persona_name = 'Mindful Navigator';
-  let persona_summary = 'Memiliki kesadaran dan kontrol yang sehat atas waktu serta pola penggunaan perangkat digital.';
+  let profile_id = 3;
+  let profile_name = 'Rest-and-Digest Balanced';
+  let profile_summary =
+    'Tonus parasimpatetikmu dominan dengan variabilitas detak jantung sehat, menandakan tubuh berada dalam kondisi pulih dan tenang.';
 
-  if (input.late_night_scrolling >= 3 && input.sleep_hours < 6.5) {
-    persona_id = 1;
-    persona_name = 'Late-Night Doomscroller';
-    persona_summary = 'Kebiasaan scrolling larut malam mengurangi durasi tidur dan meningkatkan kelelahan mental.';
-  } else if (input.notifications_per_day >= 100 || input.fomo_score >= 7) {
-    persona_id = 2;
-    persona_name = 'Notification Chaser';
-    persona_summary = 'Kerap terdistraksi notifikasi yang memicu FOMO dan dorongan konstan untuk mengecek gawai.';
-  } else if (input.daily_screen_time_hours >= 7.5 || input.stress_level >= 7) {
-    persona_id = 3;
-    persona_name = 'Digital Overwhelmed';
-    persona_summary = 'Kelebihan beban waktu layar dan stres memicu kejenuhan digital (digital fatigue).';
+  if (input.lf_hf_ratio >= 2.8 && input.rmssd_ms < 25) {
+    profile_id = 0;
+    profile_name = 'Fight-or-Flight Overload';
+    profile_summary =
+      'Sistem saraf simpatetik dominan dengan variabilitas detak rendah, menandakan tubuh sedang menahan beban stres otonom tinggi.';
+  } else if (input.sleep_hours < 5.5 && input.sdnn_ms < 35) {
+    profile_id = 1;
+    profile_name = 'Exhausted & Depleted';
+    profile_summary =
+      'Kurang tidur menekan cadangan pemulihan otonom sehingga daya adaptasi detak jantung terhadap stres menurun.';
+  } else if (input.caffeine_cups >= 2 || input.heart_rate_bpm >= 80) {
+    profile_id = 2;
+    profile_name = 'Stimulated & Tense';
+    profile_summary =
+      'Stimulasi kerja atau kafein menjaga denyut jantung tetap terjaga; jeda pernapasan singkat akan membantu menurunkan ketegangan.';
   }
 
   return {
-    persona_id,
-    persona_name,
-    persona_summary,
-    wellbeing_score,
+    profile_id,
+    profile_name,
+    profile_summary,
+    stress_score,
+    sympathetic_pct,
+    parasympathetic_pct,
     risk_level,
-    radar_metrics: radar,
-    top_triggers: triggers,
+    radar_metrics: computeRadar(input),
+    top_triggers: computeTriggers(input),
     show_professional_help,
-    disclaimer: 'Hasil ini adalah refleksi diri, bukan diagnosis medis.',
+    disclaimer: NON_DIAGNOSTIC_DISCLAIMER,
   };
 }
 
 export function mockSimulate(req: SimulateRequest): SimulateResponse {
-  const bRes = mockAnalyze(req.baseline);
-  const mRes = mockAnalyze(req.modified);
+  const baseline = mockAnalyze(req.baseline);
+  const modified = mockAnalyze(req.modified);
 
   return {
     baseline: {
-      wellbeing_score: bRes.wellbeing_score,
-      risk_level: bRes.risk_level,
-      persona_name: bRes.persona_name,
+      stress_score: baseline.stress_score,
+      risk_level: baseline.risk_level,
+      profile_name: baseline.profile_name,
+      sympathetic_pct: baseline.sympathetic_pct,
     },
     modified: {
-      wellbeing_score: mRes.wellbeing_score,
-      risk_level: mRes.risk_level,
-      persona_name: mRes.persona_name,
-      radar_metrics: mRes.radar_metrics,
+      stress_score: modified.stress_score,
+      risk_level: modified.risk_level,
+      profile_name: modified.profile_name,
+      sympathetic_pct: modified.sympathetic_pct,
+      radar_metrics: modified.radar_metrics,
     },
-    delta_score: Number((mRes.wellbeing_score - bRes.wellbeing_score).toFixed(1)),
-    risk_changed: bRes.risk_level !== mRes.risk_level,
+    delta_score: Number((modified.stress_score - baseline.stress_score).toFixed(1)),
+    risk_changed: baseline.risk_level !== modified.risk_level,
   };
 }
 
-export function mockGeneratePlan(persona_name: string, platform: string): DetoxPlanResponse {
+const IMMEDIATE_BY_PROFILE: Record<string, ImmediateAction> = {
+  'Fight-or-Flight Overload': {
+    title: 'Turunkan Ketegangan dalam 3 Menit',
+    technique: 'Cyclic Sighing',
+    duration_minutes: 3,
+    steps: [
+      'Tarik napas melalui hidung hingga paru terasa hampir penuh.',
+      'Tarik napas kedua singkat lewat hidung untuk mengisi ruang udara tersisa.',
+      'Hembuskan perlahan lewat mulut dua kali lebih lama dari tarikan.',
+    ],
+    rationale: 'Hembusan napas panjang memicu refleks saraf vagus untuk meredam respons Fight-or-Flight.',
+  },
+  'Exhausted & Depleted': {
+    title: 'Reset Energi Tanpa Kafein Tambahan',
+    technique: 'Pernapasan 4-7-8 Ringan',
+    duration_minutes: 4,
+    steps: [
+      'Duduk bersandar rileks dengan bahu turun menjauhi telinga.',
+      'Tarik napas tenang 4 detik, tahan lembut 4–7 detik sesuai kenyamanan.',
+      'Hembuskan perlahan 8 detik sembari melemaskan rahang.',
+    ],
+    rationale: 'Memperlambat laju napas membantu menghemat energi simpatetik dan menyiapkan tubuh untuk pemulihan.',
+  },
+  'Stimulated & Tense': {
+    title: 'Stabilkan Fokus & Ritme Jantung',
+    technique: 'Box Breathing (4-4-4-4)',
+    duration_minutes: 4,
+    steps: [
+      'Tarik napas lewat hidung selama 4 hitungan.',
+      'Tahan napas dengan tenang selama 4 hitungan.',
+      'Hembuskan selama 4 hitungan, lalu jeda 4 hitungan sebelum siklus berikutnya.',
+    ],
+    rationale: 'Ritme napas simetris membantu menyeimbangkan kembali aktivitas simpatetik akibat stimulasi kerja atau kafein.',
+  },
+  'Rest-and-Digest Balanced': {
+    title: 'Jaga Keseimbangan Parasimpatetik',
+    technique: 'Coherent Breathing (5-5)',
+    duration_minutes: 3,
+    steps: [
+      'Tarik napas halus selama 5 detik melalui hidung.',
+      'Hembuskan perlahan selama 5 detik tanpa memaksa.',
+      'Ulangi selama 3 menit sebagai jeda sadar di antara aktivitas.',
+    ],
+    rationale: 'Frekuensi ~6 napas per menit menjaga koherensi variabilitas detak jantung (HRV) tetap optimal.',
+  },
+};
+
+export function mockGeneratePlan(profileName: string): RecoveryPlanResponse {
+  const immediate_action =
+    IMMEDIATE_BY_PROFILE[profileName] ?? IMMEDIATE_BY_PROFILE['Stimulated & Tense'];
+
+  const plan: PlanDay[] = [
+    {
+      day: 1,
+      title: 'Jeda Napas 3 Menit Setelah Scan',
+      description: 'Lakukan 6 siklus hembusan napas panjang di Studio Napas tanpa menatap notifikasi.',
+      breathing_technique: immediate_action.technique,
+      estimated_minutes: 5,
+    },
+    {
+      day: 2,
+      title: 'Hidrasi Pagi Sebelum Kafein',
+      description: 'Minum 1 gelas air putih dan tunda kopi/teh pekat minimal 60 menit setelah bangun.',
+      breathing_technique: 'Coherent Breathing (5-5)',
+      estimated_minutes: 5,
+    },
+    {
+      day: 3,
+      title: 'Mikro-Jeda Leher & Bahu',
+      description: 'Setiap 60 menit belajar atau bekerja, berdiri dan regangkan bahu selama 3 menit.',
+      breathing_technique: 'Box Breathing (4-4-4-4)',
+      estimated_minutes: 5,
+    },
+    {
+      day: 4,
+      title: 'Paparan Cahaya Matahari Pagi',
+      description: 'Duduk atau berjalan santai di luar ruangan selama 10 menit untuk menyelaraskan ritme sirkadian.',
+      breathing_technique: 'Napas Diafragma Santai',
+      estimated_minutes: 10,
+    },
+    {
+      day: 5,
+      title: 'Batas Kafein Sore Hari',
+      description: 'Hentikan konsumsi minuman berkafein minimal 8 jam sebelum waktu tidur malam.',
+      breathing_technique: 'Cyclic Sighing',
+      estimated_minutes: 5,
+    },
+    {
+      day: 6,
+      title: 'Ritual Tenang 30 Menit Sebelum Tidur',
+      description: 'Redupkan lampu kamar dan lakukan pernapasan 4-7-8 ringan untuk menaikkan pemulihan malam.',
+      breathing_technique: 'Pernapasan 4-7-8 Ringan',
+      estimated_minutes: 10,
+    },
+    {
+      day: 7,
+      title: 'Evaluasi Scan Pagi & Refleksi',
+      description: 'Lakukan scan PulseCam 20 detik dalam kondisi istirahat pagi dan bandingkan tren RMSSD minggu ini.',
+      breathing_technique: 'Coherent Breathing (5-5)',
+      estimated_minutes: 5,
+    },
+  ];
+
   return {
     source: 'fallback',
-    plan: [
-      {
-        day: 1,
-        title: 'Jam Malam Layar 30 Menit',
-        description: `Mulai dengan menjauhkan ponsel 30 menit sebelum tidur, terutama membatasi ${platform}.`,
-        offline_alternative: 'Baca buku fisik atau tulis 3 hal yang disyukuri hari ini.',
-        estimated_minutes: 30,
-        is_completed: false,
-      },
-      {
-        day: 2,
-        title: 'Audit & Heningkan Notifikasi',
-        description: 'Matikan notifikasi suara dari aplikasi belanja dan media sosial non-esensial.',
-        offline_alternative: 'Merapikan meja kerja atau ruang belajar.',
-        estimated_minutes: 15,
-        is_completed: false,
-      },
-      {
-        day: 3,
-        title: 'Zona Meja Makan Bebas Ponsel',
-        description: 'Nikmati sarapan atau makan siang tanpa meletakkan ponsel di meja makan.',
-        offline_alternative: 'Makan dengan kesadaran penuh (mindful eating) dan rasakan tekstur hidangan.',
-        estimated_minutes: 25,
-        is_completed: false,
-      },
-      {
-        day: 4,
-        title: 'Jeda Mata 20-20-20',
-        description: 'Terapkan aturan setiap 20 menit menatap layar, pandang objek 6 meter selama 20 detik.',
-        offline_alternative: 'Peregangan ringan untuk otot leher dan pundak.',
-        estimated_minutes: 15,
-        is_completed: false,
-      },
-      {
-        day: 5,
-        title: 'Sesi Fokus Mendalam 45 Menit',
-        description: 'Gunakan mode Jangan Ganggu (DND) selama 1 sesi kerja atau belajar tanpa distraksi.',
-        offline_alternative: 'Menyelesaikan modul atau mencatat to-do list di kertas.',
-        estimated_minutes: 45,
-        is_completed: false,
-      },
-      {
-        day: 6,
-        title: 'Sore Tanpa Layar',
-        description: 'Lepaskan diri dari gawai selama 1 jam di sore hari sebelum waktu istirahat malam.',
-        offline_alternative: 'Jalan santai di luar ruangan atau menyiram tanaman.',
-        estimated_minutes: 60,
-        is_completed: false,
-      },
-      {
-        day: 7,
-        title: 'Refleksi Mingguan & Komitmen Baru',
-        description: `Bandingkan kejernihan pikiranmu dengan minggu lalu setelah menyeimbangkan waktu di ${platform}.`,
-        offline_alternative: 'Menulis jurnal mingguan dan menetapkan ritme hidup sehat ke depan.',
-        estimated_minutes: 20,
-        is_completed: false,
-      },
-    ],
+    immediate_action,
+    plan,
   };
 }

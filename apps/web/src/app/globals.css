@@ -8,37 +8,32 @@
   --font-editorial: var(--font-serif), Georgia, serif;
   --font-heading: var(--font-heading), sans-serif;
   --font-sans: var(--font-sans), sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  /* Warm Kraft Paper / Kertas Udang & Forest Green Palette */
   --bg: #D4C3A3;
   --surface: #DFD0B5;
-  --surface-border: #BAA789;
   --hairline: #BAA789;
   --ink: #241D17;
-  --ink-muted: #645444;
+  --ink-muted: #574838;
   --ocean: #153C32;
   --primary: #184635;
   --primary-strong: #103326;
   --mist: #C8B695;
-  --secondary: #225240;
   --accent: #B3482C;
-  --abyss: #0E1013;
   --on-primary: #FFFFFF;
   --on-accent: #FFFFFF;
-
-  /* Risk status tokens */
-  --risk-low: #1B563A;
-  --risk-moderate: #9A5A14;
-  --risk-high: #B3482C;
-  --risk-severe: #A81B1B;
+  --risk-low: #1E5E41;
+  --risk-moderate: #8A5210;
+  --risk-high: #A8431F;
+  --risk-severe: #B91C1C;
+  color-scheme: light;
 }
 
-.dark {
+:root.dark {
   --bg: #0E1013;
   --surface: #161920;
-  --surface-border: rgba(255, 255, 255, 0.08);
   --hairline: rgba(255, 255, 255, 0.08);
   --ink: #F4F4F5;
   --ink-muted: #A1A1AA;
@@ -46,11 +41,10 @@
   --primary: #2DD4BF;
   --primary-strong: #14B8A6;
   --mist: #112328;
-  --secondary: #38BDF8;
   --accent: #F43F5E;
-  --abyss: #060709;
   --on-primary: #0E1013;
   --on-accent: #0E1013;
+  color-scheme: dark;
 }
 
 body {
@@ -61,7 +55,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tipografi Editorial Awwwards: Plus Jakarta Sans + Playfair Display */
 .font-display {
   font-family: var(--font-heading), sans-serif;
   letter-spacing: -0.02em;
@@ -79,13 +72,28 @@ body {
   font-family: var(--font-sans), sans-serif;
 }
 
-/* Hairline Grid & Rules */
+.font-mono,
+.tabular-nums {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
 .hairline-border {
   border-color: var(--hairline);
 }
 
-/* Accessible focus ring */
 *:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

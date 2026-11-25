@@ -4,7 +4,7 @@ import React, { useId, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  Compass,
+  HeartPulse,
   Lock,
   Mail,
   User,
@@ -27,52 +27,11 @@ import {
 } from '@/lib/auth';
 import { useSession } from '@/lib/useSession';
 import type { SessionUser } from '@/lib/types';
-import { TornPaperDivider } from '@/components/ui/TornPaperDivider';
 
 type Tab = 'login' | 'register';
 
 const SESSION_EXPIRED_MESSAGE =
-  'Untuk melanjutkan evaluasi dan menyimpan kemajuan detoksmu, silakan masuk ke akun atau lanjutkan langsung sebagai Tamu tanpa akun.';
-
-const VERT_TORN_FILL =
-  'M 50 0 L 24 0 L 28.2 19 L 29.1 37 L 24.0 57 L 23.8 71 L 25.7 86 L 19.1 98 L 20.3 113 L 25.6 126 L 18.8 139 L 19.3 152 L 21.9 172 L 22.7 186 L 18.9 202 L 18.1 218 L 19.1 236 L 22.5 251 L 23.2 261 L 19.8 283 L 27.9 304 L 23.7 323 L 21.7 341 L 24.4 362 L 18.8 373 L 29.4 391 L 26.1 402 L 27.7 421 L 26.2 433 L 26.9 446 L 29.7 463 L 29.5 474 L 27.5 489 L 18.7 506 L 19.1 521 L 23.6 535 L 29.8 553 L 20.9 568 L 18.1 580 L 23.5 599 L 22.0 621 L 25.9 638 L 17.8 656 L 22.1 670 L 18.8 686 L 14.8 704 L 22.1 716 L 28.3 733 L 26.2 753 L 25.5 773 L 24.6 790 L 21.6 810 L 20.4 826 L 23.5 848 L 28.5 869 L 21.2 879 L 27.3 889 L 34.1 908 L 26.0 925 L 23.8 937 L 18.7 957 L 21.3 971 L 27.6 990 L 18.9 1011 L 24.3 1027 L 25.7 1040 L 26.8 1053 L 26.8 1065 L 22.9 1085 L 29.8 1095 L 27.5 1116 L 19.3 1129 L 22.0 1139 L 24.9 1151 L 19.3 1163 L 25.3 1180 L 25.2 1199 L 27.0 1215 L 21.5 1226 L 21.6 1237 L 27.9 1258 L 19.8 1274 L 27.1 1295 L 26.4 1310 L 28.8 1326 L 22.9 1339 L 23.3 1356 L 27.1 1370 L 27.0 1383 L 21.2 1401 L 19.5 1417 L 26.7 1437 L 22.4 1440 L 50 1440 Z';
-
-const VERT_TORN_EDGE =
-  'M 24 0 L 28.2 19 L 29.1 37 L 24.0 57 L 23.8 71 L 25.7 86 L 19.1 98 L 20.3 113 L 25.6 126 L 18.8 139 L 19.3 152 L 21.9 172 L 22.7 186 L 18.9 202 L 18.1 218 L 19.1 236 L 22.5 251 L 23.2 261 L 19.8 283 L 27.9 304 L 23.7 323 L 21.7 341 L 24.4 362 L 18.8 373 L 29.4 391 L 26.1 402 L 27.7 421 L 26.2 433 L 26.9 446 L 29.7 463 L 29.5 474 L 27.5 489 L 18.7 506 L 19.1 521 L 23.6 535 L 29.8 553 L 20.9 568 L 18.1 580 L 23.5 599 L 22.0 621 L 25.9 638 L 17.8 656 L 22.1 670 L 18.8 686 L 14.8 704 L 22.1 716 L 28.3 733 L 26.2 753 L 25.5 773 L 24.6 790 L 21.6 810 L 20.4 826 L 23.5 848 L 28.5 869 L 21.2 879 L 27.3 889 L 34.1 908 L 26.0 925 L 23.8 937 L 18.7 957 L 21.3 971 L 27.6 990 L 18.9 1011 L 24.3 1027 L 25.7 1040 L 26.8 1053 L 26.8 1065 L 22.9 1085 L 29.8 1095 L 27.5 1116 L 19.3 1129 L 22.0 1139 L 24.9 1151 L 19.3 1163 L 25.3 1180 L 25.2 1199 L 27.0 1215 L 21.5 1226 L 21.6 1237 L 27.9 1258 L 19.8 1274 L 27.1 1295 L 26.4 1310 L 28.8 1326 L 22.9 1339 L 23.3 1356 L 27.1 1370 L 27.0 1383 L 21.2 1401 L 19.5 1417 L 26.7 1437 L 22.4 1440';
-
-function VerticalTornDivider() {
-  return (
-    <div
-      className="hidden md:block absolute top-0 bottom-0 right-full -mr-[1px] w-12 sm:w-16 lg:w-20 z-20 pointer-events-none select-none h-full"
-      aria-hidden="true"
-    >
-      <svg
-        viewBox="0 0 50 1440"
-        preserveAspectRatio="none"
-        className="w-full h-full block"
-      >
-        <path
-          d={VERT_TORN_EDGE}
-          fill="none"
-          stroke="rgba(0, 0, 0, 0.22)"
-          strokeWidth="3.5"
-          className="dark:stroke-black/60"
-        />
-        <path
-          d={VERT_TORN_EDGE}
-          fill="none"
-          stroke="rgba(255, 255, 255, 0.55)"
-          strokeWidth="1.5"
-          className="dark:stroke-white/10"
-        />
-        <path
-          d={VERT_TORN_FILL}
-          className="fill-[var(--surface)] transition-colors duration-300"
-        />
-      </svg>
-    </div>
-  );
-}
+  'Untuk melanjutkan pemindaian dan menyimpan riwayat stres otonommu, silakan masuk ke akun atau lanjutkan langsung sebagai Tamu tanpa akun.';
 
 function Feedback({ tone, children }: { tone: 'error' | 'success'; children: React.ReactNode }) {
   const isError = tone === 'error';
@@ -293,63 +252,51 @@ function AuthContent() {
 
   return (
     <div className="w-full h-screen max-h-screen h-dvh grid grid-cols-1 md:grid-cols-12 items-stretch overflow-hidden bg-[var(--surface)]">
-      {/* Kolom Kiri: Visual Brand Panel Fullscreen (Sesuai Referensi Gambar) */}
-      <div className="md:col-span-5 lg:col-span-5 bg-[#184635] dark:bg-[#0D241C] text-white p-6 sm:p-8 lg:p-10 flex flex-col justify-between items-center text-center relative overflow-hidden h-full">
+      {/* Kolom Kiri: Visual Brand Panel */}
+      <div className="md:col-span-5 lg:col-span-5 bg-[var(--primary)] text-[var(--on-primary)] p-6 sm:p-8 lg:p-10 flex flex-col justify-between items-center text-center relative overflow-hidden h-full">
         {/* Tombol kembali mobile */}
         <div className="w-full flex items-center justify-between z-10 md:justify-center">
           <Link
             href="/"
-            className="md:hidden text-xs text-emerald-200/90 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10"
+            className="md:hidden text-xs opacity-90 hover:opacity-100 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Beranda</span>
           </Link>
-          <span className="text-xs uppercase tracking-widest font-mono text-emerald-300/90">
+          <span className="text-xs uppercase tracking-widest font-mono opacity-85">
             Selamat Datang di
           </span>
           <div className="w-8 md:hidden" />
         </div>
 
-        {/* Logo Emblem Tengah Sesuai Gambar Referensi */}
+        {/* Logo Emblem Tengah */}
         <div className="my-auto py-4 flex flex-col items-center z-10 space-y-4">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white dark:bg-[#161920] shadow-2xl flex items-center justify-center border-4 border-emerald-400/30 text-[#184635] dark:text-[#2DD4BF] transition-transform duration-300 hover:scale-105">
-            <Compass className="w-12 h-12 sm:w-14 sm:h-14 stroke-[1.75]" aria-hidden="true" />
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[var(--surface)] shadow-2xl flex items-center justify-center border-4 border-white/25 text-[var(--primary)] transition-transform duration-300 hover:scale-105">
+            <HeartPulse className="w-12 h-12 sm:w-14 sm:h-14 stroke-[1.75]" aria-hidden="true" />
           </div>
           <div>
-            <span className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-white block">
-              DetoxNet
+            <span className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight block">
+              CardiaEdge
             </span>
-            <span className="text-xs text-emerald-200/90 font-editorial italic lowercase">
-              ruang refleksi digital
+            <span className="text-xs opacity-90 font-editorial italic lowercase">
+              pulsecam rppg scanner
             </span>
           </div>
         </div>
 
-        {/* Deskripsi & Nilai Refleksi */}
+        {/* Deskripsi & Privasi */}
         <div className="z-10 max-w-sm space-y-1">
-          <p className="text-xs text-emerald-100/80 leading-relaxed font-normal">
-            Pahami ritme penggunaan layarmu dan bangun waktu istirahat yang lebih teratur tanpa tekanan.
+          <p className="text-xs opacity-85 leading-relaxed font-normal">
+            Pantau denyut jantung dan keseimbangan saraf otonom tanpa smartwatch. Video wajah selalu diproses 100% di perangkatmu.
           </p>
-          <span className="text-[10px] font-mono text-emerald-300/70 block pt-0.5">
+          <span className="text-[10px] font-mono opacity-75 block pt-0.5">
             Techcomfest 2027 · SDG 3
           </span>
         </div>
-
-        {/* Sobekan Kertas Khusus Layar Mobile (Horizontal) */}
-        <div className="block md:hidden w-full absolute bottom-0 left-0 right-0 z-20">
-          <TornPaperDivider
-            variant="variant1"
-            fillColor="var(--surface)"
-            darkFillColor="var(--surface)"
-            heightClass="h-6 sm:h-8"
-          />
-        </div>
       </div>
 
-      {/* Kolom Kanan: Form Interaktif Fullscreen Fixed Tanpa Scroll */}
+      {/* Kolom Kanan: Form Interaktif */}
       <div className="md:col-span-7 lg:col-span-7 bg-[var(--surface)] p-6 sm:p-8 lg:p-10 relative flex flex-col justify-between h-full">
-        {/* Pembatas Sobekan Kertas Vertikal (Desktop) Menggantikan Awan */}
-        <VerticalTornDivider />
 
         {/* Top Navigation Bar: Tombol Kembali ke Beranda Desktop */}
         <div className="hidden md:flex items-center justify-end w-full relative z-10 shrink-0">
@@ -369,8 +316,8 @@ function AuthContent() {
             </h1>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed mt-0.5">
               {tab === 'login'
-                ? 'Masuk untuk memantau kebiasaan layar dan misi detoks 7 harimu.'
-                : 'Lengkapi formulir untuk memulai evaluasi dengan riwayat tersimpan.'}
+                ? 'Masuk untuk memantau riwayat denyut jantung, HRV, dan protokol pemulihanmu.'
+                : 'Lengkapi formulir untuk menyimpan riwayat scan biometrik secara aman.'}
             </p>
           </div>
 
@@ -524,7 +471,7 @@ function AuthContent() {
                     Mode Tamu (Privat)
                   </span>
                   <span className="text-[11px] text-[var(--ink-muted)] block">
-                    Coba asesmen tanpa akun. Data disimpan lokal di browser.
+                    Coba pemindaian tanpa akun. Data disimpan lokal di browser.
                   </span>
                 </div>
               </div>
@@ -544,7 +491,7 @@ function AuthContent() {
         {/* Footer Minimal Fullscreen Fixed */}
         <div className="w-full text-center sm:text-left text-[11px] text-[var(--ink-muted)] pt-2 shrink-0 relative z-10">
           <span>
-            © 2026 DetoxNet — Alat refleksi mandiri, bukan pengganti diagnosis medis.
+            © 2026 CardiaEdge — Alat skrining kebugaran berbasis rPPG, bukan diagnosis medis.
           </span>
         </div>
       </div>
