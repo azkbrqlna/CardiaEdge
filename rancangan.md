@@ -1,42 +1,30 @@
-# Rancangan Lengkap Aplikasi Web: DetoxNet (Revisi 5 — Tim 3 Orang, PostgreSQL + Docker + VPS)
+# Rancangan Lengkap Aplikasi Web: CardiaEdge — PulseCam rPPG Scanner (Tim 3 Orang, PostgreSQL + Docker + VPS)
 
 > **Kompetisi:** Web Application Competition Techcomfest 2027
 > **Tema:** *Champions of the Deep: Pioneer of Ultimate Tech Core* — **Sub-Tema 3:** *Smart Lifestyle & Digital Wellbeing* (SDG 3)
-> **Format Tim:** 3 orang (A1 AI/Backend/Infra · A2 Frontend UI/UX · A3 Data/Auth/Integrasi)
+> **Format Tim:** 3 orang (A1 AI/ML HRV & Infra · A2 Frontend UI/UX & Edge rPPG · A3 Data/Auth/Dashboard/Coach)
 > **Batas Pengumpulan:** 18 Desember 2026, 23.59 WIB (target internal 17 Des malam)
-
-### Ringkasan Perubahan dari Revisi 4
-| # | Perubahan | Alasan |
-| :--- | :--- | :--- |
-| 1 | **Supabase dihapus total** → PostgreSQL 16 mandiri (Docker) + Auth sendiri (bcrypt + JWT cookie) di Route Handlers Next.js | Selaras dengan `AGENTS.md` (VPS + Docker); sebelumnya rancangan masih memuat Supabase/Vercel/Render |
-| 2 | Tabel `profiles` dihapus; streak dihitung dari `daily_logs` (satu implementasi di `lib/streak.ts`, dipakai Guest & User) | Mengurangi ketidakkonsistenan cache streak |
-| 3 | Arsitektur 2 lapis: **FastAPI stateless** (ML+Gemini) dan **Next.js Route Handlers** (auth+data), Caddy menyatukan di satu origin (`/ai/*`) | Tanpa CORS/`NEXT_PUBLIC` rumit di produksi; API tidak pernah menyentuh DB |
-| 4 | Visual mengikuti **`DESIGN.md` v2** (Kertas Udang & Botanical Calm); kontras diperbaiki | Palet lama (linen/teal) usang; beberapa token gagal WCAG |
-| 5 | Ditambah: peta halaman, alur pengguna lengkap, *acceptance criteria* per fitur, kontrak API data, infra VPS, risk register, skrip demo | Agar agent bisa *vibe coding* tanpa menebak |
-| 6 | `feature_ranges` di `metrics.json` + rentang slider simulator mengikuti rentang data latih | RF tidak bisa ekstrapolasi di luar data latih |
-| 7 | Infra deploy → A1, `/settings` UI → A2 | Menyeimbangkan beban A3 |
 
 ---
 
 ## 1. Ringkasan Eksekutif & Solusi
 
-### Permasalahan
-Pengguna internet (terutama pelajar/mahasiswa) tahu *screen time* mereka tinggi, tetapi fitur bawaan gawai hanya menampilkan angka pasif tanpa menjelaskan **pola perilaku** maupun **langkah perbaikan yang realistis**.
+### Permasalahan Nyata
+Untuk memantau denyut jantung (**Heart Rate / BPM**) dan variabilitas detak jantung (**Heart Rate Variability / HRV**) guna mendeteksi stres otonom kronis atau pola ritme jantung yang perlu perhatian sejak dini, masyarakat harus membeli *smartwatch* atau *fitness band* seharga jutaan rupiah. Mahasiswa dan masyarakat berpenghasilan menengah ke bawah yang tidak memiliki perangkat wearable sering tidak menyadari tubuhnya terus berada dalam mode *Fight-or-Flight* berkepanjangan.
 
-### Solusi
-Aplikasi web berbasis AI (*Machine Learning* + *Generative AI*) yang:
-1. Menganalisis kebiasaan digital (screen time, media sosial, tidur, *late-night scrolling*, FOMO, stres, notifikasi, platform utama).
-2. Mengelompokkan pengguna ke **Persona Digital** (K-Means) dan memprediksi **Digital Wellbeing Score 0–100** (Random Forest) dengan **Tingkat Risiko** berbasis aturan.
-3. Menyusun **Rencana Detoks 7 Hari** (Gemini + fallback) yang dilacak lewat *Daily Check-in* & *Streak*.
-4. Menyediakan **What-If Simulator** untuk melihat dampak perubahan kebiasaan pada skor secara *real-time*.
+### Solusi: **CardiaEdge** (*Zero-Hardware Contactless Vital Signs & Autonomic Stress Scanner*)
+Aplikasi web berbasis **Edge Computer Vision (rPPG)** + **Machine Learning** + **Generative AI** yang mengubah kamera laptop/ponsel biasa menjadi pemindai kardiovaskular & keseimbangan saraf otonom tanpa menyentuh perangkat apa pun:
+1. **PulseCam rPPG Engine (100% Lokal di Browser):** Menggunakan **MediaPipe Face Mesh** untuk mengunci area dahi dan kedua pipi per milidetik, serta **OpenCV.js / POS (*Plane-Orthogonal-to-Skin*) DSP** untuk membaca perubahan mikroskopis rona warna darah kapiler wajah selama **20 detik**.
+2. **Monitor Gelombang Nadi Real-Time:** Menggambar kurva denyut nadi (*Blood Volume Pulse*) secara live layaknya monitor EKG/PPG rumah sakit memakai **Chart.js** dengan buffer streaming waktu-nyata, lengkap dengan **Signal Quality Index (SQI)**.
+3. **Autonomic Stress & ML Analyzer:** Mengekstrak `BPM`, `RMSSD`, `SDNN`, `pNN50`, dan rasio `LF/HF` untuk memprediksi **Autonomic Stress Score (0–100)** (Random Forest), mengelompokkan ke **4 Profil Otonom** (K-Means), dan menghitung keseimbangan **Simpatetik (*Fight-or-Flight*) vs Parasimpatetik (*Rest-and-Digest*)**.
+4. **Protokol Pemulihan Seketika & Coach 7 Hari:** Gemini AI (+ fallback statis) menyusun teknik pernapasan penurunan stres 3–5 menit (*Cyclic Sighing* / *4-7-8*) yang dapat langsung dipandu di **Breathing & Biofeedback Studio** serta dipantau lewat check-in harian.
 
-### Positioning & Batasan (wajib dikomunikasikan jujur)
-- **Alat refleksi diri & edukasi, bukan diagnosis** kecanduan/gangguan mental.
-- Skor = **indeks wellbeing digital** berbasis pola data, bukan ukuran klinis.
-- Hasil berisiko tinggi mengarahkan pengguna ke bantuan profesional.
+### Positioning, Privasi & Batasan (wajib dikomunikasikan jujur)
+- **Zero-Video-Upload:** Citra/video wajah tidak pernah meninggalkan browser; server hanya menerima angka metrik teragregasi (`BPM`, `RMSSD`, `SDNN`, dll.).
+- **Alat Skrining Kebugaran & Kesadaran Stres, Bukan Diagnosis Medis:** Bukan pengganti EKG klinis atau diagnosis dokter. Hasil berisiko tinggi atau pola denyut istirahat tidak biasa mengarahkan pengguna ke tenaga medis secara tenang dan suportif.
 
 ### Narasi & Desain
-Metafora **"menyelam ke dalam kebiasaan digitalmu"** (Persona = penghuni kedalaman; Detox Plan = naik ke permukaan; Streak = napas panjang). Tampilan mengikuti **`DESIGN.md`**: hero fotografi sinematik full-bleed dengan parallax, palet Kertas Udang + Botanical Pine + Terracotta, dark mode "Obsidian Deep". Tidak ada stempel kompetisi di hero (hanya catatan kaki).
+Metafora *"membaca ritme terdalam di balik denyut nadimu"* (*Champions of the Deep*). Tampilan mengikuti **`DESIGN.md` v3**: palet **Kertas Udang (`#D4C3A3`) + Botanical Pine (`#184635`) + Terracotta (`#B3482C`)** dan mode gelap **Obsidian Deep (`#0E1013`)** dengan hero sinematik parallax.
 
 ---
 
@@ -45,33 +33,39 @@ Metafora **"menyelam ke dalam kebiasaan digitalmu"** (Persona = penghuni kedalam
 ### 2.1 Diagram Arsitektur
 ```mermaid
 flowchart LR
-  B["Browser"] -->|"HTTPS"| C["Caddy: TLS + reverse proxy"]
-  C -->|"/ai/*"| API["api: FastAPI (stateless)\nML joblib + Gemini"]
+  subgraph BR["Browser (100% Edge Privacy)"]
+    CAM["Webcam 30fps"] --> MP["MediaPipe Face Mesh\n(ROI Dahi & Pipi)"]
+    MP --> DSP["OpenCV.js / POS rPPG DSP\nBandpass 0.7-3.5 Hz + HRV"]
+    DSP --> CJS["Chart.js Live PPG Monitor"]
+  end
+  BR -->|"Hanya angka BPM/HRV\n(HTTPS)"| C["Caddy: TLS + reverse proxy"]
+  C -->|"/ai/*"| API["api: FastAPI (stateless)\nML HRV joblib + Gemini"]
   C -->|"/*"| WEB["web: Next.js\nUI + Route Handlers"]
   WEB -->|"SQL terparameter"| DB[("db: PostgreSQL 16")]
   API -.->|"HTTPS"| G["Gemini API"]
 ```
 
 ### 2.2 Tanggung Jawab Tiap Layanan
-| Layanan | Tugas | Menyentuh DB? | Tahu sesi login? |
+| Layanan | Tugas | Menyentuh DB? | Menerima Video? |
 | :--- | :--- | :--- | :--- |
-| `api` (FastAPI) | `/analyze`, `/simulate`, `/generate-plan`, `/health` | Tidak | Tidak |
-| `web` (Next.js) | Halaman UI + `/api/auth/*` + `/api/data/*` | Ya (`pg`) | Ya (cookie JWT) |
-| `db` (PostgreSQL) | Penyimpanan `users, assessments, detox_plans, daily_logs` | — | — |
-| `caddy` | TLS otomatis, routing `/ai/*` → api, selainnya → web | Tidak | Tidak |
+| `Browser` (Edge) | Face Mesh ROI, rPPG POS DSP, Live Chart.js PPG, `localStorage` Guest | Tidak | Ya (lokal saja, tidak disimpan) |
+| `api` (FastAPI) | `/analyze`, `/simulate`, `/generate-plan`, `/health` | Tidak | Tidak (stateless) |
+| `web` (Next.js) | Halaman UI + `/api/auth/*` + `/api/data/*` | Ya (`pg`) | Tidak |
+| `db` (PostgreSQL) | Penyimpanan `users, scans, recovery_plans, daily_logs` | — | — |
+| `caddy` | TLS otomatis (**wajib HTTPS agar kamera aktif**), routing `/ai/*` → api, selainnya → web | Tidak | — |
 
 ### 2.3 Tech Stack
-- **Web:** Next.js (App Router) + TypeScript strict + Tailwind CSS + Recharts + Lucide; server: `pg`, `bcryptjs`, `jose`, `zod`.
-- **API/ML:** Python 3.11, FastAPI, Pydantic v2, scikit-learn, joblib, `google-genai`.
+- **Web & Edge rPPG:** Next.js (App Router) + TypeScript strict + Tailwind CSS + Lucide + `@mediapipe/tasks-vision` + `@techstark/opencv-js` *(atau TypedArray DSP)* + `chart.js` *(+ `chartjs-plugin-streaming` / sliding-window native)*; server: `pg`, `bcryptjs`, `jose`, `zod`.
+- **API/ML:** Python 3.11, FastAPI, Pydantic v2, scikit-learn, joblib, numpy, `google-genai`.
 - **Infra:** Docker Compose, PostgreSQL 16, Caddy 2, VPS Linux.
 
 ### 2.4 Mode Pengguna
 | Mode | Penyimpanan | Fitur |
 | :--- | :--- | :--- |
-| **Guest** | `localStorage` (`detoxnet:v1:*`) | Semua fitur, data hanya di browser ini |
-| **User** (login) | PostgreSQL via `/api/data/*` | Semua fitur + riwayat lintas perangkat |
+| **Guest** | `localStorage` (`cardiaedge:v1:*`) | Scan rPPG/Demo, Dashboard, Simulator, Protokol Pemulihan, hanya di browser ini |
+| **User** (login) | PostgreSQL via `/api/data/*` | Semua fitur + riwayat scan & tren HRV lintas perangkat |
 
-`StorageAdapter` (di `lib/storage.ts`) memiliki dua implementasi dengan antarmuka identik sehingga halaman tidak peduli sumber data.
+`StorageAdapter` (di `lib/storage.ts`) memiliki dua implementasi identik (`guestStorage` ↔ `remoteStorage`).
 
 ---
 
@@ -79,288 +73,269 @@ flowchart LR
 
 ### A. MVP (Wajib Selesai Lebih Dulu)
 
-**F1. Landing Page** *(A2)*
-- Hero sinematik + parallax + navbar adaptif sesuai `DESIGN.md` §1; lembaran **Audit Ilmiah** (2–3 statistik bersumber), **Arketipe** (4 persona), Cara Kerja, CTA.
-- ✅ CTA "Coba Demo" mengaktifkan mode Guest dan membuka `/assessment?demo=1`.
+**F1. Landing Page (`/`)** *(A2)*
+- Hero sinematik + parallax + navbar adaptif sesuai `DESIGN.md` §1; lembaran **Audit Ilmiah** (3 statistik bersumber), **4 Arketipe Otonom**, Cara Kerja rPPG (3 langkah), CTA **"Mulai Scan 20 Detik"**.
+- ✅ CTA mengaktifkan mode Guest bila belum login dan membuka `/scan`.
 - ✅ Warm-up `GET /health` berjalan di latar belakang; tidak memblokir render.
-- ✅ Footer memuat disclaimer "bukan diagnosis", kredit foto, dan catatan kompetisi.
+- ✅ Footer memuat disclaimer non-diagnosis, jaminan *Zero-Video-Upload*, kredit foto, dan catatan kompetisi.
 - ✅ Hero lolos kontras, punya tombol jeda, dan statis saat `prefers-reduced-motion`.
 
-**F2. Auth & Mode Guest** *(A3 logika, halaman `/auth` oleh A3)*
+**F2. Auth & Mode Guest (`/auth`)** *(A3)*
 - Daftar (email, kata sandi ≥ 8 karakter, nama), Masuk, Keluar, "Lanjut sebagai Tamu".
-- ✅ Email dinormalisasi huruf kecil; email ganda → `409 EMAIL_TAKEN` dengan pesan ramah.
+- ✅ Email dinormalisasi huruf kecil; email ganda → `409 EMAIL_TAKEN`.
 - ✅ Gagal login → pesan generik "Email atau kata sandi salah" (`401`).
 - ✅ Parameter `?next=` hanya menerima path internal (cegah *open redirect*).
-- ✅ Sesi kedaluwarsa pada halaman terproteksi → arahkan ke `/auth` dengan pesan.
 
-**F3. Digital Habit Assessment** *(A2)*
-- 4 langkah: (1) screen time & media sosial, (2) tidur & late-night scrolling, (3) FOMO, stres, notifikasi, (4) platform utama + ringkasan.
-- 3 preset "Isi Data Demo" di atas form (Mahasiswa Begadang · Pekerja Sibuk · Pengguna Seimbang).
-- ✅ Validasi client konsisten dengan API (`social ≤ daily`, rentang `INPUT_RANGES`).
-- ✅ Jawaban tidak hilang saat Kembali/Lanjut; tombol Kirim memiliki state *loading*.
-- ✅ Kegagalan API → pesan ramah + "Coba lagi" tanpa kehilangan isian.
-- ✅ Sukses → hasil disimpan (Guest: `localStorage`; User: `POST /api/data/assessments`) lalu redirect `/dashboard`.
+**F3. PulseCam Contactless rPPG Scanner (`/scan`)** *(A2)*
+- Pratinjau konteks singkat opsional (`sleep_hours`, `caffeine_cups`, `activity_context`).
+- Tombol **"Mulai Scan Kamera (20 Detik)"** dan bilah **"Simulasi Sinyal Demo"** (3 preset fisiologis untuk perangkat tanpa webcam / pengujian cepat).
+- ✅ **MediaPipe Face Mesh** mengunci ROI dahi & pipi secara live (overlay halus bisa dimatikan).
+- ✅ **OpenCV.js / POS DSP** mengekstrak kurva BVP & menggambar grafik **Chart.js** real-time (ada tombol **Mode Proyektor** untuk presentasi panggung).
+- ✅ Indikator **SQI (Signal Quality Index)** memandu pencahayaan & ketenangan kepala secara real-time.
+- ✅ Setelah 20 detik (atau selesai simulasi), menghitung `BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, mengirim ke `POST /ai/api/v1/analyze`, menyimpan hasil, mematikan kamera (`track.stop()`), dan redirect ke `/dashboard`.
+- ✅ Penolakan izin kamera / kamera tidak ditemukan → pesan ramah + tawaran 1 klik ke "Simulasi Sinyal Demo".
 
-**F4. AI Persona & Risk Analyzer** *(A1, ditampilkan di Dashboard)*
-- Output: persona, skor, level risiko, radar, top triggers, `show_professional_help`, disclaimer.
-- ✅ Hasil deterministik untuk input identik; radar/risk/triggers sesuai rumus §5.
+**F4. Autonomic Stress & ML Analyzer (`/api/v1/analyze`)** *(A1)*
+- Output: profil otonom (K-Means), `stress_score` 0–100 (Random Forest), `sympathetic_pct` vs `parasympathetic_pct`, `risk_level`, `radar_metrics`, `top_triggers`, `irregular_rhythm_notice`, `show_professional_help`, `disclaimer`.
+- ✅ Deterministik untuk input identik; sesuai rumus §5.
 
-**F5. Dashboard** *(A3)*
-- Kartu Persona, `ScoreGauge`, Radar Chart, Top Triggers, `RiskBadge`, Line Chart progres, What-If Simulator, `DisclaimerBanner`, `ProfessionalHelpCard` (kondisional), tombol "Ulangi Penilaian".
-- ✅ Tanpa assessment → *empty state* dengan CTA ke `/assessment`.
-- ✅ Line Chart: sumbu X = tanggal lokal (14 hari terakhir), Y = jam layar aktual, garis acuan = screen time baseline; kosong → ajakan check-in.
+**F5. Biometric Dashboard (`/dashboard`)** *(A3)*
+- Kartu Profil Otonom, `StressGauge` (0–100), `AutonomicBalanceBar` (Simpatetik vs Parasimpatetik), Grid Metrik HRV (`BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`), Radar Otonom, Top Triggers, Grafik Tren 14 Hari (`Chart.js`), What-If Recovery Simulator, `DisclaimerBanner`, `ProfessionalHelpCard` (kondisional), tombol "Scan Ulang".
+- ✅ Tanpa scan → *empty state* dengan CTA ke `/scan`.
 - ✅ Grafik memiliki alternatif teks (`sr-only`).
 
-**F6. AI Detox Coach (7 hari)** *(A3 UI, A1 API)*
-- ✅ Membuka `/coach`: jika rencana untuk assessment terbaru sudah ada → tampilkan; jika belum → panggil `generate-plan` **sekali**, simpan, tampilkan.
-- ✅ Lencana sumber: "Dibuat oleh AI" (`gemini`) atau "Rencana standar" (`fallback`).
-- ✅ Tiap hari: judul, deskripsi, alternatif luring, estimasi menit, checkbox selesai (persisten).
-- ✅ Gemini gagal → tetap tampil rencana fallback (HTTP 200), tanpa pesan error menakutkan.
+**F6. AI Stress-Down & Recovery Coach (`/recovery`)** *(A3 UI, A1 API)*
+- ✅ Membuka `/recovery`: jika rencana untuk scan terbaru sudah ada → tampilkan; jika belum → panggil `generate-plan` **sekali**, simpan, tampilkan.
+- ✅ Menampilkan **Kartu Aksi Seketika (3–5 Menit)** (mis. *Cyclic Sighing* + tombol langsung ke `/breathe`) dan **Rencana Regulasi Otonom 7 Hari**.
+- ✅ Lencana sumber: "Dibuat oleh AI" (`gemini`) atau "Protokol standar" (`fallback`).
+- ✅ Gemini gagal → tetap tampil protokol fallback (HTTP 200), tanpa pesan error menakutkan.
 
-**F7. Daily Check-in & Streak** *(A3)*
-- Form: jam layar aktual (0–24), mood 1–5, catatan (≤ 500 karakter) + centang misi hari ini.
-- ✅ Tanggal = **tanggal lokal perangkat** (`lib/date.ts`); check-in 00.00–06.59 WIB tidak jatuh ke hari kemarin.
-- ✅ Satu log per hari (upsert): simpan ulang = memperbarui.
-- ✅ Streak = hari berurutan berakhir hari ini atau kemarin; putus → pesan menyemangati, tanpa *shaming*.
+**F7. Daily Morning Check-in & Streak** *(A3)*
+- Form: mood 1–5, jam tidur semalam, catatan singkat (≤ 500 karakter) + otomatis terisi dari scan pagi jika baru memindai + centang misi hari ini.
+- ✅ Tanggal = **tanggal lokal perangkat** (`lib/date.ts`).
+- ✅ Satu log per hari (upsert). Streak tanpa *shaming*.
 
-**F8. Pengaturan & Privasi** *(A2 UI, A3 endpoint)*
-- ✅ Toggle Mode Malam (tersimpan), info status Guest/akun, tombol "Hapus semua data saya" dengan dialog konfirmasi (User: `DELETE /api/data/me/data`; Guest: bersihkan `localStorage`), serta "Hapus akun" untuk User.
+**F8. Pengaturan & Privasi (`/settings`)** *(A2 UI, A3 endpoint)*
+- ✅ Toggle Mode Malam, toggle tampilkan overlay ROI Face Mesh saat scan, info status Guest/akun, tombol "Hapus semua data saya" & "Hapus akun" dengan dialog konfirmasi.
 
 ### B. Nilai Plus
-**F9. What-If Simulator** *(A3)* — slider: screen time, media sosial, tidur, late-night scrolling, notifikasi.
-- ✅ Rentang slider = `INPUT_RANGES` (sesuai data latih); auto-clamping `social ≤ daily`.
-- ✅ Debounce 250 ms + `AbortController`; hasil terakhir valid dipertahankan saat error.
-- ✅ Menampilkan skor baru, `delta_score`, perubahan level risiko & persona, tombol Reset; hasil diumumkan lewat `aria-live`.
+**F9. What-If Recovery Simulator** *(A3)* — slider: target `sleep_hours`, `caffeine_cups`, peningkatan `rmssd_ms`, perubahan `heart_rate_bpm`.
+- ✅ Rentang slider = `INPUT_RANGES` (sesuai data latih); debounce 250 ms + `AbortController`; diumumkan lewat `aria-live`.
 
-**F10. Focus & Eye-Care Timer** *(A2)* — Pomodoro 25/5, pengingat 20-20-20, suara latar opsional.
-- ✅ Timer berbasis timestamp (bukan hitung `setInterval`) agar akurat saat tab di-*throttle*.
-- ✅ Setiap 20 menit fokus: ajakan istirahat mata 20 detik menatap ±6 meter.
-- ✅ Suara latar (derau cokelat/*brown noise* dari Web Audio API, tanpa file audio) **default mati**, mulai hanya setelah klik pengguna, ada slider volume.
+**F10. Guided Breathing & Live Biofeedback Studio (`/breathe`)** *(A2)*
+- Pilihan teknik berbasis bukti: **Cyclic Sighing** (2 tarik napas + hembus panjang, terbukti efektif menurunkan ketegangan otonom), **Box Breathing (4-4-4-4)**, **4-7-8**.
+- ✅ Timer berbasis timestamp `performance.now()`.
+- ✅ Toggle opsional **"Pantau Nadi Live"**: mengaktifkan PulseCam mini di sudut layar agar pengguna melihat BPM-nya turun perlahan selama sesi napas 2–3 menit!
+- ✅ Suara latar lembut / chime fase napas (Web Audio API, tanpa file audio) **default mati**, slider volume tersedia.
 
-**F11. Export Kartu Persona** *(A2)* — kartu ringkas (persona, skor, risiko, 3 trigger, disclaimer).
-- ✅ Utama: `window.print()` dengan stylesheet cetak rapi (tanpa dependensi). Opsional: PNG via `html-to-image`.
-- ✅ Kartu tidak memuat data sensitif selain hasil analisis.
+**F11. Export Kartu Skrining Otonom** *(A2)* — kartu ringkas (profil otonom, Stress Score, BPM, RMSSD, keseimbangan Simpatetik/Parasimpatetik, disclaimer). `window.print()` dengan stylesheet cetak rapi (+ opsional PNG via `html-to-image`).
 
 **F12. Dark Mode "Obsidian Deep"** *(A2)* — class-based, mengikuti sistem + toggle, tanpa *flash* saat muat.
 
 ---
 
-## 4. Peta Halaman & Alur Pengguna Lengkap
+## 4. Peta Halaman, Pipeline rPPG & Alur Pengguna
 
 ### 4.1 Peta Halaman
 | Route | Akses | Pemilik | Data yang dibaca | State wajib |
 | :--- | :--- | :--- | :--- | :--- |
 | `/` | Publik | A2 | — | Loading hero, reduced-motion |
 | `/auth` | Publik | A3 | — | Error form, loading submit |
-| `/assessment` | Guest / User | A2 | Input terakhir (prefill ulang) | Loading submit, error API |
-| `/dashboard` | Guest / User dengan assessment | A3 | Assessment terbaru, logs | Skeleton, **empty**, error |
-| `/coach` | Guest / User dengan assessment | A3 | Plan, logs | Skeleton, **empty**, error |
-| `/focus` | Publik | A2 | — | — |
-| `/settings` | Guest / User | A2 | Mode, tema | Dialog konfirmasi |
+| `/scan` | Guest / User | A2 | Konteks prefill terakhir | Izin kamera ditolak, SQI rendah, loading analyze |
+| `/dashboard` | Guest / User dengan scan | A3 | Scan terbaru, logs | Skeleton, **empty**, error |
+| `/recovery` | Guest / User dengan scan | A3 | Plan, logs | Skeleton, **empty**, error |
+| `/breathe` | Publik | A2 | — | Reduced-motion, kamera opsional |
+| `/settings` | Guest / User | A2 | Mode, tema, preferensi ROI | Dialog konfirmasi |
 
-**Aturan penjaga halaman:** tanpa mode (bukan Guest, tanpa sesi) → arahkan ke `/auth`. Mode ada tetapi belum ada assessment → `/dashboard` & `/coach` menampilkan *empty state* + CTA ke `/assessment`.
+### 4.2 Spesifikasi Teknis Pipeline rPPG (`apps/web/src/lib/rppg/` — milik A2)
+Alur matematis yang ringkas dan dapat dijelaskan ke juri dalam 2 menit:
+1. **Deteksi Wajah & ROI (`faceMesh.ts`):** `@mediapipe/tasks-vision` (`FaceLandmarker`) mendeteksi 468 titik wajah per frame (~30 fps). Dipilih 3 poligon kulit dengan pembuluh darah kapiler padat & bebas rambut/mata/mulut: **Dahi** (landmark `10, 67, 109, 338, 297, 151`), **Pipi Kiri**, dan **Pipi Kanan**.
+2. **Ekstraksi RGB & Normalisasi Pencahayaan (`posSignal.ts`):** Rata-rata spasial `(R, G, B)` dihitung dari ketiga ROI tiap frame (dapat memanfaatkan `@techstark/opencv-js` atau TypedArray buffer) bersama timestamp presisi `performance.now()`.
+3. **Algoritma POS (*Plane-Orthogonal-to-Skin*, Wang et al. 2017):**
+   - Pada jendela geser 1.6 detik, normalisasi tiap kanal terhadap rata-rata jendela (`Cn = C / mean(C)`).
+   - Proyeksikan ke dua sumbu ortogonal terhadap perubahan intensitas cahaya: `S1 = Gn - Bn`, `S2 = Gn + Bn - 2·Rn`.
+   - Gabungkan `h = S1 + (std(S1) / std(S2)) · S2` untuk memisahkan sinyal denyut nadi dari artefak gerak kepala & kedipan cahaya.
+4. **Resampling & Filter Bandpass:** Resampling interpolasi linear ke frekuensi seragam `30 Hz`, *detrending*, lalu terapkan filter bandpass **0.7–3.5 Hz** (setara **42–210 BPM**).
+5. **Ekstraksi BPM, IBI & HRV (`hrvMetrics.ts`):**
+   - **BPM utama:** kombinasi deteksi puncak spektrum FFT (dengan interpolasi parabolik) dan rata-rata interval antar-puncak (*Inter-Beat Interval* / IBI).
+   - **Filter artefak IBI:** hanya terima interval 300–1500 ms dan buang outlier > ±20% dari median lokal.
+   - **HRV Time-Domain:**
+     - `SDNN` = standar deviasi seluruh IBI valid (ms).
+     - `RMSSD` = akar kuadrat rata-rata kuadrat selisih berurutan `(IBI[i+1] - IBI[i])` (ms) — indikator kuat tonus parasimpatetik (*vagal*).
+     - `pNN50` = persentase pasangan IBI berurutan dengan selisih > 50 ms.
+   - **Rasio Simpatetik/Parasimpatetik (`LF/HF`):** dari daya spektral IBI pada pita `LF (0.04–0.15 Hz)` dibanding `HF (0.15–0.40 Hz)` *(dicatat jujur di `model_card.md` sebagai estimasi jendela ultra-pendek 20–30 detik)*.
+   - **Signal Quality Index (`SQI 0–100`):** dihitung dari rasio energi puncak frekuensi dominan terhadap total energi pita jantung (*Spectral SNR*), kestabilan posisi landmark wajah, dan kecukupan kecerahan ROI.
+6. **Penanda Ketidakteraturan Ritme (`irregular_rhythm_flag`):** `true` jika koefisien variasi IBI atau lonjakan selisih antar-detak ekstrem meski SQI tinggi (≥ 70%) — ditampilkan sebagai pesan tenang *"Terdeteksi variasi jarak detak cukup tinggi; ulangi scan saat diam atau konsultasikan jika keluhan berlanjut"*, bukan diagnosis aritmia.
 
-### 4.2 Alur Utama
-```mermaid
-flowchart TD
-  A["Landing /"] -->|"Coba Demo"| B["Mode Guest"]
-  A -->|"Masuk / Daftar"| C["/auth"]
-  C --> D["Mode User"]
-  B --> E["/assessment"]
-  D --> E
-  E -->|"Isi Data Demo atau manual"| F["POST /ai/api/v1/analyze"]
-  F --> G["Simpan hasil: localStorage atau PostgreSQL"]
-  G --> H["/dashboard"]
-  H --> I["What-If Simulator -> /simulate"]
-  H --> J["/coach"]
-  J --> K["POST /ai/api/v1/generate-plan"]
-  K --> L["Rencana 7 hari + check-in + streak"]
-  L --> H
-  H --> M["/focus"]
-  H --> N["Export Kartu"]
-  H --> O["/settings"]
-```
-
-### 4.3 Alur Data: Analisis & Penyimpanan
+### 4.3 Alur Utama & Data
 ```mermaid
 sequenceDiagram
   participant U as Pengguna
-  participant W as Web (Next.js)
-  participant A as API (FastAPI)
+  participant B as Browser (PulseCam + Chart.js)
+  participant A as API (FastAPI ML + Gemini)
+  participant W as Web (Next.js Route Handlers)
   participant D as PostgreSQL
-  U->>W: Kirim assessment
-  W->>A: POST /ai/api/v1/analyze
-  A-->>W: persona, skor, risiko, radar, triggers
+  U->>B: Tatap kamera 20 dtk (atau pilih Demo Sinyal)
+  B->>B: MediaPipe Face Mesh + POS rPPG -> BPM, HRV, SQI
+  B->>A: POST /ai/api/v1/analyze (hanya angka biometrik)
+  A-->>B: profile, stress_score, sym/para %, risk, triggers
   alt Mode User
-    W->>D: POST /api/data/assessments (Route Handler, user_id dari sesi)
+    B->>W: POST /api/data/scans (user_id dari cookie sesi)
+    W->>D: Simpan ke tabel scans
   else Mode Guest
-    W->>W: simpan ke localStorage
+    B->>B: Simpan ke localStorage
   end
-  W-->>U: Redirect ke /dashboard
+  B-->>U: Redirect ke /dashboard
 ```
 
-### 4.4 Alur Terperinci per Skenario
+### 4.4 Alur Terperinci per Skenario & Jalur Error
 
-**Skenario 1 — Juri/Tamu (target < 30 detik)**
-1. Buka `/` → klik **Coba Demo** (mode Guest aktif).
-2. `/assessment?demo=1` → klik salah satu preset → form terisi → langkah 4 → **Kirim**.
-3. API menganalisis (< 1–2 detik) → hasil disimpan lokal → `/dashboard`.
-4. Geser slider What-If → skor berubah real-time.
-5. Buka `/coach` → rencana 7 hari muncul (Gemini atau fallback) → centang misi, isi check-in.
+**Skenario 1 — Juri/Tamu Tanpa Kamera (target < 30 detik)**
+1. Buka `/` → klik **Mulai Scan 20 Detik** (mode Guest aktif otomatis bila belum login).
+2. Di `/scan`, klik salah satu preset **Simulasi Sinyal Demo** (mis. *Mahasiswa Begadang — Fight-or-Flight*).
+3. Monitor `Chart.js` mengalirkan gelombang BVP sintetis secara live selama beberapa detik → otomatis memanggil `POST /ai/api/v1/analyze` → hasil disimpan ke `localStorage` → redirect ke `/dashboard`.
+4. Di `/dashboard`, geser slider What-If *"tidur +2 jam, RMSSD +15 ms"* → skor & keseimbangan Simpatetik/Parasimpatetik berubah real-time.
+5. Buka `/recovery` → **Aksi Seketika (3 menit)** & rencana 7 hari tampil → klik ke `/breathe`.
 
-**Skenario 2 — Pengguna Baru**
-1. `/auth` → Daftar → sesi dibuat (cookie) → `/assessment`.
-2. Isi manual 4 langkah → hasil tersimpan di PostgreSQL → `/dashboard`.
-3. `/coach` → rencana dibuat & disimpan → check-in harian (tanggal lokal).
+**Skenario 2 — Demo Panggung Live Kamera (Daya Ledak Juri)**
+1. Buka `/scan`, aktifkan tombol **Mode Proyektor** agar grafik `Chart.js` dan angka BPM membesar tajam.
+2. Juri duduk di depan laptop berkamera; indikator SQI mengonfirmasi wajah terkunci & pencahayaan cukup.
+3. Klik **Mulai Scan 20 Detik** → MediaPipe mengunci ROI dahi & pipi → gelombang nadi juri bergerak live di layar proyektor → detik ke-20 selesai, kamera dimatikan bersih (`track.stop()`), skor & profil otonom langsung tampil.
 
-**Skenario 3 — Pengguna Kembali**
-1. `/auth` → Masuk → `/dashboard` memuat assessment terbaru + logs.
-2. Check-in hari ini → streak diperbarui → Line Chart bertambah.
-3. "Ulangi Penilaian" → `/assessment` (prefill input terakhir) → assessment baru → rencana baru dibuat saat membuka `/coach` (rencana lama tetap tersimpan sebagai riwayat).
+**Skenario 3 — Pengguna Baru (Terdaftar)**
+1. `/auth` → Daftar → cookie sesi `ce_session` dibuat → `/scan`.
+2. Scan kamera 20 detik (isi konteks tidur & kafein) → hasil tersimpan di PostgreSQL → `/dashboard`.
+3. `/recovery` → rencana 7 hari dibuat & disimpan → check-in harian (tanggal lokal).
 
-**Skenario 4 — Hapus Data**
-`/settings` → "Hapus semua data saya" → dialog konfirmasi → (User) hapus `assessments` (cascade `detox_plans`) & `daily_logs`; (Guest) bersihkan kunci `detoxnet:v1:*` → kembali ke `/` dengan toast konfirmasi.
+**Skenario 4 — Pengguna Kembali & Scan Pagi**
+1. `/auth` → Masuk → `/dashboard` memuat scan terbaru + grafik tren BPM/RMSSD/Stress Score 14 hari.
+2. Klik **Scan Ulang** → `/scan` (prefill konteks tidur/kafein terakhir) → scan baru → `/recovery` membuat rencana baru (rencana lama tetap tersimpan sebagai riwayat).
 
-**Skenario 5 — Jalur Error**
+**Skenario 5 — Hapus Data & Privasi**
+`/settings` → "Hapus semua data saya" → dialog konfirmasi → (User) hapus `scans` (cascade `recovery_plans`) & `daily_logs`; (Guest) bersihkan kunci `cardiaedge:v1:*` → kembali ke `/` dengan toast konfirmasi.
+
+**Skenario 6 — Penanganan Error & Edge-Case**
 | Kejadian | Perilaku UI |
 | :--- | :--- |
-| API AI mati / timeout | Pesan "Mesin AI sedang sibuk" + **Coba lagi**; isian form tetap |
-| Gemini gagal/limit | Rencana fallback, lencana "Rencana standar" (bukan error) |
+| Izin kamera ditolak / webcam tidak ada | Pesan ramah + tombol 1-klik **"Gunakan Simulasi Sinyal Demo"** |
+| Pencahayaan terlalu redup / wajah bergerak (SQI < 45%) | Peringatan halus non-menghakimi (*"Tambah cahaya atau tahan posisi kepala sebentar"*) + opsi pakai demo |
+| API AI mati / timeout | Pesan "Mesin AI sedang sibuk" + tombol **Coba lagi** (hasil metrik scan tetap tersimpan di memori sementara) |
+| Gemini gagal / limit kuota | Tetap tampilkan protokol fallback (HTTP 200), lencana "Protokol standar" (bukan error) |
 | `422` validasi | Pesan di dekat field terkait |
 | `429` rate limit | "Terlalu banyak percobaan, coba lagi sebentar" |
-| Sesi kedaluwarsa (`401`) | Arahkan ke `/auth?next=...` + pesan |
-| `localStorage` ditolak | Banner "penyimpanan lokal tidak tersedia", fitur Guest dinonaktifkan secara anggun |
+| Sesi kedaluwarsa (`401`) | Arahkan ke `/auth?next=...` dengan pesan sesi berakhir |
+| `localStorage` ditolak | Banner "penyimpanan lokal tidak tersedia", fitur Guest tetap bisa melihat hasil sesi aktif tanpa simpan permanen |
 
-### 4.5 Algoritma Streak (`lib/streak.ts`, fungsi murni)
+### 4.5 Preset Sinyal Demo (`data/demoPresets.ts`, untuk tanpa webcam / uji cepat)
+| Preset | BPM | RMSSD (ms) | SDNN (ms) | pNN50 (%) | LF/HF | Tidur | Kafein | Konteks | Harapan |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Mahasiswa Begadang (Fight-or-Flight) | 96 | 18.5 | 26.0 | 4.0 | 3.8 | 4.5 | 3 | `Kurang Tidur` | High/Severe |
+| Pekerja Tertekan Deadline | 82 | 31.0 | 42.0 | 12.0 | 2.1 | 6.0 | 2 | `Kerja/Belajar` | Moderate |
+| Kondisi Rileks (Rest-and-Digest) | 64 | 58.0 | 72.0 | 34.0 | 0.8 | 8.0 | 0 | `Istirahat` | Low |
+
+Preset ini tidak hanya mengisi form, melainkan juga membangkitkan **gelombang BVP sintetis** (`demoSignals.ts`) sehingga grafik **Chart.js** tetap berdenyut live selama beberapa detik saat demo tanpa kamera!
+
+### 4.6 Algoritma Streak (`lib/streak.ts`, fungsi murni)
 ```text
 input : himpunan log_date (YYYY-MM-DD lokal), today (YYYY-MM-DD lokal)
 start : today jika ada log hari ini; selain itu kemarin jika ada log kemarin; selain itu streak = 0
 current = jumlah hari berurutan mundur dari start selama log_date ada
 longest = run berurutan terpanjang dalam seluruh log
 ```
-Wajib ada tes unit (log kosong, hanya hari ini, hanya kemarin, bolong 1 hari, lintas pergantian bulan).
-
-### 4.6 Preset Demo (`data/demoPresets.ts`, nilai awal)
-| Preset | daily | social | sleep | late | fomo | stress | notif | platform | Harapan |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Mahasiswa Begadang | 10.5 | 6.5 | 4.5 | 5 | 8 | 8 | 180 | TikTok | High/Severe |
-| Pekerja Sibuk | 8.0 | 3.0 | 6.5 | 2 | 5 | 6 | 120 | YouTube | Moderate |
-| Pengguna Seimbang | 3.5 | 1.5 | 7.5 | 0 | 3 | 3 | 40 | Instagram | Low |
-
-> Nilai di atas awal. Setelah model dilatih, preset boleh disesuaikan agar **representatif**, tetapi **ambang risiko tidak boleh disetel diam-diam** hanya agar preset lolos (lihat §5.4).
+Wajib ada tes unit (log kosong, hanya hari ini, hanya kemarin, bolong 1 hari, lintas bulan).
 
 ---
 
 ## 5. Rancangan AI Modeling (`ml/`) — milik A1
 
-### 5.1 Dataset & Pemetaan Kolom (LAKUKAN PERTAMA, Hari 1–2)
-- **Kandidat 1:** [Social Media Addiction & Mental Wellbeing Dataset (Kaggle)](https://www.kaggle.com/datasets/harpartapsingh13/social-media-addiction-and-mental-wellbeing-dataset)
-- **Kandidat 2:** [Social Media, Screen Time & Mental Health 2026 (Kaggle)](https://www.kaggle.com/datasets/uditjain13/social-media-screen-time-and-mental-health-2026)
-
-**Langkah wajib:**
-1. Unduh keduanya; cek **lisensi**, jumlah baris, distribusi, *missing values*, dan indikasi data sintetis (jika sintetis, catat jujur di `docs/model_card.md`).
-2. **Jangan menggabungkan secara horizontal** dua dataset dari responden berbeda. Pilih **satu dataset utama** yang paling lengkap menutup fitur inti (`daily_screen_time_hours`, `social_media_hours`, `sleep_hours`, `stress_level`, `primary_platform`), lalu isi `ml/column_mapping.md`:
-
-| Fitur form | Kolom dataset utama | Status (ada / proksi / sintesis berkorelasi) | Strategi |
-| :--- | :--- | :--- | :--- |
-| `daily_screen_time_hours` | … | … | … |
-| `social_media_hours` | … | … | … |
-| `sleep_hours` | … | … | … |
-| `late_night_scrolling` | … | … | … |
-| `fomo_score` | … | … | … |
-| `stress_level` | … | … | … |
-| `notifications_per_day` | … | … | … |
-| `primary_platform` | … | … | … |
-
-3. **Pendekatan hibrida** (jika ada kolom kosong): pertahankan kolom asli, **sintesis hanya kolom yang tidak ada** secara berkorelasi (mis. `late_night_scrolling` berkorelasi negatif dengan `sleep_hours`, positif dengan `social_media_hours`, + *Gaussian noise* terkontrol). Catat kolom asli vs sintesis.
-4. Pastikan `social_media_hours ≤ daily_screen_time_hours` di seluruh data latih dan ada sampel kategori `Gaming` (screen time tinggi, media sosial rendah).
-5. Dokumentasikan atribusi/lisensi dataset di README. Jangan commit CSV besar; simpan sampel kecil + cara unduh.
-6. Jika kedua dataset tidak mencukupi, jalankan **Strategi B** (sintetis penuh) secara transparan.
+### 5.1 Dataset HRV & Strategi Label (Hari 1–2)
+- **Kandidat Utama:** Dataset HRV Stres publik (mis. **SWELL-KW HRV Dataset** / **WESAD HRV Features Kaggle** yang memuat fitur `HR`, `RMSSD`, `SDNN`, `pNN50`, `LF_HF` serta kondisi label `no stress`, `time pressure`, `interruption`).
+- **Langkah Wajib:**
+  1. Unduh & audit dataset di `ml/column_mapping.md`: cek lisensi, distribusi tiap fitur, outlier fisiologis, dan kesesuaian skala dengan output rPPG kamera 20–30 detik.
+  2. Jika dataset publik tidak memuat konteks gaya hidup (`sleep_hours`, `caffeine_cups`, `activity_context`), lakukan **pendekatan hibrida**: pertahankan metrik HRV asli dari dataset, lalu sintesis kolom konteks secara berkorelasi berdasar literatur fisiologi (mis. `Kurang Tidur` berkorelasi dengan penurunan `RMSSD` & kenaikan `HR`) + noise terkontrol. Dokumentasikan jujur di `docs/model_card.md`.
+  3. **Strategi Label `stress_score` (0–100, bebas leakage):**
+     - **Strategi A (diutamakan):** turunkan skor stres kontinu 0–100 dari kolom kondisi label asli (`no stress` → rentang 10–30, `interruption` → 40–65, `time pressure` → 65–90, dikombinasikan dengan deviasi dari baseline subjek bila ada di dataset—**tanpa** memakai langsung rumus fitur input yang identik dengan fitur latih agar tidak terjadi R² palsu ≈ 0.99).
+     - **Strategi B (fallback):** indeks beban otonom berbasis literatur klinis HRV (Task Force ESC/NASPE; Shaffer & Ginsberg 2017) + noise terkontrol; Random Forest berperan sebagai *surrogate model* non-linier.
 
 ### 5.2 Fitur Input Model (8 fitur) & Rentang
 | Fitur | Tipe | Rentang | Catatan |
 | :--- | :--- | :--- | :--- |
-| `daily_screen_time_hours` | float | 0–18 | |
-| `social_media_hours` | float | 0–16 | **≤ daily** (UI, API, DB) |
-| `sleep_hours` | float | 2–12 | |
-| `late_night_scrolling` | int | 0–5 | 0 = tidak pernah … 5 = setiap malam |
-| `fomo_score` | int | 1–10 | |
-| `stress_level` | int | 1–10 | |
-| `notifications_per_day` | int | 10–300 | |
-| `primary_platform` | enum | `TikTok`, `Instagram`, `YouTube`, `X/Twitter`, `Gaming` | |
+| `heart_rate_bpm` | float | 40–180 | Denyut jantung per menit |
+| `rmssd_ms` | float | 5–150 | Root Mean Square of Successive Differences |
+| `sdnn_ms` | float | 8–180 | Standard Deviation of NN intervals |
+| `pnn50_pct` | float | 0–80 | Persentase selisih IBI > 50 ms |
+| `lf_hf_ratio` | float | 0.2–8.0 | Rasio daya Low/High Frequency |
+| `sleep_hours` | float | 2–12 | Durasi tidur malam terakhir |
+| `caffeine_cups` | int | 0–8 | Asupan kafein hari ini (cangkir kopi/teh pekat) |
+| `activity_context` | enum | `Istirahat`, `Kerja/Belajar`, `Setelah Kafein`, `Kurang Tidur`, `Pasca Olahraga` | Konteks saat pemindaian |
 
-### 5.3 Strategi Label `wellbeing_score` (jujur & bebas *data leakage*)
-- **Strategi A (diutamakan):** bentuk skor dari kolom *outcome* yang **bukan** bagian dari 8 fitur input (mis. *addiction score*, *life satisfaction*, *sleep quality*, skor kesehatan mental terpisah): normalisasi min-max + penggabungan berbobot, mis. `wellbeing = 100 × (0.5·mental_norm + 0.3·(1 − addiction_norm) + 0.2·sleep_quality_norm)`.
-  **Peringatan leakage:** jangan memakai fitur input (`stress_level`, `sleep_hours`, dll.) langsung di rumus target atau memakai kolom yang hanya turunan linear dari fitur input; hal itu menghasilkan R² palsu ≈ 0.99. Cek korelasi di `notebook.ipynb`.
-- **Strategi B (fallback):** **indeks komposit berbasis literatur** (rekomendasi tidur 7–9 jam, batas screen time) + *noise* terkontrol; RF sebagai *surrogate model*.
+### 5.3 Pipeline Model (Scikit-Learn)
+1. **Autonomic Profile Clustering** — `cluster_scaler.joblib` + `kmeans_profile.joblib`
+   - Input: **7 fitur numerik** (tanpa `activity_context`) distandarisasi (`StandardScaler`).
+   - `KMeans(n_clusters=4, random_state=42, n_init=10)`. Justifikasi k=4 via *elbow* + *silhouette* di `notebook.ipynb`.
+   - **Mapping profil berbasis centroid z-score** (greedy tanpa tumpang tindih), disimpan di `profile_map.json` beserta ringkasan & centroid skala asli:
 
-**Catatan kejujuran (README & `model_card.md`):** pada Strategi B/hibrida, model mempelajari pola non-linier dari data/indeks komposit, **bukan kebenaran klinis**. Jangan mengklaim akurasi klinis.
-
-### 5.4 Pipeline Model (Scikit-Learn)
-1. **Persona Clustering** — `cluster_scaler.joblib` + `kmeans_persona.joblib`
-   - Input: **7 fitur numerik** (tanpa `primary_platform`) distandarisasi; mencegah jarak Euclidean didominasi one-hot platform.
-   - `KMeans(n_clusters=4, random_state=42, n_init=10)`. Justifikasi k=4: kurva *elbow* + *silhouette* untuk k=2..8 di notebook; jika metrik menolak, jelaskan *trade-off*.
-   - **Mapping persona berdasarkan centroid z-score** (agar `notifications_per_day` tidak menenggelamkan `fomo_score`), greedy tanpa tumpang tindih, disimpan di `persona_map.json` beserta ringkasan dan centroid skala asli:
-
-| Urutan | Persona | Aturan (ruang z-score) |
+| Urutan | Profil Otonom | Aturan (ruang z-score) |
 | :--- | :--- | :--- |
-| 1 | **Late-Night Doomscroller** | `z(late_night_scrolling) − 0.5·z(sleep_hours)` tertinggi |
-| 2 | **Notification Chaser** | dari sisa: `z(notifications_per_day) + z(fomo_score)` tertinggi |
-| 3 | **Digital Overwhelmed** | dari sisa: `z(daily_screen_time_hours) + z(stress_level)` tertinggi |
-| 4 | **Mindful Navigator** | cluster sisanya (paling seimbang) |
+| 1 | **Fight-or-Flight Overload** | `z(heart_rate_bpm) + z(lf_hf_ratio) − z(rmssd_ms)` tertinggi |
+| 2 | **Exhausted & Depleted** | dari sisa: `−z(sleep_hours) − z(sdnn_ms)` tertinggi |
+| 3 | **Stimulated & Tense** | dari sisa: `z(caffeine_cups) + 0.5·z(heart_rate_bpm)` tertinggi |
+| 4 | **Rest-and-Digest Balanced** | cluster sisanya (variabilitas sehat, nadi tenang) |
 
-   Tambahkan `assert` bahwa keempat persona terpetakan ke empat cluster berbeda.
+   Tambahkan `assert` bahwa keempat profil terpetakan ke empat cluster berbeda.
 
-2. **Wellbeing Predictor** — `rf_preprocessor.joblib` + `rf_wellbeing.joblib`
-   - Input: **8 fitur** (7 numerik `StandardScaler` + `primary_platform` `OneHotEncoder(handle_unknown="ignore")`).
-   - `RandomForestRegressor(n_estimators=200, max_depth=10, min_samples_leaf=5, random_state=42)` (`min_samples_leaf=5` menjaga permukaan prediksi halus untuk simulator).
-   - **Evaluasi** → `metrics.json`: split 80/20 + 5-fold CV; **R², MAE**; baseline `LinearRegression`; permutation importance; silhouette; **`feature_ranges`** (min/max tiap fitur data latih).
+2. **Autonomic Stress Predictor** — `rf_preprocessor.joblib` + `rf_stress.joblib`
+   - Input: **8 fitur** (7 numerik `StandardScaler` + `activity_context` `OneHotEncoder(handle_unknown="ignore")`).
+   - `RandomForestRegressor(n_estimators=200, max_depth=10, min_samples_leaf=5, random_state=42)` (`min_samples_leaf=5` menjaga kurva What-If Simulator halus).
+   - **Evaluasi** → `metrics.json`: split 80/20 + 5-fold CV; **R², MAE**; baseline `LinearRegression`; permutation importance; silhouette; **`feature_ranges`**.
    - Skor dibulatkan 1 desimal, di-*clip* 0–100.
 3. **Sanity Check otomatis (akhir `train_model.py`):**
-   - **Monotonisitas:** memperbaiki kebiasaan secara nyata (screen time 10→5, tidur 5→7.5, late-night 4→1) menghasilkan `delta_score > 0`.
-   - **3 preset demo** menghasilkan level risiko sesuai harapan.
-   - Jika gagal: periksa data/label/fitur terlebih dahulu; **jangan** menyetel ambang diam-diam. Jika ambang tetap diubah, catat alasannya di `model_card.md`.
-4. **Risk Level (deterministik):** `Low ≥ 75`, `Moderate 55–74.9`, `High 35–54.9`, `Severe < 35`. **Override keselamatan:** `stress_level ≥ 9` **dan** `sleep_hours < 4.5` → minimal `High`. `show_professional_help = true` jika hasil `Severe` **atau** `stress_level ≥ 9`.
+   - Meningkatkan `rmssd_ms` (+20 ms), menurunkan `lf_hf_ratio` (-1.5), dan menambah tidur (5→7.5 jam) menurunkan `stress_score` (`delta_score < 0`).
+   - 3 preset demo menghasilkan tingkat risiko sesuai harapan.
+4. **Keseimbangan Simpatetik vs Parasimpatetik & Risk Level (deterministik di `ml_service.py`):**
+   - `sympathetic_pct = round(clip(100 * (0.65 * (lf_hf_ratio / (1 + lf_hf_ratio)) + 0.35 * (1 - min(rmssd_ms, 80) / 80)), 15, 85))`
+   - `parasympathetic_pct = 100 - sympathetic_pct`
+   - **Risk Level:** `Low < 30`, `Moderate 30–59.9`, `High 60–79.9`, `Severe ≥ 80`.
+   - **Konteks Olahraga:** bila `activity_context == "Pasca Olahraga"`, beri catatan bahwa peningkatan BPM adalah respons fisiologis wajar, jangan naikkan ke *Severe* hanya karena BPM tinggi.
+   - **Override keselamatan:** bila `activity_context != "Pasca Olahraga"` dan (`heart_rate_bpm ≥ 115` saat `Istirahat` **atau** (`rmssd_ms < 15` **dan** `sleep_hours < 4.5`)), minimal `High`. `show_professional_help = true` jika `Severe` **atau** (`activity_context != "Pasca Olahraga"` dan (`heart_rate_bpm ≥ 120` **atau** `heart_rate_bpm < 45`)).
 
-### 5.5 Radar Metrics (0–100, makin tinggi makin baik; dihitung di `ml_service.py`, bukan ML)
+### 5.4 Radar Otonom (0–100, makin tinggi makin bugar; dihitung di `ml_service.py`)
 ```text
-sleep_health     = 100 jika 7 ≤ sleep ≤ 9; selain itu max(0, 100 − 25 × jarak_ke_rentang_7_9)
-screen_control   = 100 × (1 − min(1, 0.6·daily/14 + 0.4·social/10))
-focus_stability  = 100 × (1 − min(1, 0.5·notif/200 + 0.5·fomo/10))
-mental_calm      = 100 × (1 − (0.6·(stress−1)/9 + 0.4·late_night/5))
+vagal_tone        = min(100, round(100 * (rmssd_ms / 70)))
+autonomic_balance = round(100 * (1 / (1 + lf_hf_ratio / 1.5)))
+cardiac_calm      = 100 jika 55 ≤ bpm ≤ 75; selain itu max(0, round(100 − 2.2 × jarak_ke_55_75))
+recovery_readiness= round(0.5 * min(100, 100 * sdnn_ms / 80) + 0.5 * (100 if 7 ≤ sleep ≤ 9 else max(0, 100 − 25 × jarak_ke_7_9)))
 ```
-Dibulatkan ke bilangan bulat. Konstanta boleh dituning, tetapi catat di `model_card.md`.
 
-### 5.6 Top Trigger Factors (maks 3, urut berdasarkan seberapa jauh melampaui ambang)
+### 5.5 Top Trigger Factors (maks 3, urut berdasarkan seberapa jauh melampaui ambang)
 | Kondisi | Teks |
 | :--- | :--- |
-| `late_night_scrolling ≥ 4` | "Sering scrolling larut malam" |
-| `sleep_hours < 7` | "Jam tidur di bawah rekomendasi 7 jam" |
-| `daily_screen_time_hours ≥ 8` | "Durasi layar harian sangat tinggi" |
-| `social_media_hours ≥ 4` | "Waktu media sosial melebihi 4 jam" |
-| `notifications_per_day ≥ 120` | "Notifikasi sangat sering mengganggu" |
-| `fomo_score ≥ 7` | "FOMO tinggi mendorong cek ponsel berulang" |
-| `stress_level ≥ 7` | "Tingkat stres tinggi" |
+| `lf_hf_ratio ≥ 2.5` | "Dominasi saraf simpatetik (mode Fight-or-Flight)" |
+| `rmssd_ms < 25` | "Variabilitas detak (RMSSD) rendah — tanda kelelahan pemulihan" |
+| `heart_rate_bpm ≥ 95` (non-olahraga) | "Denyut jantung istirahat tergolong tinggi" |
+| `sleep_hours < 6.5` | "Durasi tidur kurang menghambat pemulihan otonom" |
+| `caffeine_cups ≥ 3` | "Asupan kafein tinggi memicu stimulasi jantung" |
+| `sdnn_ms < 30` | "Daya adaptasi stres keseluruhan (SDNN) menurun" |
 
-Tidak ada kondisi terpenuhi → "Kebiasaan digitalmu relatif seimbang".
+Tidak ada kondisi terpenuhi → "Keseimbangan saraf otonommu tergolong stabil".
 
-### 5.7 Generative AI — AI Detox Coach (`llm_service.py`)
+### 5.6 Generative AI — AI Autonomic Recovery Coach (`llm_service.py`)
 - **Model:** env `GEMINI_MODEL` (default `gemini-2.5-flash`) via `google-genai`.
-- **Input prompt:** persona, `wellbeing_score`, `risk_level`, `primary_platform`, `top_triggers`, `late_night_scrolling`, `sleep_hours`.
-- **Aturan prompt:** Bahasa Indonesia; suportif & non-menghakimi; **tanpa diagnosis/klaim medis/saran obat**; aktivitas realistis untuk pelajar/mahasiswa; progres bertahap (hari 1 ringan → hari 7 konsolidasi); 5–45 menit; disesuaikan platform utama.
-- **Output:** JSON Array **tepat 7 objek** (`day` 1–7 unik, `title`, `description`, `offline_alternative`, `estimated_minutes`); validasi Pydantic; gagal → retry 1x → **fallback**.
-- **Fallback (`fallback_plans.py`):** 1 rencana berkualitas per persona (4 rencana), sedikit disesuaikan platform; `source: "fallback"`.
-- **Cache & rate limit:** cache in-memory berdasarkan hash input; 10 req/menit/IP.
-- **Keamanan prompt:** input yang masuk ke prompt hanya field terstruktur tervalidasi (bukan teks bebas pengguna), sehingga tidak ada celah *prompt injection* dari catatan check-in.
+- **Input terstruktur:** `profile_name`, `stress_score`, `sympathetic_pct`, `parasympathetic_pct`, `heart_rate_bpm`, `rmssd_ms`, `risk_level`, `top_triggers`, `activity_context`.
+- **Output JSON:**
+  - `immediate_action`: `{ title, technique, duration_minutes (3-5), steps: string[3..4], rationale }` — aksi instan yang bisa langsung dilakukan di kursi sekarang juga.
+  - `plan`: tepat **7 objek** harian (`day` 1–7 unik, `title`, `description`, `breathing_technique`, `estimated_minutes`).
+- Validasi Pydantic → gagal retry 1x → **fallback statis (`fallback_plans.py`)** per profil otonom (`source: "fallback"`, HTTP 200).
+- **Aturan prompt:** Bahasa Indonesia, hangat, **tanpa diagnosis penyakit jantung / saran obat**, realistis untuk pelajar & pekerja.
 
 ---
 
 ## 6. Desain Database (PostgreSQL 16 mandiri)
 
-Simpan di `docker/postgres/init.sql` (dieksekusi otomatis saat volume baru dibuat). Skrip **idempoten**. Catatan: `init.sql` hanya berjalan pada inisialisasi volume pertama; untuk mengulang dari nol di dev gunakan `docker compose down -v`.
+Simpan di `docker/postgres/init.sql` (idempoten). `init.sql` hanya berjalan saat inisialisasi volume pertama.
 
 ```sql
--- 1. USERS (auth buatan sendiri; password disimpan sebagai hash bcrypt)
+-- 1. USERS
 create table if not exists public.users (
   id uuid primary key default gen_random_uuid(),
   email text not null,
@@ -370,129 +345,135 @@ create table if not exists public.users (
 );
 create unique index if not exists users_email_lower_idx on public.users (lower(email));
 
--- 2. ASSESSMENTS (input + hasil AI)
-create table if not exists public.assessments (
+-- 2. SCANS (hanya angka biometrik & hasil AI — TANPA video/gambar wajah)
+create table if not exists public.scans (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete cascade,
-  daily_screen_time_hours numeric not null check (daily_screen_time_hours between 0 and 18),
-  social_media_hours numeric not null check (social_media_hours between 0 and 16),
+  scan_mode text not null default 'camera' check (scan_mode in ('camera','demo')),
+  heart_rate_bpm numeric not null check (heart_rate_bpm between 40 and 180),
+  rmssd_ms numeric not null check (rmssd_ms between 5 and 150),
+  sdnn_ms numeric not null check (sdnn_ms between 8 and 180),
+  pnn50_pct numeric not null check (pnn50_pct between 0 and 80),
+  lf_hf_ratio numeric not null check (lf_hf_ratio between 0.2 and 8.0),
+  signal_quality int not null check (signal_quality between 0 and 100),
+  irregular_rhythm_flag boolean not null default false,
   sleep_hours numeric not null check (sleep_hours between 2 and 12),
-  late_night_scrolling int not null check (late_night_scrolling between 0 and 5),
-  fomo_score int not null check (fomo_score between 1 and 10),
-  stress_level int not null check (stress_level between 1 and 10),
-  notifications_per_day int not null check (notifications_per_day between 10 and 300),
-  primary_platform text not null
-    check (primary_platform in ('TikTok','Instagram','YouTube','X/Twitter','Gaming')),
-  check (social_media_hours <= daily_screen_time_hours),
-  persona_id int not null,
-  persona_name text not null,
-  persona_summary text not null,
-  wellbeing_score numeric not null check (wellbeing_score between 0 and 100),
+  caffeine_cups int not null check (caffeine_cups between 0 and 8),
+  activity_context text not null
+    check (activity_context in ('Istirahat','Kerja/Belajar','Setelah Kafein','Kurang Tidur','Pasca Olahraga')),
+  profile_id int not null,
+  profile_name text not null,
+  profile_summary text not null,
+  stress_score numeric not null check (stress_score between 0 and 100),
+  sympathetic_pct int not null check (sympathetic_pct between 0 and 100),
+  parasympathetic_pct int not null check (parasympathetic_pct between 0 and 100),
   risk_level text not null check (risk_level in ('Low','Moderate','High','Severe')),
   radar_metrics jsonb not null default '{}'::jsonb,
   top_triggers jsonb not null default '[]'::jsonb,
   show_professional_help boolean not null default false,
   created_at timestamptz not null default now()
 );
-create index if not exists idx_assessments_user_created
-  on public.assessments (user_id, created_at desc);
+create index if not exists idx_scans_user_created
+  on public.scans (user_id, created_at desc);
 
--- 3. DETOX_PLANS (7 baris per assessment)
-create table if not exists public.detox_plans (
+-- 3. RECOVERY_PLANS (1 immediate_action + 7 baris harian per scan)
+create table if not exists public.recovery_plans (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete cascade,
-  assessment_id uuid not null references public.assessments(id) on delete cascade,
+  scan_id uuid not null references public.scans(id) on delete cascade,
+  immediate_action jsonb not null default '{}'::jsonb,
   day_number int not null check (day_number between 1 and 7),
   title text not null,
   description text not null,
-  offline_alternative text not null,
-  estimated_minutes int not null default 15 check (estimated_minutes between 1 and 120),
+  breathing_technique text not null,
+  estimated_minutes int not null default 10 check (estimated_minutes between 1 and 60),
   source text not null default 'gemini' check (source in ('gemini','fallback')),
   is_completed boolean not null default false,
   completed_at timestamptz,
   created_at timestamptz not null default now(),
-  unique (assessment_id, day_number)
+  unique (scan_id, day_number)
 );
 
--- 4. DAILY_LOGS (frontend mengirim tanggal LOKAL YYYY-MM-DD)
+-- 4. DAILY_LOGS (tanggal LOKAL YYYY-MM-DD)
 create table if not exists public.daily_logs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete cascade,
   log_date date not null,
-  actual_screen_time_hours numeric not null check (actual_screen_time_hours between 0 and 24),
+  morning_bpm numeric check (morning_bpm is null or (morning_bpm between 40 and 180)),
+  morning_rmssd numeric check (morning_rmssd is null or (morning_rmssd between 5 and 150)),
   mood_score int check (mood_score between 1 and 5),
+  sleep_hours numeric check (sleep_hours is null or (sleep_hours between 2 and 12)),
   notes text check (notes is null or char_length(notes) <= 500),
   created_at timestamptz not null default now(),
   unique (user_id, log_date)
 );
 ```
 
-**Catatan desain**
-- **Isolasi data** dijamin di lapisan aplikasi: semua query repository memfilter `user_id` dari sesi server + tes lintas user (lihat `AGENTS.md` §5.2). RLS PostgreSQL = opsional hardening.
-- **Streak** tidak disimpan; dihitung dari `daily_logs` (`lib/streak.ts`).
-- **Satu rencana per assessment** (`unique (assessment_id, day_number)`); assessment baru → rencana baru.
-- **Hapus data:** `delete from assessments where user_id=$1` (cascade ke `detox_plans`) + `delete from daily_logs where user_id=$1`. **Hapus akun:** `delete from users where id=$1` (cascade semua).
-
 ---
 
-## 7. Kontrak API
+## 7. Kontrak API & Tipe Bersama
 
-### 7.1 Format Error Standar (semua layanan)
+### 7.1 Format Error Standar
 ```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "Jam media sosial tidak boleh melebihi total screen time." } }
+{ "error": { "code": "VALIDATION_ERROR", "message": "Nilai RMSSD harus di antara 5 hingga 150 ms." } }
 ```
-Kode umum: `VALIDATION_ERROR` 422 · `RATE_LIMITED` 429 · `UNAUTHENTICATED` 401 · `INVALID_CREDENTIALS` 401 · `EMAIL_TAKEN` 409 · `NOT_FOUND` 404 · `MODEL_NOT_READY` 503 · `INTERNAL_ERROR` 500. Pesan dalam Bahasa Indonesia.
+Kode: `VALIDATION_ERROR` 422 · `RATE_LIMITED` 429 · `UNAUTHENTICATED` 401 · `INVALID_CREDENTIALS` 401 · `EMAIL_TAKEN` 409 · `NOT_FOUND` 404 · `MODEL_NOT_READY` 503 · `INTERNAL_ERROR` 500.
 
-### 7.2 FastAPI — AI Service (`/ai/*` di produksi; `http://localhost:8000` di dev) — milik A1
-`AnalysisInput`:
+### 7.2 FastAPI — AI Service (`/ai/*` di prod; `http://localhost:8000` di dev) — milik A1
+`ScanMetricsInput`:
 ```json
-{ "daily_screen_time_hours": 9.5, "social_media_hours": 5.0, "sleep_hours": 5.5,
-  "late_night_scrolling": 4, "fomo_score": 8, "stress_level": 7,
-  "notifications_per_day": 140, "primary_platform": "TikTok" }
+{
+  "heart_rate_bpm": 92.4, "rmssd_ms": 21.5, "sdnn_ms": 29.0, "pnn50_pct": 6.2,
+  "lf_hf_ratio": 3.4, "signal_quality": 86, "irregular_rhythm_flag": false,
+  "sleep_hours": 5.0, "caffeine_cups": 2, "activity_context": "Kurang Tidur"
+}
 ```
-Validasi: rentang §5.2, `social ≤ daily`, enum platform.
-
-**`GET /health`** → `{ "status":"ok", "models_loaded":true, "model_version":"2026-12-01", "llm_configured":true }`
-
-**`POST /api/v1/analyze`** — Request: `AnalysisInput`. Response 200:
+- **`GET /health`** → `{ "status":"ok", "models_loaded":true, "model_version":"2026-12-01", "llm_configured":true }`
+- **`POST /api/v1/analyze`** — Request: `ScanMetricsInput`. Response 200:
 ```json
-{ "persona_id": 1, "persona_name": "Late-Night Doomscroller",
-  "persona_summary": "Kebiasaan scrolling larut malam mengurangi durasi tidur dan meningkatkan kelelahan mental.",
-  "wellbeing_score": 44.5, "risk_level": "High",
-  "radar_metrics": { "sleep_health": 63, "screen_control": 21, "focus_stability": 25, "mental_calm": 42 },
-  "top_triggers": ["Sering scrolling larut malam","Jam tidur di bawah rekomendasi 7 jam","Durasi layar harian sangat tinggi"],
+{
+  "profile_id": 0,
+  "profile_name": "Fight-or-Flight Overload",
+  "profile_summary": "Sistem saraf simpatetik dominan dengan variabilitas detak rendah, menandakan tubuh sedang menahan beban stres tinggi.",
+  "stress_score": 74.2,
+  "sympathetic_pct": 76,
+  "parasympathetic_pct": 24,
+  "risk_level": "High",
+  "radar_metrics": { "vagal_tone": 31, "autonomic_balance": 31, "cardiac_calm": 62, "recovery_readiness": 43 },
+  "top_triggers": ["Dominasi saraf simpatetik (mode Fight-or-Flight)", "Variabilitas detak (RMSSD) rendah — tanda kelelahan pemulihan", "Durasi tidur kurang menghambat pemulihan otonom"],
   "show_professional_help": false,
-  "disclaimer": "Hasil ini adalah refleksi diri, bukan diagnosis medis." }
+  "disclaimer": "Hasil ini adalah skrining kebugaran berbasis rPPG kamera, bukan diagnosis medis."
+}
 ```
-> `persona_id` = indeks cluster internal; **UI memakai `persona_name`**. Nilai radar contoh hanya ilustrasi.
-
-**`POST /api/v1/simulate`** — hanya inferensi ML (tanpa LLM), target < 100 ms.
-Request: `{ "baseline": AnalysisInput, "modified": AnalysisInput }`. Response 200:
+- **`POST /api/v1/simulate`** — Request: `{ "baseline": ScanMetricsInput, "modified": ScanMetricsInput }`. Response 200 (< 100 ms):
 ```json
-{ "baseline": { "wellbeing_score": 44.5, "risk_level": "High", "persona_name": "Late-Night Doomscroller" },
-  "modified": { "wellbeing_score": 58.2, "risk_level": "Moderate", "persona_name": "Notification Chaser",
-                "radar_metrics": { "sleep_health": 100, "screen_control": 38, "focus_stability": 30, "mental_calm": 55 } },
-  "delta_score": 13.7, "risk_changed": true }
+{
+  "baseline": { "stress_score": 74.2, "risk_level": "High", "profile_name": "Fight-or-Flight Overload", "sympathetic_pct": 76 },
+  "modified": { "stress_score": 41.8, "risk_level": "Moderate", "profile_name": "Rest-and-Digest Balanced", "sympathetic_pct": 45,
+                "radar_metrics": { "vagal_tone": 64, "autonomic_balance": 58, "cardiac_calm": 95, "recovery_readiness": 79 } },
+  "delta_score": -32.4,
+  "risk_changed": true
+}
 ```
-
-**`POST /api/v1/generate-plan`** — Request:
+- **`POST /api/v1/generate-plan`** — Request: `{ "input": ScanMetricsInput, "analysis": { profile_name, stress_score, sympathetic_pct, risk_level, top_triggers } }`. Response 200:
 ```json
-{ "input": { "...AnalysisInput..." },
-  "analysis": { "persona_name": "Late-Night Doomscroller", "wellbeing_score": 44.5, "risk_level": "High",
-                "top_triggers": ["Sering scrolling larut malam","Jam tidur di bawah rekomendasi 7 jam"] } }
+{
+  "source": "gemini",
+  "immediate_action": {
+    "title": "Turunkan Ketegangan dalam 3 Menit",
+    "technique": "Cyclic Sighing",
+    "duration_minutes": 3,
+    "steps": ["Tarik napas melalui hidung hingga paru terasa hampir penuh.", "Tarik napas kedua singkat lewat hidung untuk mengisi ruang tersisa.", "Hembuskan perlahan lewat mulut dua kali lebih lama dari tarikan."],
+    "rationale": "Hembusan napas panjang merangsang saraf vagus untuk menurunkan dominasi simpatetik."
+  },
+  "plan": [
+    { "day": 1, "title": "Jeda Napas 3 Menit Sebelum Tidur", "description": "...", "breathing_technique": "Cyclic Sighing", "estimated_minutes": 5 }
+  ]
+}
 ```
-Response 200:
-```json
-{ "source": "gemini",
-  "plan": [ { "day": 1, "title": "Jam Malam Layar 30 Menit",
-              "description": "Mulai dengan menjauhkan ponsel 30 menit sebelum tidur agar otak punya waktu bersiap istirahat.",
-              "offline_alternative": "Baca buku fisik atau tulis 3 hal yang disyukuri hari ini.",
-              "estimated_minutes": 30 } ] }
-```
-`plan` = tepat 7 objek. `source` ∈ `"gemini" | "fallback"`. Gemini gagal → **tetap HTTP 200** dengan `source:"fallback"`.
 
 ### 7.3 Next.js Route Handlers — Auth & Data (`/api/*`) — milik A3
-Semua endpoint `/api/data/*` memerlukan cookie sesi (`dn_session`); tanpa sesi → `401 UNAUTHENTICATED`. `user_id` **selalu** dari sesi server.
+Cookie sesi: `ce_session` (`httpOnly`, `sameSite=lax`, `secure` di prod). `user_id` **selalu** dari sesi server.
 
 | Method & Path | Body / Query | Respons |
 | :--- | :--- | :--- |
@@ -500,72 +481,65 @@ Semua endpoint `/api/data/*` memerlukan cookie sesi (`dn_session`); tanpa sesi �
 | `POST /api/auth/login` | `{email, password}` | `200 {user}` + set cookie · `401 INVALID_CREDENTIALS` · `429` |
 | `POST /api/auth/logout` | — | `204` + hapus cookie |
 | `GET /api/auth/me` | — | `200 {user}` · `401` |
-| `POST /api/data/assessments` | `{input, result}` | `201 {assessment: StoredAssessment}` |
-| `GET /api/data/assessments/latest` | — | `200 {assessment \| null}` |
-| `GET /api/data/assessments` | `?limit=10` | `200 {assessments: StoredAssessment[]}` (riwayat) |
-| `POST /api/data/plans` | `{assessment_id, source, plan: PlanDay[7]}` | `201 {plan: StoredPlan}`; idempoten: bila sudah ada untuk assessment → `200` rencana yang ada |
-| `GET /api/data/plans` | `?assessment_id=` | `200 {plan: StoredPlan \| null}` |
+| `POST /api/data/scans` | `{scan_mode, input, result}` | `201 {scan: StoredScan}` |
+| `GET /api/data/scans/latest` | — | `200 {scan \| null}` |
+| `GET /api/data/scans` | `?limit=14` | `200 {scans: StoredScan[]}` |
+| `POST /api/data/plans` | `{scan_id, source, immediate_action, plan: PlanDay[7]}` | `201 {plan: StoredPlan}` (idempoten → `200`) |
+| `GET /api/data/plans` | `?scan_id=` | `200 {plan: StoredPlan \| null}` |
 | `PATCH /api/data/plans/{id}` | `{is_completed}` | `200 {day: StoredPlanDay}` |
-| `PUT /api/data/logs/{log_date}` | `{actual_screen_time_hours, mood_score?, notes?}` | `200 {log: DailyLog}` (upsert; `log_date` = tanggal lokal) |
+| `PUT /api/data/logs/{log_date}` | `{morning_bpm?, morning_rmssd?, mood_score?, sleep_hours?, notes?}` | `200 {log: DailyLog}` (upsert) |
 | `GET /api/data/logs` | — | `200 {logs: DailyLog[]}` (urut naik, maks 400) |
-| `DELETE /api/data/me/data` | — | `204` (hapus assessments, plans, logs) |
+| `DELETE /api/data/me/data` | — | `204` (hapus scans, plans, logs) |
 | `DELETE /api/data/me` | — | `204` + hapus cookie (hapus akun) |
-
-Catatan: hasil analisis (`result`) berasal dari klien; hanya memengaruhi data milik pengguna itu sendiri, sehingga diterima setelah divalidasi `zod` (rentang & enum).
 
 ### 7.4 Tipe TypeScript Bersama (`apps/web/src/lib/types.ts` & `constants.ts`)
 ```ts
 export type RiskLevel = "Low" | "Moderate" | "High" | "Severe";
-export type Platform = "TikTok" | "Instagram" | "YouTube" | "X/Twitter" | "Gaming";
+export type ActivityContext = "Istirahat" | "Kerja/Belajar" | "Setelah Kafein" | "Kurang Tidur" | "Pasca Olahraga";
+export type ScanMode = "camera" | "demo";
 export type UserMode = "guest" | "user";
 
-export interface AnalysisInput {
-  daily_screen_time_hours: number; social_media_hours: number; sleep_hours: number;
-  late_night_scrolling: number; fomo_score: number; stress_level: number;
-  notifications_per_day: number; primary_platform: Platform;
+export interface ScanMetricsInput {
+  heart_rate_bpm: number; rmssd_ms: number; sdnn_ms: number; pnn50_pct: number;
+  lf_hf_ratio: number; signal_quality: number; irregular_rhythm_flag: boolean;
+  sleep_hours: number; caffeine_cups: number; activity_context: ActivityContext;
 }
-export interface RadarMetrics { sleep_health: number; screen_control: number; focus_stability: number; mental_calm: number }
+export interface AutonomicRadar {
+  vagal_tone: number; autonomic_balance: number; cardiac_calm: number; recovery_readiness: number;
+}
 export interface AnalysisResult {
-  persona_id: number; persona_name: string; persona_summary: string; wellbeing_score: number;
-  risk_level: RiskLevel; radar_metrics: RadarMetrics; top_triggers: string[];
+  profile_id: number; profile_name: string; profile_summary: string;
+  stress_score: number; sympathetic_pct: number; parasympathetic_pct: number;
+  risk_level: RiskLevel; radar_metrics: AutonomicRadar; top_triggers: string[];
   show_professional_help: boolean; disclaimer: string;
 }
 export interface SimulateResponse {
-  baseline: { wellbeing_score: number; risk_level: RiskLevel; persona_name: string };
-  modified: { wellbeing_score: number; risk_level: RiskLevel; persona_name: string; radar_metrics: RadarMetrics };
+  baseline: { stress_score: number; risk_level: RiskLevel; profile_name: string; sympathetic_pct: number };
+  modified: { stress_score: number; risk_level: RiskLevel; profile_name: string; sympathetic_pct: number; radar_metrics: AutonomicRadar };
   delta_score: number; risk_changed: boolean;
 }
-export interface PlanDay { day: number; title: string; description: string; offline_alternative: string; estimated_minutes: number }
-export interface DetoxPlanResponse { source: "gemini" | "fallback"; plan: PlanDay[] }
-export interface StoredAssessment { id: string; created_at: string; input: AnalysisInput; result: AnalysisResult }
+export interface ImmediateAction {
+  title: string; technique: string; duration_minutes: number; steps: string[]; rationale: string;
+}
+export interface PlanDay {
+  day: number; title: string; description: string; breathing_technique: string; estimated_minutes: number;
+}
+export interface RecoveryPlanResponse { source: "gemini" | "fallback"; immediate_action: ImmediateAction; plan: PlanDay[] }
+export interface StoredScan { id: string; created_at: string; scan_mode: ScanMode; input: ScanMetricsInput; result: AnalysisResult }
 export interface StoredPlanDay extends PlanDay { id: string; is_completed: boolean; completed_at: string | null }
-export interface StoredPlan { assessment_id: string; source: "gemini" | "fallback"; days: StoredPlanDay[] }
-export interface DailyLog { log_date: string; actual_screen_time_hours: number; mood_score: number | null; notes: string | null }
+export interface StoredPlan { scan_id: string; source: "gemini" | "fallback"; immediate_action: ImmediateAction; days: StoredPlanDay[] }
+export interface DailyLog { log_date: string; morning_bpm: number | null; morning_rmssd: number | null; mood_score: number | null; sleep_hours: number | null; notes: string | null }
 export interface ApiError { error: { code: string; message: string } }
 
-// constants.ts — harus sama dengan feature_ranges data latih
 export const INPUT_RANGES = {
-  daily_screen_time_hours: { min: 0, max: 18, step: 0.5 },
-  social_media_hours:      { min: 0, max: 16, step: 0.5 },
-  sleep_hours:             { min: 2, max: 12, step: 0.5 },
-  late_night_scrolling:    { min: 0, max: 5,  step: 1 },
-  fomo_score:              { min: 1, max: 10, step: 1 },
-  stress_level:            { min: 1, max: 10, step: 1 },
-  notifications_per_day:   { min: 10, max: 300, step: 10 },
+  heart_rate_bpm: { min: 40, max: 180, step: 1 },
+  rmssd_ms:       { min: 5,  max: 150, step: 0.5 },
+  sdnn_ms:        { min: 8,  max: 180, step: 0.5 },
+  pnn50_pct:      { min: 0,  max: 80,  step: 0.5 },
+  lf_hf_ratio:    { min: 0.2, max: 8.0, step: 0.1 },
+  sleep_hours:    { min: 2,  max: 12,  step: 0.5 },
+  caffeine_cups:  { min: 0,  max: 8,   step: 1 },
 } as const;
-```
-Antarmuka penyimpanan:
-```ts
-export interface StorageAdapter {
-  saveAssessment(input: AnalysisInput, result: AnalysisResult): Promise<StoredAssessment>;
-  getLatestAssessment(): Promise<StoredAssessment | null>;
-  getPlan(assessmentId: string): Promise<StoredPlan | null>;
-  savePlan(assessmentId: string, res: DetoxPlanResponse): Promise<StoredPlan>;
-  setMissionCompleted(planDayId: string, done: boolean): Promise<StoredPlanDay>;
-  upsertLog(log: DailyLog): Promise<DailyLog>;
-  listLogs(): Promise<DailyLog[]>;
-  deleteAllData(): Promise<void>;
-}
 ```
 
 ---
@@ -640,7 +614,7 @@ volumes:
   }
 }
 ```
-Pastikan header `X-Forwarded-For` ditetapkan oleh Caddy (default-nya tidak mempercayai header dari klien) sehingga rate limiter FastAPI akurat.
+Pastikan header `X-Forwarded-For` diteruskan oleh Caddy agar rate limiter FastAPI akurat.
 
 ### 8.3 Dockerfile (acuan)
 **`apps/api/Dockerfile`**
@@ -683,173 +657,303 @@ EXPOSE 3000
 CMD ["node", "server.js"]
 ```
 
-### 8.4 Checklist Provisioning VPS
-1. Pilih VPS (≥ 2 GB RAM atau tambah swap 2 GB) dan **domain/subdomain**; arahkan A-record ke IP VPS **sejak awal** (propagasi DNS & penerbitan TLS butuh waktu).
-2. Buat user non-root, login SSH dengan key, nonaktifkan login password, aktifkan `ufw` (22/80/443).
-3. Pasang Docker Engine + Compose plugin; atur rotasi log (`max-size`).
-4. Clone repo, buat `.env` di server (nilai rahasia **tidak** di git), `docker compose up -d --build`.
-5. Verifikasi: `docker compose ps` (semua *healthy*), `https://DOMAIN/ai/health`, halaman utama, alur demo end-to-end.
-6. Jalankan `scripts/backup_db.sh` (`pg_dump`) sebelum deploy besar dan sebelum submit; simpan salinan di luar VPS.
-7. Prosedur update: `git pull && docker compose up -d --build`; rollback: checkout commit sebelumnya lalu ulangi.
+### 8.4 Checklist Provisioning VPS & Syarat HTTPS Webcam
+1. Pilih VPS (≥ 2 GB RAM atau tambah swap 2 GB) dan **domain/subdomain**; arahkan A-record ke IP VPS **sejak Step 1**.
+2. **Syarat Kritis Webcam:** Browser memblokir `navigator.mediaDevices.getUserMedia()` pada situs non-HTTPS selain `localhost`. Domain + sertifikat TLS Caddy **wajib aktif** sebelum pengujian kamera di staging/HP.
+3. Buat user non-root, login SSH dengan key, nonaktifkan login password, aktifkan `ufw` (22/80/443).
+4. Pasang Docker Engine + Compose plugin; atur rotasi log (`max-size`).
+5. Clone repo, buat `.env` di server (nilai rahasia **tidak** di git), `docker compose up -d --build`.
+6. Verifikasi: `docker compose ps` (semua *healthy*), `https://DOMAIN/ai/health`, halaman utama, dan izin kamera di laptop & HP.
+7. Jalankan `scripts/backup_db.sh` (`pg_dump`) sebelum deploy besar dan sebelum submit; simpan salinan di luar VPS.
 
 ---
 
-## 9. Dampak & Bukti (untuk penilaian juri & video)
-1. **Statistik bersumber (`data/sources.ts`):** 2–3 data valid (WHO kesehatan mental remaja, DataReportal/APJII durasi internet Indonesia, studi tidur & layar). Catat sumber, tahun, tautan; **verifikasi angka langsung dari sumber** sebelum dipakai.
-2. **Uji pengguna (8–10 orang, pelajar/mahasiswa):** tiap anggota menguji 3–4 responden pada alur Assessment → Dashboard → Coach, isi **SUS** (10 butir) + 2 pertanyaan terbuka. Rekap di `docs/user_testing.md`: skor SUS rata-rata (rumus SUS standar), 2–3 kutipan asli, perbaikan yang benar-benar diterapkan. Dapatkan persetujuan responden dan anonimkan data.
-3. **Model Card (`docs/model_card.md`):** sumber dataset (asli/hibrida/sintetis), asal label & mitigasi leakage, tabel centroid persona (skala asli), metrik (R², MAE, CV, silhouette, baseline), feature importance, rumus radar/risk, batasan (bukan diagnosis, sampel terbatas, bias budaya/usia).
-4. **Dampak SDG 3:** alur "kesadaran → pola → aksi → kebiasaan"; mendorong tidur cukup dan pengurangan stres digital.
+## 9. Dampak, Validasi Silang & Bukti (untuk Penilaian Juri)
+1. **Statistik bersumber (`data/sources.ts`):** 2–3 data terverifikasi (WHO penyakit kardiovaskular & stres kerja, Kemenkes RI tren hipertensi/stres, studi korelasi HRV & stres otonom). Wajib verifikasi angka & tautan sumber asli.
+2. **Validasi Silang BPM & Uji Pengguna (8–10 responden):**
+   - Uji akurasi *PulseCam* dibanding **Pulse Oximeter jari atau Smartwatch** saat duduk tenang dengan pencahayaan baik; catat **MAE (selisih rata-rata BPM)** secara jujur di `docs/user_testing.md`.
+   - Kumpulkan skor **SUS (System Usability Scale)** + 2 pertanyaan terbuka + perbaikan UI yang benar-benar diterapkan.
+3. **Model Card (`docs/model_card.md`):** sumber dataset HRV, formula POS rPPG & keterbatasan jendela 20 detik, metrik ML (R², MAE, CV, silhouette, baseline), rumus Simpatetik/Parasimpatetik & radar, batasan cahaya/warna kulit/gerakan, serta penegasan non-diagnosis.
+4. **Dampak SDG 3:** mendemokratisasi kesadaran kesehatan jantung & stres biologis (*0 rupiah hardware*) bagi mahasiswa & masyarakat luas.
 
 ---
 
-## 10. Roadmap Step-by-Step (24 Nov – 18 Des 2026)
+## 10. Panduan Kerja Paralel & Alur Pembuatan 3 Orang
 
-| Step & Jadwal | A1 (AI / Backend / Infra) | A2 (Frontend UI/UX) | A3 (Data / Auth / Integrasi) | Sync Point |
-| :--- | :--- | :--- | :--- | :--- |
-| **Step 0 — Kick-off**<br>*24 Nov* | Repo monorepo, `.gitignore`, `.env.example`, `docker-compose.yml` (db) + `Caddyfile` kerangka; unduh dataset; **putuskan VPS & domain** | Init Next.js + Tailwind + `next/font` + token `DESIGN.md` + dark mode class | `types.ts`, `constants.ts`, `mockApi.ts`, `date.ts`, `streak.ts` (+ tes unit) | **Sync 0 (24 Nov malam):** semua `git pull`; A2 & A3 bisa kerja paralel dengan mock |
-| **Step 1 — Pondasi**<br>*25–28 Nov* | Audit dataset → `column_mapping.md`; `train_model.py` + notebook; 6 artefak + sanity check lolos; **provision VPS + DNS** | Layout (Navbar adaptif, Footer), komponen UI (`Button`, `Card`, `RiskBadge`, `DisclaimerBanner`, `ProfessionalHelpCard`, `ScoreGauge`), `data/*`, **Landing + Hero parallax** | `docker/postgres/init.sql`, `server/db.ts`, `session.ts`, repository, Route Handlers auth, `/auth`, `storage.ts` (guest+remote), `api.ts` | **Sync 1 (28 Nov malam):** merge ke `main`; model siap, Landing & Auth/Storage jalan |
-| **Step 2 — MVP inti**<br>*29 Nov–3 Des* | FastAPI (`ml_service`, `llm_service`, `fallback_plans`, rate limit, cache), `pytest`, `Dockerfile` api | `/assessment` 4 langkah + 3 preset + validasi | Route Handlers data (`assessments`, `plans`, `logs`), `/dashboard` (Persona, Gauge, Radar, Triggers, Line Chart), `/coach` + check-in + streak | **Sync 2 (3 Des malam):** `USE_MOCK_API=false`; uji alur penuh lokal (Guest & User) |
-| **Step 3 — Staging VPS & Privasi**<br>*4–7 Des* | `Dockerfile` web, compose penuh, Caddy + TLS, deploy staging VPS, uji `X-Forwarded-For`, backup script | `/settings` (UI + dialog hapus), audit responsif 360/1280, state loading/empty/error | Tes isolasi user A vs B, `DELETE /me/data` & `/me`, integrasi staging tanpa error | **Sync 3 (7 Des malam):** URL staging publik hidup; dites dari HP masing-masing |
-| **Step 4 — Nilai Plus & Model Card**<br>*8–12 Des* | `model_card.md`, uji edge-case & Gemini mati | `/focus`, Export Kartu, poles visual & kontras | What-If Simulator (clamp+debounce+abort), audit aksesibilitas dashboard/coach | **Sync 4 (12 Des malam — Feature Freeze):** semua fitur selesai & ter-deploy |
-| **Step 5 — Uji Pengguna & Perbaikan**<br>*13–15 Des* | Rekrut 3 penguji; perbaiki API/ML/prompt | Rekrut 3 penguji; perbaiki UI/UX/kontras | Rekrut 3–4 penguji; kompilasi SUS → `user_testing.md` | **Sync 5 (15 Des malam):** bug beres, SUS terdokumentasi |
-| **Step 6 — Final & Submit**<br>*16–18 Des* | Bagian arsitektur & metodologi di README; audit git history (tanpa rahasia); backup DB; pastikan TLS valid | **Video Demo** (Google Drive, akses viewer aktif) | E2E final (3 preset < 30 dtk, Gemini gagal, VPS restart), lengkapi README, cek checklist §14 | **Submit 17 Des malam** (buffer 24 jam) + latihan Q&A 30 menit |
+Agar **Anggota 1 (A1)**, **Anggota 2 (A2)**, dan **Anggota 3 (A3)** bisa bekerja bersamaan tanpa saling menunggu dan tanpa *merge conflict*, ikuti alur paralel berbasis kontrak (`types.ts` + `mockApi.ts`) berikut ini.
 
-**Aturan Feature Freeze:** setelah Sync 4, hanya perbaikan bug dan poles; tidak ada fitur baru.
+### 10.1 Diagram Alur Kerja Paralel (Sync 0 → Submit)
+```mermaid
+flowchart TB
+  S0["SYNC 0 (25 Nov malam): Repo bersih, types.ts & constants.ts terkunci, mockApi aktif"]
+  S0 --> A1_1["A1: Audit Dataset HRV + Training ML (6 artefak)"]
+  S0 --> A2_1["A2: Design System + Landing + rPPG Engine (lib/rppg)"]
+  S0 --> A3_1["A3: PostgreSQL init.sql + Auth + StorageAdapter"]
 
----
+  A1_1 --> S1["SYNC 1 (29 Nov malam): Model siap, rPPG lolos tes sinyal sintetis, Auth/Storage jalan"]
+  A2_1 --> S1
+  A3_1 --> S1
 
-## 11. Prompt Vibe Coding Step-by-Step (Per Anggota)
+  S1 --> A1_2["A1: FastAPI /analyze, /simulate, /generate-plan + pytest"]
+  S1 --> A2_2["A2: /scan (Face Mesh + Live Chart.js + Demo Sinyal)"]
+  S1 --> A3_2["A3: /api/data/* + /dashboard + /recovery + Streak"]
 
-> Awali **setiap sesi** dengan Template Pembuka (`AGENTS.md` §7.1), pastikan `git pull origin main` dan branch sesuai prefix peran. Akhiri tiap tugas dengan catatan handoff.
+  A1_2 --> S2["SYNC 2 (4 Des malam): Matikan MOCK_API -> Integrasi Penuh Lokal"]
+  A2_2 --> S2
+  A3_2 --> S2
 
-### Step 0 — Setup (24 Nov)
+  S2 --> A1_3["A1: Docker Compose penuh + Caddy HTTPS VPS"]
+  S2 --> A2_3["A2: /settings + /breathe (Biofeedback) + ExportCard"]
+  S2 --> A3_3["A3: Tes Isolasi DB + What-If Simulator"]
 
-**Prompt 0A `[A1 — Repo, Compose & Env]`**
-> "Baca `AGENTS.md` dan `rancangan.md` (§2, §8). Inisialisasi struktur monorepo sesuai `AGENTS.md` §4 (`ml/`, `apps/api/`, `apps/web/`, `docker/postgres/`, `docs/`, `scripts/`). Buat `.gitignore` (abaikan `.env`, `node_modules`, `.venv`, CSV besar di `ml/dataset/`, tetapi JANGAN abaikan `apps/api/app/models/*.joblib`), `.dockerignore`, `.env.example` memuat seluruh variabel `AGENTS.md` §8 (tanpa nilai rahasia), `docker-compose.yml` awal berisi layanan `db` + `docker-compose.dev.yml`, dan `Caddyfile` kerangka. Verifikasi: `docker compose up db` sehat dan `psql` bisa terhubung."
+  A1_3 --> S4["SYNC 4 (12 Des malam): FEATURE FREEZE di URL HTTPS Publik"]
+  A2_3 --> S4
+  A3_3 --> S4
 
-**Prompt 0B `[A2 — Next.js & Design Tokens]`**
-> "Baca `AGENTS.md` §5.1 & §6 dan `DESIGN.md` (seluruhnya). Di `apps/web`, inisialisasi Next.js (App Router, TypeScript strict, Tailwind, `output: 'standalone'`) dengan `lucide-react` dan `recharts`. Terapkan token `DESIGN.md` §2.5 di `globals.css` + mapping Tailwind (`bg-bg`, `text-ink`, dst.), font via `next/font` (Plus Jakarta Sans, Inter, Playfair Display italic, JetBrains Mono), dark mode berbasis class + skrip anti-*flash*, dan `prefers-reduced-motion`. Buat halaman placeholder untuk tiap route. Verifikasi: `npm run build` & `npm run lint` bersih."
+  S4 --> S5["Step 5-6 (13-18 Des): Validasi Silang BPM vs Oximeter, SUS, Video Demo, Submit"]
+```
 
-**Prompt 0C `[A3 — Kontrak, Mock, Tanggal & Streak]`**
-> "Baca `rancangan.md` §4.5, §6, §7. Buat di `apps/web/src/lib`: `types.ts` & `constants.ts` persis §7.4; `mockApi.ts` (respons realistis untuk 3 preset di §4.6 + simulate + plan 7 hari); `date.ts` (tanggal lokal `YYYY-MM-DD` tanpa UTC); `streak.ts` (fungsi murni §4.5) beserta tes unit (log kosong, hanya hari ini, hanya kemarin, bolong 1 hari, lintas bulan). Jangan menyentuh folder anggota lain."
+### 10.2 Buku Pegangan & Checklist Pengerjaan Per Anggota
 
-### Step 1 — Pondasi (25–28 Nov)
+> **Cara pakai:** Centang `- [x]` setiap butir yang sudah selesai & lolos verifikasi lokal sebelum push/PR ke `main`.
 
-**Prompt 1A `[A1 — Audit Dataset]`**
-> "Baca `rancangan.md` §5.1–5.3. Audit dataset Kaggle di `ml/dataset/` (baris, distribusi, nilai hilang, indikasi data sintetis, lisensi). Jangan *merge* horizontal; pilih 1 dataset utama dan isi `ml/column_mapping.md` (asli/proksi/sintesis berkorelasi). Rekomendasikan Strategi A (bebas leakage) atau B beserta alasan. Jangan menulis kode training dulu."
+#### A. Checklist Anggota 1 — *AI/ML HRV, Backend FastAPI & Infra/VPS*
+- **Folder milik A1:** `ml/**`, `apps/api/**`, `docs/model_card.md`, `docker-compose*.yml`, `Caddyfile`, `apps/web/Dockerfile`, `.dockerignore`, `scripts/**`.
+- **Cara kerja paralel:** A1 tidak perlu menyentuh UI Next.js. Pastikan JSON respons FastAPI persis §7.2 agar saat A3 mengubah `NEXT_PUBLIC_USE_MOCK_API=false` di Sync 2, integrasi langsung menyambung.
 
-**Prompt 1B `[A1 — Training Model]`**
-> "Sesuai `column_mapping.md` dan `rancangan.md` §5.4–5.5, buat `ml/requirements.txt` (pin versi `scikit-learn`, `numpy`, `joblib`, `pandas`) dan `ml/train_model.py`: (1) `cluster_scaler.joblib` + `kmeans_persona.joblib` pada 7 fitur numerik dengan mapping persona berbasis centroid z-score ke `persona_map.json` (+ assert 4 persona ↔ 4 cluster); (2) `rf_preprocessor.joblib` + `rf_wellbeing.joblib` (`min_samples_leaf=5`) pada 8 fitur dengan evaluasi (R², MAE, 5-fold CV, baseline LinearRegression, permutation importance, `feature_ranges`) ke `metrics.json`; (3) sanity check monotonisitas dan 3 preset. Ekspor 6 artefak ke `apps/api/app/models/`. Buat `ml/notebook.ipynb` (EDA, korelasi, elbow/silhouette, feature importance). Jangan menyetel ambang risiko diam-diam."
+**Step 0 — Kick-off & Repo (25 Nov)**
+- [ ] Rapikan struktur monorepo (`ml/`, `apps/api/`, `apps/web/`, `docker/postgres/`, `docs/`, `scripts/`).
+- [ ] Perbarui `.gitignore` (abaikan `.env`, `node_modules`, `.venv`, CSV besar; **jangan** abaikan `apps/api/app/models/*.joblib`) & `.dockerignore`.
+- [ ] Perbarui `.env.example` sesuai seluruh variabel `AGENTS.md` §8 (tanpa nilai rahasia).
+- [ ] Siapkan `docker-compose.yml` (layanan `db`), `docker-compose.dev.yml`, dan `Caddyfile` kerangka.
+- [ ] Verifikasi `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db` sehat dan bisa diakses `psql`.
+- [ ] Tentukan VPS + domain/subdomain dan arahkan DNS A-record sejak awal (propagasi TLS).
 
-**Prompt 1C `[A2 — Layout & Komponen UI]`**
-> "Baca `DESIGN.md` §2–4. Bangun `components/layout` (Navbar adaptif transparan→frosted, Footer berisi disclaimer + kredit foto + catatan kompetisi, `ThemeToggle`) dan `components/ui` (`Button`, `Card`, `RiskBadge` ikon+teks sesuai §2.2, `DisclaimerBanner`, `ProfessionalHelpCard`, `ScoreGauge` SVG buatan sendiri dengan `aria-label`, `Skeleton`, `Toast`). Buat `data/demoPresets.ts` (§4.6), `data/sources.ts` (kerangka, jangan isi angka tanpa sumber), `data/photoCredits.ts`. Semua warna dari CSS variables. Verifikasi kontras dan `npm run build`."
+**Step 1 — Dataset & Training ML HRV (26–29 Nov)**
+- [ ] Unduh dataset HRV stres (SWELL-KW / WESAD) ke `ml/dataset/` dan audit distribusinya di `ml/column_mapping.md`.
+- [ ] Tentukan strategi label `stress_score` bebas *data leakage* (Strategi A atau hibrida/B).
+- [ ] Buat `ml/requirements.txt` (pin versi `scikit-learn`, `numpy`, `joblib`, `pandas`) & `.python-version`.
+- [ ] Buat `ml/train_model.py` + `ml/notebook.ipynb`: `cluster_scaler.joblib` + `kmeans_profile.joblib` (7 fitur numerik → `profile_map.json` + assert 4 profil unik).
+- [ ] Latih `rf_preprocessor.joblib` + `rf_stress.joblib` (8 fitur, `min_samples_leaf=5`) dan simpan evaluasi + `feature_ranges` ke `metrics.json`.
+- [ ] Jalankan sanity check (naik `rmssd_ms` & tidur menurunkan `stress_score`; 3 preset lolos) dan ekspor **6 artefak** ke `apps/api/app/models/`.
 
-**Prompt 1D `[A2 — Landing Page & Hero Sinematik]`**
-> "Baca `DESIGN.md` §1 dan §5. Bangun `/`: hero full-bleed `sticky top-0 h-[100svh]` dengan crossfade 3–4 foto (WebP ≤ 250 KB, `priority` pada foto pertama), scrim tipis, tombol Jeda/Putar, parallax multi-plane yang hanya memakai `transform` (nonaktif di mobile & saat reduced-motion), lembaran bawah `relative z-10` berisi **Audit Ilmiah**, **Arketipe** (4 persona), Cara Kerja, CTA 'Coba Demo' (set mode Guest → `/assessment?demo=1`), serta warm-up `GET /health` non-blocking. Teks hero: 'Menyelami *kebiasaan layar,* menemukan *kejernihan hidup.*' dengan aksen Playfair Italic. Verifikasi di 360px & 1280px."
+**Step 2 — FastAPI AI Service (30 Nov–4 Des)**
+- [ ] Buat `apps/api/requirements.txt` (versi paket identik dengan `ml/requirements.txt`) dan `apps/api/Dockerfile`.
+- [ ] Bangun `ml_service.py` (load 6 artefak via `lifespan`; hitung `stress_score`, `sympathetic_pct`/`parasympathetic_pct`, `risk_level` + safety override + konteks olahraga, `radar_metrics`, `top_triggers`).
+- [ ] Bangun `llm_service.py` (Gemini structured JSON `immediate_action` + 7 hari, model dari `GEMINI_MODEL`, timeout 15 dtk, retry 1x, cache preset).
+- [ ] Bangun `fallback_plans.py` (4 protokol statis per profil otonom, `source: "fallback"` + HTTP 200).
+- [ ] Bangun `rate_limit.py` (`X-Forwarded-For`), CORS dari `CORS_ORIGINS`, dan format error standar §7.1.
+- [ ] Tulis `pytest` menyeluruh dan verifikasi endpoint `/health`, `/api/v1/analyze`, `/simulate`, `/generate-plan` dengan `curl`.
 
-**Prompt 1E `[A3 — PostgreSQL & Data Layer]`**
-> "Baca `rancangan.md` §6–7 dan `AGENTS.md` §5.2. Buat `docker/postgres/init.sql` persis §6 (idempoten). Di `apps/web/src/server`: `db.ts` (pg Pool dari `DATABASE_URL`), `session.ts` (JWT HS256 `jose`, cookie `dn_session` httpOnly/sameSite lax/secure di prod), `ratelimit.ts` (in-memory), dan repository `users`, `assessments`, `plans`, `logs` — **semua query terparameter dan menerima `userId` dari sesi**. Tulis tes yang membuktikan user A tidak bisa membaca/mengubah data user B. Verifikasi dengan `docker compose up db`."
+**Step 3 — Docker Penuh, Caddy HTTPS & Staging VPS (5–8 Des)**
+- [ ] Lengkapi `apps/web/Dockerfile` (multi-stage, `standalone`, non-root) & `docker-compose.yml` 4 layanan (`db`, `api`, `web`, `caddy`).
+- [ ] Uji `docker compose up --build` lokal dengan `SITE_ADDRESS=:80`.
+- [ ] Siapkan `scripts/backup_db.sh` (`pg_dump`) dan `scripts/deploy.sh`.
+- [ ] Provision VPS (user non-root, SSH key, `ufw` 22/80/443, rotasi log Docker) & deploy staging.
+- [ ] Verifikasi **HTTPS TLS aktif** (syarat mutlak izin webcam), `/ai/health` hijau, header `X-Forwarded-For` akurat, dan VPS tahan restart.
 
-**Prompt 1F `[A3 — Auth, Storage & API Client]`**
-> "Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, bcryptjs cost 12, pesan error generik saat login gagal, cek `Origin` & `Content-Type`, rate limit login). Bangun `/auth` (tab Masuk/Daftar + 'Lanjut sebagai Tamu', `?next=` hanya path internal). Bangun `lib/storage.ts` (`StorageAdapter` §7.4 dengan `guestStorage` berkunci `detoxnet:v1:*` dan `remoteStorage` yang memanggil `/api/data/*`), `useSession()`, dan `lib/api.ts` (FastAPI, `NEXT_PUBLIC_USE_MOCK_API`, `AbortController`). Verifikasi alur daftar→masuk→keluar dan mode Guest."
-
-### Step 2 — MVP Inti (29 Nov–3 Des)
-
-**Prompt 2A `[A1 — FastAPI & Gemini]`**
-> "Berdasarkan `rancangan.md` §5 dan §7.2, bangun `apps/api` dengan versi paket identik `ml/requirements.txt`, `.python-version`, `Dockerfile` (§8.3): `ml_service.py` (load 6 artefak via lifespan; skor, risk level + override, radar §5.5, triggers §5.6), `llm_service.py` (Gemini structured JSON, model dari env, validasi Pydantic 7 hari, timeout 15 dtk, retry 1x, cache), `fallback_plans.py` (4 rencana), `rate_limit.py` (`X-Forwarded-For`), format error standar, CORS dari env. Endpoint: `/health`, `/api/v1/analyze`, `/simulate`, `/generate-plan`. Tulis `pytest` (schema, ml_service, monotonisitas, 3 preset, fallback) dan verifikasi dengan `curl`."
-
-**Prompt 2B `[A2 — Multi-Step Assessment]`**
-> "Bangun `/assessment` (4 langkah §3 F3) memakai `lib/types.ts`, `INPUT_RANGES`, `lib/storage.ts`, `lib/api.ts`. Stepper berlabel teks, 3 preset 'Isi Data Demo' di atas form (sorot saat `?demo=1`), validasi `social ≤ daily` di client, simpan jawaban antar langkah, prefill dari assessment terakhir saat 'Ulangi Penilaian', state loading/error/retry tanpa kehilangan isian. Sukses → `storage.saveAssessment()` → redirect `/dashboard`. Penuhi acceptance criteria F3."
-
-**Prompt 2C `[A3 — Dashboard]`**
-> "Bangun `/dashboard` (acceptance F5): Kartu Persona, `ScoreGauge` (dari A2), Radar Chart & Line Chart Recharts (warna dari CSS variables, alternatif `sr-only`), Top Triggers, `RiskBadge`, `DisclaimerBanner`, `ProfessionalHelpCard` bila `show_professional_help`, tombol 'Ulangi Penilaian'. Tangani skeleton/empty/error. Data via `useSession()` + `storage`."
-
-**Prompt 2D `[A3 — AI Detox Coach & Check-in]`**
-> "Bangun `/coach` (acceptance F6–F7): ambil plan untuk assessment terbaru; bila belum ada panggil `api.generatePlan()` **sekali**, simpan via `storage.savePlan()`; tampilkan lencana sumber, checklist 7 hari persisten, form check-in dengan tanggal lokal (`lib/date.ts`), kalkulasi streak (`lib/streak.ts`) dengan pesan suportif tanpa *shaming*. Fallback harus tampil mulus."
-
-### Step 3 — Staging VPS & Privasi (4–7 Des)
-
-**Prompt 3A `[A1 — Compose Penuh, Caddy & Deploy Staging]`**
-> "Baca `rancangan.md` §8. Lengkapi `apps/web/Dockerfile` (multi-stage, standalone, non-root), `docker-compose.yml` penuh (db, api, web, caddy), `Caddyfile` (`/ai/*` → api, `/*` → web), dan `scripts/backup_db.sh` + `scripts/deploy.sh`. Uji lokal `docker compose up --build` dengan `SITE_ADDRESS=:80`. Deploy ke VPS sesuai checklist §8.4, verifikasi TLS, `/ai/health`, header `X-Forwarded-For`, dan restart otomatis (`docker compose restart`, reboot VPS). Tulis panduan env di README."
-
-**Prompt 3B `[A2 — Settings & Audit Responsif]`**
-> "Bangun `/settings`: toggle Mode Malam, info Guest (banner data lokal) atau akun, tombol 'Hapus semua data saya' + dialog konfirmasi (`storage.deleteAllData()`), 'Hapus akun' untuk User. Audit responsif 360/1280 untuk Landing & Assessment dan rapikan loading/empty/error state."
-
-**Prompt 3C `[A3 — Isolasi, Hapus Data & Integrasi Staging]`**
-> "Implement `DELETE /api/data/me/data` dan `/api/data/me`; lengkapi tes isolasi lintas user untuk semua endpoint data; uji `daily_logs` upsert pada pergantian hari lokal. Uji seluruh alur di URL staging (Guest & User) dan laporkan bug lintas folder sebagai handoff."
-
-### Step 4 — Nilai Plus (8–12 Des)
-
-**Prompt 4A `[A1 — Model Card]`**
-> "Tulis `docs/model_card.md` dari hasil nyata `metrics.json`, `persona_map.json`, `column_mapping.md`: sumber dataset jujur, strategi label & mitigasi leakage, tabel centroid skala asli, metrik (R², MAE, CV, baseline, silhouette, importance), rumus radar/risk, rentang data latih, batasan. Uji edge-case (input batas rentang) dan skenario Gemini mati."
-
-**Prompt 4B `[A2 — Focus Timer & Export Kartu]`**
-> "Bangun `/focus` (F10: timestamp-based timer 25/5, pengingat 20-20-20, brown noise Web Audio default mati dengan slider volume) dan komponen `ExportPersonaCard` (F11: cetak via `window.print()` + stylesheet cetak; PNG opsional via `html-to-image`) untuk dipasang di `/dashboard` (koordinasikan titik pemasangan ke A3)."
-
-**Prompt 4C `[A3 — What-If Simulator]`**
-> "Tambahkan What-If Simulator di `/dashboard` (acceptance F9): 5 slider dari `INPUT_RANGES`, auto-clamping `social ≤ daily`, debounce 250 ms + `AbortController`, tampilkan skor baru, `delta_score`, perubahan risiko/persona (`aria-live`), tombol Reset, pertahankan hasil valid terakhir saat error."
-
-### Step 5–6 — Uji, Dokumentasi & Final
-
-**Prompt 5 `[A3 + Tim — Rekap User Testing]`**
-> "Susun `docs/user_testing.md` dari 8–10 responden: skor SUS rata-rata (rumus standar), 2–3 kutipan asli (anonim), daftar perbaikan nyata yang diterapkan."
-
-**Prompt 6 `[Bersama — Audit Akhir & README Juri]`**
-> "Audit repo: (1) `npm run build`, `npm run lint`, `pytest` hijau; (2) responsif 360px, kontras aman, reduced-motion; (3) Gemini gagal → fallback HTTP 200; (4) tidak ada rahasia di repo/git history; (5) `docker compose up` dari nol berjalan. Tulis `README.md` untuk juri: masalah, arsitektur (diagram Mermaid §2.1), instalasi lokal & produksi, metodologi ML jujur (rujuk `model_card.md`), hasil SUS, disclaimer etika, atribusi dataset & foto, serta jalur demo < 30 detik."
+**Step 4–6 — Model Card, Uji & Final (9–18 Des)**
+- [ ] Tulis `docs/model_card.md` berdasarkan hasil nyata `metrics.json`, `profile_map.json`, dan formula POS rPPG.
+- [ ] Uji *edge-case* batas rentang input API & skenario Gemini mati (fallback HTTP 200).
+- [ ] Rekrut 3 penguji untuk validasi silang BPM & SUS bersama tim.
+- [ ] Lengkapi bagian arsitektur, rPPG/ML, dan panduan deploy di `README.md`.
+- [ ] Audit git history (nol rahasia/kunci), jalankan backup DB final sebelum submit, dan cek TLS masih valid.
 
 ---
 
-## 12. Skrip Demo Juri & Video
+#### B. Checklist Anggota 2 — *UI/UX, Edge rPPG Engine & Studio Biofeedback*
+- **Folder milik A2:** `DESIGN.md`, `apps/web/src/lib/rppg/**`, `apps/web/src/app/{page.tsx,scan,breathe,settings}`, `components/{layout,ui,scanner,export}/**`, `src/data/**`, `app/globals.css`, `tailwind.config.*`, `public/**`.
+- **Cara kerja paralel:** Di Step 1–2, A2 memakai `NEXT_PUBLIC_USE_MOCK_API=true` (`mockApi.ts`) dan `guestStorage`, sehingga halaman `/scan` sudah bisa dites penuh end-to-end tanpa menunggu FastAPI A1!
 
-**Jalur uji cepat juri (< 30 detik):** Buka tautan → **Coba Demo** → klik preset **Mahasiswa Begadang** → Kirim → lihat Dashboard → geser slider "tidur +1 jam" → buka **Coach**.
+**Step 0 — Design Tokens & Dependensi rPPG (25 Nov)**
+- [ ] Terapkan token warna `DESIGN.md` §2.5 di `globals.css` (Kertas Udang + Obsidian Deep, kunci tema `cardiaedge:v1:theme`, skrip anti-FOUC).
+- [ ] Pasang font via `next/font` (`Plus Jakarta Sans`, `Inter`, `Playfair Display` italic, `JetBrains Mono` dengan `tabular-nums`).
+- [ ] Pasang dependensi `@mediapipe/tasks-vision`, `@techstark/opencv-js`, `chart.js`, `lucide-react`.
+- [ ] Buat halaman placeholder untuk `/`, `/auth`, `/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`.
+- [ ] Verifikasi `npm run build` & `npm run lint` bersih.
 
-**Alur Video Demo (target 3–5 menit):**
-1. **Masalah (20 dtk):** screen time tinggi tanpa arah → Hero.
-2. **Assessment + AI (45 dtk):** preset demo, hasil persona & skor.
-3. **Dashboard & Simulator (60 dtk):** radar, triggers, slider real-time, perubahan risiko.
-4. **AI Detox Coach (45 dtk):** rencana 7 hari, check-in, streak.
-5. **Etika & Privasi (20 dtk):** disclaimer, kartu bantuan profesional, mode Guest, hapus data.
-6. **Bukti (30 dtk):** skor SUS & kutipan penguji, metrik model jujur.
-7. **Dampak SDG 3 & penutup (20 dtk).**
+**Step 1 — UI Fondasi, Landing Page & rPPG DSP Engine (26–29 Nov)**
+- [ ] Bangun `components/layout` (`Navbar` adaptif transparan→frosted, `Footer` berisi disclaimer non-diagnosis + jaminan *Zero-Video-Upload* + kredit foto, `ThemeToggle`).
+- [ ] Bangun `components/ui` (`Button`, `Card`, `RiskBadge` ikon+teks, `StressGauge` SVG, `AutonomicBalanceBar`, `DisclaimerBanner`, `ProfessionalHelpCard`, `Skeleton`, `Toast`) — **tanpa hex hardcode**.
+- [ ] Siapkan `src/data/{demoPresets,sources,photoCredits}.ts` (semua statistik bersumber terverifikasi) & foto hero WebP ≤ 250 KB.
+- [ ] Bangun Landing `/` (`sticky top-0 h-[100svh]`, crossfade + tombol Jeda, `prefers-reduced-motion`, Audit Ilmiah, 4 Arketipe Otonom, Cara Kerja rPPG, warm-up `GET /health`).
+- [ ] Bangun `lib/rppg/faceMesh.ts` (`FaceLandmarker` mengunci ROI dahi & kedua pipi).
+- [ ] Bangun `lib/rppg/posSignal.ts` (ekstraksi RGB + POS algorithm + resampling 30 Hz + bandpass 0.7–3.5 Hz).
+- [ ] Bangun `lib/rppg/hrvMetrics.ts` (FFT + IBI + artifact rejection → `BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, `irregular_rhythm_flag`) & `demoSignals.ts`.
+- [ ] Tulis tes unit `posSignal.ts` & `hrvMetrics.ts` dan pastikan sinyal sintetis 60 BPM & 90 BPM terbaca dengan galat < 2 BPM.
+
+**Step 2 — Halaman `/scan` & Live Chart.js Monitor (30 Nov–4 Des)**
+- [ ] Bangun `PulseCamViewport` (video mirror, overlay ROI `--primary`, cincin progres 20 dtk, badge SQI & pesan cahaya/gerak).
+- [ ] Bangun `LivePulseChart` memakai `Chart.js` (mutasi buffer langsung tanpa re-render React 30fps + tombol **Mode Proyektor**).
+- [ ] Bangun `/scan` lengkap: pre-check konteks (`sleep_hours`, `caffeine_cups`, `activity_context`), 3 tombol **Simulasi Sinyal Demo**, penanganan izin kamera ditolak, dan cleanup `track.stop()` wajib saat selesai/pindah halaman.
+- [ ] Hubungkan selesai scan → `api.analyze()` → `storage.saveScan()` → redirect `/dashboard`.
+
+**Step 3 — Settings & Audit Responsif (5–8 Des)**
+- [ ] Bangun `/settings` (toggle Mode Malam, toggle tampilkan overlay ROI Face Mesh, info Guest/Akun, dialog konfirmasi "Hapus semua data saya" & "Hapus akun").
+- [ ] Audit responsif di viewport `360px` & `1280px` untuk `/`, `/scan`, `/settings` dan tes izin kamera langsung di staging HTTPS (HP & laptop).
+
+**Step 4–6 — Studio Napas, Export Kartu & Video Demo (9–18 Des)**
+- [ ] Bangun `/breathe` (`BreathingPacer` berbasis timestamp untuk *Cyclic Sighing*, *Box 4-4-4-4*, *4-7-8*, `prefers-reduced-motion`, suara Web Audio default mati + volume, toggle opsional **Pantau Nadi Live**).
+- [ ] Bangun `ExportCard` (`window.print()` rapi + opsional PNG `html-to-image`) dan koordinasikan pemasangannya di `/dashboard` bersama A3.
+- [ ] Rekrut 3 penguji, poles UX kamera/cahaya, dan rekam **Video Demo** (unggah ke Google Drive, akses *viewer* aktif).
 
 ---
 
-## 13. Risk Register
+#### C. Checklist Anggota 3 — *Database PostgreSQL, Auth, StorageAdapter, Dashboard & Recovery*
+- **Folder milik A3:** `docker/postgres/**`, `apps/web/src/server/**`, `apps/web/src/app/api/**`, `apps/web/src/lib/{types,constants,mockApi,api,storage,date,streak}.ts`, `apps/web/src/app/{auth,dashboard,recovery}/**`, `components/{charts,dashboard,recovery}/**`, `docs/user_testing.md`.
+- **Cara kerja paralel:** Sebelum `StressGauge`/`RiskBadge` dari A2 selesai di merge, A3 memakai placeholder sederhana atau menunggu **Sync 1** saat komponen dasar A2 sudah masuk `main`.
+
+**Step 0 — Kontrak Tipe, Mock API, Tanggal & Streak (25 Nov)**
+- [ ] Buat `apps/web/src/lib/types.ts` & `constants.ts` persis `rancangan.md` §7.4 (**kunci kontrak untuk A1 & A2**).
+- [ ] Buat `apps/web/src/lib/mockApi.ts` (respons realistis untuk 3 preset §4.5, `simulate`, dan `generatePlan`).
+- [ ] Buat `apps/web/src/lib/date.ts` (tanggal lokal `YYYY-MM-DD` tanpa konversi UTC).
+- [ ] Buat `apps/web/src/lib/streak.ts` (fungsi murni §4.6) + tes unit (log kosong, hari ini, kemarin, bolong 1 hari, lintas bulan).
+
+**Step 1 — Skema PostgreSQL, Auth & StorageAdapter (26–29 Nov)**
+- [ ] Buat `docker/postgres/init.sql` persis `rancangan.md` §6 (idempoten, uji dijalankan ulang pada `docker compose up db`).
+- [ ] Bangun `server/db.ts` (`pg` Pool tunggal), `server/session.ts` (JWT HS256 `jose`, cookie `ce_session`), dan `server/ratelimit.ts`.
+- [ ] Bangun repository (`users`, `scans`, `plans`, `logs`) dengan **SQL terparameter `$1, $2`** dan selalu memfilter `userId` dari sesi server.
+- [ ] Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, `bcryptjs` cost 12, cek `Origin` & `Content-Type`, rate limit login, pesan error generik).
+- [ ] Bangun halaman `/auth` (tab Masuk/Daftar + tombol "Lanjut sebagai Tamu", validasi `?next=` path internal saja).
+- [ ] Bangun `lib/storage.ts` (`guestStorage` kunci `cardiaedge:v1:*` & `remoteStorage`), `useSession()`, dan `lib/api.ts` (`NEXT_PUBLIC_USE_MOCK_API`, `AbortController`).
+
+**Step 2 — Route Data, Dashboard & Recovery Coach (30 Nov–4 Des)**
+- [ ] Bangun Route Handlers `/api/data/scans`, `/api/data/scans/latest`, `/api/data/plans`, `/api/data/plans/{id}`, `/api/data/logs`, `/api/data/logs/{log_date}`.
+- [ ] Bangun `/dashboard`: Kartu Profil Otonom, pasang `StressGauge`, `AutonomicBalanceBar`, `RiskBadge`, `DisclaimerBanner`, `ProfessionalHelpCard` (dari A2), Grid Metrik HRV (`BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, badge ritme tidak biasa), Radar Otonom & Grafik Tren 14 Hari (`Chart.js` + tabel `sr-only`), tombol "Scan Ulang", dan skeleton/empty/error state.
+- [ ] Bangun `/recovery`: panggil `api.generatePlan()` **sekali** bila plan belum ada, tampilkan **Kartu Aksi Seketika** (tombol ke `/breathe`), lencana sumber (`AI` / `Protokol standar`), checklist 7 hari persisten, form check-in harian tanggal lokal, dan streak tanpa shaming.
+- [ ] Di **Sync 2**, ubah `NEXT_PUBLIC_USE_MOCK_API=false` dan uji alur penuh lokal (Guest & User).
+
+**Step 3 — Privasi Hapus Data & Tes Isolasi (5–8 Des)**
+- [ ] Implementasikan `DELETE /api/data/me/data` & `DELETE /api/data/me`.
+- [ ] Tulis dan jalankan tes isolasi data lintas akun (user A tidak bisa membaca/mengubah/menghapus scan, plan, atau log milik user B).
+- [ ] Uji seluruh alur Guest & User di URL staging **HTTPS** dan catat bug lintas folder sebagai handoff.
+
+**Step 4–6 — What-If Simulator, Validasi Silang & Final (9–18 Des)**
+- [ ] Bangun What-If Recovery Simulator di `/dashboard` (slider `sleep_hours`, `caffeine_cups`, target `rmssd_ms`, target `heart_rate_bpm` dari `INPUT_RANGES`, debounce 250 ms + `AbortController`, pengumuman `aria-live`, tombol Reset).
+- [ ] Pasang komponen `ExportCard` buatan A2 di `/dashboard` dan lakukan audit aksesibilitas.
+- [ ] Rekrut 3–4 penguji; kompilasi data **8–10 responden** (perbandingan MAE BPM CardiaEdge vs pulse oximeter/smartwatch + skor SUS + kutipan anonim + perbaikan UI) ke `docs/user_testing.md`.
+- [ ] Uji E2E final (< 30 dtk preset demo & scan kamera 20 dtk), lengkapi `README.md`, dan cek seluruh butir §15.
+
+---
+
+### 10.3 Checklist Wajib di Setiap Sync Point
+- [ ] **Sync 0 (25 Nov malam):** `types.ts`, `constants.ts`, `mockApi.ts` ada di `main`; `docker compose up db` sehat; `npm run build` hijau.
+- [ ] **Sync 1 (29 Nov malam):** A1 punya 6 artefak `.joblib/.json`; A2 punya Landing + komponen UI + tes unit `lib/rppg` hijau; A3 punya `/auth` + `StorageAdapter` + DB `init.sql` jalan.
+- [ ] **Sync 2 (4 Des malam):** FastAPI `pytest` hijau; `/scan`, `/dashboard`, `/recovery` terhubung. **`NEXT_PUBLIC_USE_MOCK_API` diubah ke `false`** dan dites lokal full flow.
+- [ ] **Sync 3 (8 Des malam):** Deploy VPS aktif di domain **HTTPS**; tes kamera langsung dari HP & laptop; tes isolasi user A vs B lulus.
+- [ ] **Sync 4 (12 Des malam — Feature Freeze):** `/breathe`, `ExportCard`, What-If Simulator, `model_card.md` lengkap di `main` & staging.
+- [ ] **Sync 5 (15 Des malam):** Data uji 8–10 orang (MAE BPM vs oximeter + skor SUS) masuk `docs/user_testing.md`; seluruh bug ditutup.
+
+---
+
+## 11. Roadmap Terpadu (25 Nov – 18 Des 2026)
+
+| Step & Jadwal | A1 (AI HRV / Backend / Infra) | A2 (UI/UX & Edge rPPG) | A3 (Data / Auth / Dashboard / Coach) |
+| :--- | :--- | :--- | :--- |
+| **Step 0 — Kick-off**<br>*25 Nov* | Repo, `.env.example`, `docker-compose.yml` (db), `Caddyfile`, unduh dataset HRV, putuskan domain VPS | `globals.css` (DESIGN.md), install MediaPipe + OpenCV.js + Chart.js, route placeholder | `types.ts`, `constants.ts`, `mockApi.ts`, `date.ts`, `streak.ts` + tes unit |
+| **Step 1 — Pondasi**<br>*26–29 Nov* | Audit dataset (`column_mapping.md`), `train_model.py` + `notebook.ipynb`, 6 artefak, provision VPS + DNS | Navbar, Footer, UI badges/gauges, Landing `/` + Hero, `lib/rppg/*` + tes unit DSP | `init.sql`, `server/*`, `/api/auth/*`, `/auth`, `storage.ts`, `api.ts` |
+| **Step 2 — MVP Inti**<br>*30 Nov–4 Des* | FastAPI (`ml_service`, `llm_service`, `fallback_plans`), `pytest`, `Dockerfile` api | `/scan` (Face Mesh + Live Chart.js + SQI + Proyektor + 3 Demo Sinyal) | `/api/data/*`, `/dashboard`, `/recovery` + check-in + streak |
+| **Step 3 — Staging HTTPS**<br>*5–8 Des* | `Dockerfile` web, compose penuh, Caddy **TLS HTTPS**, deploy staging, backup script | `/settings` (toggle Face Mesh + hapus data), audit responsif 360/1280 | Tes isolasi user A vs B, `DELETE /me/data` & `/me`, uji staging HTTPS |
+| **Step 4 — Nilai Plus**<br>*9–12 Des* | `docs/model_card.md`, uji edge-case & Gemini mati | `/breathe` (Guided Breathing + Live Biofeedback nadi), `ExportCard` | What-If Recovery Simulator (debounce+abort), pasang `ExportCard`, audit a11y |
+| **Step 5 — Validasi**<br>*13–15 Des* | Rekrut 3 penguji; tuning SQI/API bila perlu | Rekrut 3 penguji; poles UX kamera & error cahaya | Rekrut 3–4 penguji; rekap MAE BPM & SUS → `docs/user_testing.md` |
+| **Step 6 — Final**<br>*16–18 Des* | README arsitektur/ML, audit git history, backup DB, cek TLS | **Video Demo** (Google Drive, live scan + proyektor + demo preset) | E2E final (< 30 dtk preset & 20 dtk kamera), lengkapi README, cek §15 |
+
+**Aturan Feature Freeze:** setelah Sync 4 (12 Des malam), hanya perbaikan bug dan poles; tidak ada fitur baru.
+
+---
+
+## 12. Prompt Vibe Coding Step-by-Step (Lengkap Step 0 s.d. Step 6)
+
+> Awali **setiap sesi** dengan Template Pembuka (`AGENTS.md` §7.1):
+> *"Saya **Anggota {1|2|3}**, mengerjakan **Step {n} — {nama tugas}**. Baca `AGENTS.md`, `rancangan.md` (bagian {x}), dan `DESIGN.md` (jika menyentuh UI). Hanya ubah folder milik saya. Kerjakan bertahap, jalankan verifikasi, lalu beri catatan handoff."*
+
+### Step 0 — Setup & Kontrak Awal (25 Nov)
+- **Prompt 0A `[A1 — Repo & Compose]`:**
+  > "Baca `AGENTS.md` dan `rancangan.md` (§2, §8). Rapikan struktur monorepo CardiaEdge (`ml/`, `apps/api/`, `apps/web/`, `docker/postgres/`, `docs/`, `scripts/`). Buat `.gitignore` (abaikan `.env`, `node_modules`, `.venv`, CSV besar di `ml/dataset/`, JANGAN abaikan `apps/api/app/models/*.joblib`), `.dockerignore`, `.env.example` memuat semua variabel `AGENTS.md` §8 (tanpa rahasia), `docker-compose.yml` awal berisi layanan `db` + `docker-compose.dev.yml`, dan `Caddyfile` kerangka. Verifikasi: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db` sehat dan `psql` terhubung."
+- **Prompt 0B `[A2 — Web, Design Tokens & Dependensi rPPG]`:**
+  > "Baca `AGENTS.md` §4–5.1 dan `DESIGN.md` (seluruhnya). Di `apps/web`, pasang `@mediapipe/tasks-vision`, `@techstark/opencv-js`, `chart.js`, `lucide-react`. Terapkan token `DESIGN.md` §2.5 di `globals.css` (mode terang Kertas Udang & mode gelap Obsidian Deep, kunci `cardiaedge:v1:theme`, skrip anti-FOUC), `next/font` (`Plus Jakarta Sans`, `Inter`, `Playfair Display` italic, `JetBrains Mono` `tabular-nums`), dan buat halaman placeholder untuk `/`, `/auth`, `/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`. Verifikasi: `npm run build` & `npm run lint` bersih."
+- **Prompt 0C `[A3 — Kontrak, Mock, Tanggal & Streak]`:**
+  > "Baca `rancangan.md` §4.5–4.6, §6, §7.4. Buat di `apps/web/src/lib`: `types.ts` & `constants.ts` persis §7.4; `mockApi.ts` (respons realistis untuk 3 preset §4.5 + simulate + recovery plan); `date.ts` (tanggal lokal `YYYY-MM-DD` tanpa UTC); `streak.ts` (fungsi murni §4.6) beserta tes unit (log kosong, hanya hari ini, hanya kemarin, bolong 1 hari, lintas bulan). Jangan sentuh folder anggota lain."
+
+### Step 1 — Pondasi (26–29 Nov)
+- **Prompt 1A `[A1 — Audit Dataset HRV]`:**
+  > "Baca `rancangan.md` §5.1–5.2. Audit dataset HRV stres di `ml/dataset/` (lisensi, jumlah baris, distribusi `HR`, `RMSSD`, `SDNN`, `pNN50`, `LF_HF`, outlier, nilai hilang) dan isi `ml/column_mapping.md`. Rekomendasikan Strategi A (bebas leakage) atau hibrida/B beserta alasannya. Jangan menulis kode training dulu."
+- **Prompt 1B `[A1 — Training Model HRV]`:**
+  > "Sesuai `ml/column_mapping.md` dan `rancangan.md` §5.3, buat `ml/requirements.txt` (pin versi `scikit-learn`, `numpy`, `joblib`, `pandas`) dan `ml/train_model.py`: (1) `cluster_scaler.joblib` + `kmeans_profile.joblib` pada 7 fitur numerik dengan mapping profil otonom berbasis centroid z-score ke `profile_map.json` (+ assert 4 profil ↔ 4 cluster); (2) `rf_preprocessor.joblib` + `rf_stress.joblib` (`min_samples_leaf=5`) pada 8 fitur dengan evaluasi (R², MAE, 5-fold CV, baseline LinearRegression, permutation importance, `feature_ranges`) ke `metrics.json`; (3) sanity check peningkatan `rmssd_ms` (+20 ms) & tidur menurunkan `stress_score`, dan 3 preset lolos harapan. Ekspor 6 artefak ke `apps/api/app/models/` dan buat `ml/notebook.ipynb`."
+- **Prompt 1C `[A2 — rPPG Edge DSP Engine]`:**
+  > "Baca `rancangan.md` §4.2 dan `AGENTS.md` §5.1. Bangun `apps/web/src/lib/rppg/`: `faceMesh.ts` (`@mediapipe/tasks-vision` FaceLandmarker mengunci ROI dahi & pipi kiri/kanan), `posSignal.ts` (ekstraksi RGB + algoritma POS + resampling 30 Hz + filter bandpass 0.7–3.5 Hz), `hrvMetrics.ts` (deteksi puncak FFT + IBI + artifact rejection 300–1500 ms & ±20% median → `BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI 0–100`, `irregular_rhythm_flag`), `demoSignals.ts` (generator gelombang BVP sintetis untuk 3 preset). Tulis tes unit untuk `posSignal.ts` & `hrvMetrics.ts` yang membuktikan sinyal sinus 60 BPM & 90 BPM terbaca dengan galat < 2 BPM dan RMSSD/SDNN akurat."
+- **Prompt 1D `[A2 — Komponen UI & Landing Page]`:**
+  > "Baca `DESIGN.md` §1–4. Bangun `components/layout` (Navbar adaptif, Footer berisi disclaimer non-diagnosis + jaminan Zero-Video-Upload + kredit foto, `ThemeToggle`), `components/ui` (`Button`, `Card`, `RiskBadge`, `StressGauge` SVG, `AutonomicBalanceBar`, `DisclaimerBanner`, `ProfessionalHelpCard`, `Skeleton`, `Toast`), `data/{demoPresets,sources,photoCredits}.ts`, serta Landing `/` (hero `sticky top-0 h-[100svh]` dengan crossfade foto, scrim tipis, tombol Jeda, parallax desktop, Audit Ilmiah bersumber, 4 Arketipe Otonom, Cara Kerja rPPG, warm-up `GET /health`). Verifikasi kontras & layout 360px/1280px."
+- **Prompt 1E `[A3 — PostgreSQL & Data Layer]`:**
+  > "Baca `rancangan.md` §6–7 dan `AGENTS.md` §5.2. Buat `docker/postgres/init.sql` persis §6 (idempoten). Di `apps/web/src/server`: `db.ts` (pg Pool), `session.ts` (JWT HS256 `jose`, cookie `ce_session` httpOnly/sameSite lax/secure di prod), `ratelimit.ts`, dan repository `users`, `scans`, `plans`, `logs` — **semua query SQL terparameter dan memfilter `userId` dari sesi server**. Tulis tes isolasi yang membuktikan user A tidak bisa membaca/mengubah data user B. Verifikasi dengan `docker compose up db`."
+- **Prompt 1F `[A3 — Auth, Storage & API Client]`:**
+  > "Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, bcryptjs cost 12, error generik saat login gagal, cek `Origin` & `Content-Type`, rate limit). Bangun `/auth` (tab Masuk/Daftar + 'Lanjut sebagai Tamu', `?next=` path internal saja), `lib/storage.ts` (`StorageAdapter` §7.4 dengan `guestStorage` kunci `cardiaedge:v1:*` dan `remoteStorage`), `useSession()`, dan `lib/api.ts` (memanggil FastAPI, mendukung `NEXT_PUBLIC_USE_MOCK_API`, `AbortController`). Verifikasi alur daftar→masuk→keluar & Guest."
+
+### Step 2 — MVP Inti (30 Nov–4 Des)
+- **Prompt 2A `[A1 — FastAPI ML HRV & Gemini]`:**
+  > "Berdasarkan `rancangan.md` §5 & §7.2 dan `AGENTS.md` §5.3, bangun `apps/api` dengan versi paket identik `ml/requirements.txt`, `.python-version`, dan `Dockerfile` (§8.3): `ml_service.py` (load 6 artefak saat startup; stress score, Sympathetic/Parasympathetic %, risk level + safety override + konteks olahraga, radar §5.4, triggers §5.5), `llm_service.py` (Gemini structured JSON `immediate_action` + 7 hari, model dari env `GEMINI_MODEL`, timeout 15 dtk, retry 1x, cache), `fallback_plans.py` (4 protokol statis per profil otonom), `rate_limit.py` (`X-Forwarded-For`), CORS dari env, format error standar. Tulis `pytest` menyeluruh dan verifikasi dengan `curl`."
+- **Prompt 2B `[A2 — Halaman /scan & Live Chart.js Monitor]`:**
+  > "Baca `DESIGN.md` §4 & `rancangan.md` §3 F3, §4.2, §4.4. Bangun `/scan` & `components/scanner/`: pre-check konteks (`sleep_hours`, `caffeine_cups`, `activity_context`), `PulseCamViewport` (pratinjau mirror, overlay ROI dahi & pipi `--primary`, cincin progres 20 detik, badge SQI & pesan cahaya/gerak), `LivePulseChart` (grafik PPG `Chart.js` sliding-window mutasi langsung tanpa re-render React + tombol **Mode Proyektor**), 3 tombol **Simulasi Sinyal Demo**, penanganan izin kamera ditolak, dan cleanup `track.stop()` wajib. Setelah scan selesai → `api.analyze()` → `storage.saveScan()` → redirect `/dashboard`."
+- **Prompt 2C `[A3 — Dashboard Biometrik]`:**
+  > "Bangun `/dashboard` (acceptance F5): Kartu Profil Otonom, `StressGauge` & `AutonomicBalanceBar` (dari A2), Grid Metrik HRV (`BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, badge `irregular_rhythm_flag` bila aktif), Radar Otonom & Grafik Tren 14 Hari (`Chart.js`, warna CSS variables, tabel alternatif `sr-only`), Top Triggers, `RiskBadge`, `DisclaimerBanner`, `ProfessionalHelpCard` (kondisional), tombol 'Scan Ulang'. Tangani skeleton/empty/error."
+- **Prompt 2D `[A3 — Recovery Coach & Check-in]`:**
+  > "Bangun `/recovery` (acceptance F6–F7): muat rencana untuk scan terbaru; jika belum ada panggil `api.generatePlan()` **sekali** lalu simpan via `storage.savePlan()`. Tampilkan **Kartu Aksi Seketika (3–5 menit)** dengan tombol 'Mulai di Studio Napas' → `/breathe`, lencana sumber (`Dibuat oleh AI` / `Protokol standar`), checklist 7 hari persisten, form check-in harian (tanggal lokal `lib/date.ts`), dan kalkulasi streak (`lib/streak.ts`) tanpa shaming."
+
+### Step 3 — Staging HTTPS & Privasi (5–8 Des)
+- **Prompt 3A `[A1 — Compose Penuh, Caddy HTTPS & Deploy VPS]`:**
+  > "Baca `rancangan.md` §8. Lengkapi `apps/web/Dockerfile`, `docker-compose.yml` 4 layanan (`db`, `api`, `web`, `caddy`), `Caddyfile`, `scripts/backup_db.sh`, dan `scripts/deploy.sh`. Uji lokal `docker compose up --build`. Deploy ke VPS dengan domain **HTTPS** aktif (wajib untuk kamera!), verifikasi `/ai/health`, header `X-Forwarded-For`, backup DB, dan restart VPS."
+- **Prompt 3B `[A2 — Settings & Audit Responsif]`:**
+  > "Bangun `/settings`: toggle Mode Malam, preferensi tampilkan/sembunyikan overlay ROI Face Mesh, info Guest/akun, tombol 'Hapus semua data saya' + dialog konfirmasi (`storage.deleteAllData()`), 'Hapus akun' untuk User. Audit responsif 360px & 1280px untuk `/`, `/scan`, `/settings`, pastikan tanpa scroll horizontal & kamera bersih saat navigasi."
+- **Prompt 3C `[A3 — Isolasi Data, Hapus Akun & Integrasi Staging]`:**
+  > "Implementasikan `DELETE /api/data/me/data` & `/api/data/me`, lengkapi tes isolasi lintas user untuk semua endpoint data (`scans`, `plans`, `logs`), dan uji seluruh alur (Guest & User) di URL staging HTTPS. Catat temuan lintas folder sebagai handoff."
+
+### Step 4 — Nilai Plus & Model Card (9–12 Des)
+- **Prompt 4A `[A1 — Model Card & Edge-Case API]`:**
+  > "Tulis `docs/model_card.md` dari hasil nyata `metrics.json`, `profile_map.json`, `column_mapping.md`: sumber dataset HRV, ringkasan formula POS rPPG & keterbatasan jendela 20 detik, tabel centroid skala asli, metrik R²/MAE/CV/silhouette/baseline, rumus radar & simpatetik/parasimpatetik, batasan cahaya/kulit/non-diagnosis. Uji edge-case batas rentang & skenario Gemini mati."
+- **Prompt 4B `[A2 — Breathing Biofeedback Studio & Export Card]`:**
+  > "Bangun `/breathe` (F10: `BreathingPacer` berbasis timestamp untuk *Cyclic Sighing*, *Box 4-4-4-4*, *4-7-8*, `prefers-reduced-motion`, suara latar Web Audio default mati dengan slider volume, dan toggle opsional **Pantau Nadi Live** menggunakan engine rPPG mini di sudut layar) serta komponen `ExportCard` (F11: cetak rapi via `window.print()`, opsional PNG via `html-to-image`) untuk dipasang di `/dashboard` oleh A3."
+- **Prompt 4C `[A3 — What-If Recovery Simulator & Pasang ExportCard]`:**
+  > "Tambahkan What-If Recovery Simulator di `/dashboard` (acceptance F9: slider `sleep_hours`, `caffeine_cups`, target `rmssd_ms`, target `heart_rate_bpm` dari `INPUT_RANGES`, debounce 250 ms + `AbortController`, tampilkan skor baru, `delta_score`, perubahan Simpatetik/Parasimpatetik & profil di `aria-live`, tombol Reset, pertahankan hasil valid terakhir saat error). Pasang komponen `ExportCard` dari A2 di `/dashboard`."
+
+### Step 5–6 — Validasi Silang BPM, Uji Pengguna & Final (13–18 Des)
+- **Prompt 5 `[A3 + Tim — Validasi Silang BPM & SUS]`:**
+  > "Rekap hasil uji dari 8–10 responden di `docs/user_testing.md`: (1) perbandingan BPM CardiaEdge vs pulse oximeter/smartwatch (hitung **MAE dalam BPM** dan kondisi cahaya); (2) skor rata-rata **SUS** (10 butir, rumus standar); (3) 2–3 kutipan asli (anonim) & perbaikan nyata yang diterapkan."
+- **Prompt 6 `[Bersama — Audit Akhir & README Juri]`:**
+  > "Audit seluruh repo: (1) `npm run build`, `npm run lint`, tes unit DSP, `pytest`, tes isolasi DB hijau; (2) cek Network tab memastikan **Zero-Video-Upload**; (3) responsif 360px, kontras aman, reduced-motion; (4) Gemini gagal → fallback HTTP 200; (5) nol rahasia di repo/git history; (6) `docker compose up -d --build` dari nol berjalan. Lengkapi `README.md` untuk juri dan finalisasi Video Demo."
+
+---
+
+## 13. Skrip Demo Juri (Layar Panggung & Uji Mandiri)
+
+**A. Demo Panggung Final (Daya Ledak Live — ~60 detik):**
+1. Buka `/scan` dan aktifkan **Mode Proyektor** di layar besar.
+2. Minta 1 orang juri duduk di depan laptop berkamera (pastikan lampu wajah cukup; cek indikator SQI hijau).
+3. Klik **Mulai Scan 20 Detik**: juri melihat kotak halus mengunci dahi/pipi dan grafik denyut jantungnya bergerak live di **Chart.js** tanpa kabel apa pun.
+4. Selesai 20 detik → langsung tampil `BPM`, `RMSSD`, `Autonomic Stress Score`, dan keseimbangan Simpatetik vs Parasimpatetik juri → klik **Mulai Pernapasan 3 Menit** di `/breathe`.
+
+**B. Jalur Uji Cepat Tanpa Kamera (< 30 detik):**
+Buka `/` → **Mulai Scan 20 Detik** → klik preset **Mahasiswa Begadang (Simulasi Demo)** → lihat gelombang PPG mengalir cepat → langsung ke `/dashboard` → geser slider What-If *"tidur +2 jam, RMSSD +15 ms"* → buka `/recovery`.
+
+---
+
+## 14. Risk Register
 
 | Risiko | Dampak | Mitigasi | Pemilik |
 | :--- | :--- | :--- | :--- |
-| Dataset sintetis / kolom tidak cocok | Klaim ilmiah lemah | Audit hari 1–2; hibrida/Strategi B transparan; model card jujur | A1 |
-| R² palsu karena *leakage* | Juri menyerang metodologi | Label dari kolom outcome terpisah; cek korelasi | A1 |
-| Kuota/limit Gemini saat demo | Rencana gagal | Cache preset + fallback 4 persona (HTTP 200) | A1 |
-| VPS mati / RAM habis saat build | Situs tidak bisa diakses | ≥ 2 GB RAM/swap, `restart: unless-stopped`, backup, uji reboot | A1 |
-| TLS/DNS belum siap hari submit | Tautan tidak aman/tidak terbuka | DNS & domain sejak Step 1; uji dari jaringan lain | A1 |
-| Kebocoran rahasia di git | Kunci disalahgunakan | `.gitignore`, `.env.example`, audit history, rotasi kunci bila bocor | Semua |
-| Data pengguna bocor lintas akun | Pelanggaran privasi | Filter `user_id` di repository + tes isolasi | A3 |
-| Hero berat/tidak aksesibel | LCP lambat, gagal kontras | Foto ≤ 250 KB, scrim, tombol jeda, reduced-motion | A2 |
-| Beban A3 menumpuk | Fitur telat | Rebalancing (infra→A1, settings→A2); feature freeze 12 Des | Tim |
-| *Merge conflict* | Waktu terbuang | Kepemilikan folder, `git pull` rutin, PR kecil | Semua |
-| Anggota tidak bisa menjelaskan model | Gagal di Q&A | Latihan Q&A 30 menit; model card ringkas | Semua |
+| Pencahayaan panggung redup / wajah bergerak saat demo juri | Sinyal rPPG berderau / BPM meleset | Indikator SQI real-time + panduan cahaya; siapkan lampu ring/layar putih lembut + tombol **Simulasi Sinyal Demo** instan | A2 |
+| Kamera diblokir browser karena HTTP (bukan HTTPS) | `getUserMedia()` gagal di VPS | Caddy TLS HTTPS wajib aktif sejak Step 3; tes dari HP sebelum hari H | A1 |
+| Frame rate HP/laptop lama turun (< 15 fps) | Resolusi HRV tidak stabil | Resampling uniform 30 Hz + turunkan resolusi canvas input ke 320×240/480×360 + batasi SQI | A2 |
+| Bundle `@techstark/opencv-js` terlalu berat di mobile | Muat `/scan` lambat | Muat OpenCV.js / WASM secara *lazy* hanya di `/scan` (atau gunakan TypedArray POS DSP ringan sebagai jalur utama) | A2 |
+| Kuota/limit Gemini saat demo | Protokol gagal dibuat | Cache preset + fallback 4 profil otonom (HTTP 200) | A1 |
+| Kebocoran video/data pengguna | Pelanggaran privasi berat | Video 100% di browser; server hanya terima angka; tes isolasi `user_id` di DB | A2 & A3 |
+| Anggota tidak bisa menjelaskan rPPG & ML saat Q&A | Nilai presentasi turun | Latihan 30 menit: skema 4 langkah POS rPPG, K-Means vs RF, dan `model_card.md` | Semua |
 
 ---
 
-## 14. Checklist Kelengkapan Pengumpulan
-
-**Pengumpulan (Rulebook)**
-- [ ] **Tautan Web** publik (HTTPS valid di VPS), diuji dari jaringan/perangkat lain, termasuk setelah restart VPS.
-- [ ] **GitHub Monorepo** publik & rapi: `apps/web`, `apps/api`, `ml`, `docker`, `docs`, `README.md`, `DESIGN.md`, `.env.example` (tanpa `.env`/kunci; artefak `.joblib` terunggah; riwayat commit bersih).
-- [ ] **Video Demo (Google Drive)** akses *viewer* aktif; alur sesuai §12.
-- [ ] **Pemahaman Tim:** ketiga anggota mampu menjelaskan K-Means (7 fitur, centroid z-score, pemilihan k), Random Forest (label, leakage, metrik, batasan), aturan radar/risk, auth & isolasi data, serta alur data end-to-end.
-
-**Kualitas & Etika**
-- [ ] Disclaimer "bukan diagnosis" di hasil, dashboard, footer.
-- [ ] `ProfessionalHelpCard` muncul untuk Severe / stres ≥ 9.
-- [ ] Mode Guest tidak mengirim data ke server dan menampilkan info penyimpanan lokal.
-- [ ] Isolasi data lintas user teruji; `init.sql` lolos dijalankan ulang (idempoten).
-- [ ] Statistik UI bersumber & terverifikasi; metrik model dari `metrics.json` asli.
-- [ ] Status risiko selalu ikon + teks; kontras lolos di mode terang & gelap.
-- [ ] Hero punya tombol jeda & mematuhi reduced-motion; atribusi foto & dataset tercantum.
-
-**Keamanan & Infra**
-- [ ] `AUTH_SECRET`, `GEMINI_API_KEY`, password DB hanya di `.env` server; port `db`/`api` tidak terbuka publik.
-- [ ] SQL seluruhnya terparameter; rate limit auth & API aktif; cookie sesi `httpOnly` + `secure`.
-- [ ] Backup DB terbaru tersimpan di luar VPS; `docker compose up -d --build` dari nol terbukti berhasil.
+## 15. Checklist Kelengkapan Pengumpulan
+- [ ] **Tautan Web HTTPS** valid di VPS, kamera berfungsi di laptop & HP, lolos uji setelah restart VPS.
+- [ ] **GitHub Monorepo** publik & rapi: `apps/web`, `apps/api`, `ml`, `docker`, `docs`, `README.md`, `DESIGN.md`, `AGENTS.md`, `rancangan.md`, `.env.example` (tanpa `.env`/kunci).
+- [ ] **Zero-Video-Upload** terverifikasi di Network tab browser (hanya angka JSON yang dikirim ke `/ai/*` & `/api/*`).
+- [ ] **Demo Tanpa Kamera** berfungsi < 30 detik dengan 3 preset sinyal sintetis & fallback Gemini HTTP 200.
+- [ ] **Disclaimer & Etika** tampil di `/scan`, `/dashboard`, footer; `ProfessionalHelpCard` muncul sesuai aturan; status selalu ikon + teks.
+- [ ] **Validasi & Uji:** `npm run build`, `npm run lint`, tes unit DSP, `pytest`, tes isolasi DB hijau; MAE BPM & skor SUS tercatat jujur di `docs/user_testing.md`.

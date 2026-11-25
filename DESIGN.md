@@ -1,22 +1,22 @@
-# DESIGN.md — Sistem Desain DetoxNet: "Warm Cinematic Editorial & Botanical Calm" (v2)
+# DESIGN.md — Sistem Desain CardiaEdge: "Warm Editorial & Botanical Calm" (v3)
 
 Dokumen ini adalah **sumber kebenaran tunggal untuk identitas visual, token warna, tipografi, dan interaksi**. Jika `AGENTS.md` atau `rancangan.md` bertentangan dengan dokumen ini soal tampilan, **DESIGN.md yang menang**. Pemilik dokumen: Anggota 2 (UI/UX).
 
-> **Catatan revisi v2:** token kontras diperbaiki berdasarkan perhitungan rasio WCAG (lihat Bagian 2.3), warna risiko dibuat aman untuk teks, ditambahkan aturan foto hero (lisensi, bobot, scrim, reduced-motion, tombol jeda), spesifikasi komponen, dan snippet token siap pakai.
+> **Catatan revisi v3 (Perombakan Total → CardiaEdge / PulseCam):** Seluruh identitas produk, metafora, tata letak halaman, dan spesifikasi komponen dirombak total untuk platform skrining kardiovaskular & stres otonom berbasis kamera (*rPPG*). **Palet warna (Kertas Udang, Botanical Pine, Terracotta, dan Obsidian Deep) beserta uji kontras WCAG dipertahankan utuh.**
 
 ---
 
 ## 1. Filosofi & Visi Estetika
 
-* **Konsep:** *"Warm Cinematic Editorial & Botanical Calm"* — tenang seperti ruang baca bernuansa kertas hangat, berbobot seperti sampul majalah sinematik.
-* **Prinsip Utama:** *Produk nyata yang berempati.* Antarmuka terasa seperti produk siap pakai, bukan prototipe lomba. Tidak ada stempel/banner kompetisi di area hero; penyebutan kompetisi hanya di catatan kaki footer.
-* **Metafora tema (*Champions of the Deep*):** "menyelam ke dalam kebiasaan digitalmu". Persona = penghuni kedalaman yang ditemukan; Detox Plan = perjalanan naik ke permukaan; Streak = napas panjang. Metafora hanya hadir sebagai **bahasa dan ilustrasi halus**, tidak menambah kompleksitas fitur.
-* **Karakter Visual:** sinematik, hangat, berbobot, ilmiah, berempati. Hindari neon, gradien ungu-pink, dan nuansa *gaming*.
+* **Konsep:** *"Warm Editorial & Botanical Calm"* — tenang seperti ruang baca bernuansa kertas hangat dan jurnal klinis berkelas, bukan ruang gawat darurat rumah sakit yang dingin atau antarmuka neon *cyberpunk*.
+* **Prinsip Utama:** *Teknologi biometrik yang menenangkan dan berempati.* Mengukur denyut jantung dan stres saraf tidak boleh memicu kecemasan baru. Antarmuka terasa seperti produk kesehatan siap pakai, bukan prototipe lomba. Tidak ada stempel/banner kompetisi di area hero; penyebutan kompetisi hanya di catatan kaki footer.
+* **Metafora tema (*Champions of the Deep*):** *"Membaca ritme terdalam di balik denyut nadimu."* Menyelam dari permukaan kesibukan harian menuju sinyal biologis paling jujur—memetakan apakah sistem saraf berada dalam badai simpatetik (*Fight-or-Flight*) atau ketenangan parasimpatetik (*Rest-and-Digest*). Metafora hadir lewat bahasa editorial dan gerakan gelombang nadi yang organik.
+* **Karakter Visual:** hangat, presisi ilmiah, tenang, berempati. Hindari warna neon menyilaukan, gradien ungu-pink, dan efek visual *sci-fi* berlebihan pada wajah pengguna.
 
 ### 1.1 Hero Full-Bleed & Parallax Reveal
-* Latar hero berupa foto sinematik yang berganti otomatis (*auto-crossfade*), menggambarkan spektrum kebiasaan layar: gulir larut malam di kamar tidur, kelelahan layar di meja kerja, hingga pemulihan membaca tanpa gawai.
+* Latar hero berupa foto sinematik yang berganti otomatis (*auto-crossfade*), menggambarkan suasana tenang hingga momen fokus/istirahat: cahaya pagi di meja kerja, seseorang menarik napas dalam di dekat jendela, dan suasana malam yang tenang tanpa tekanan alat medis.
 * **Panggung hero terkunci di puncak:** `sticky top-0 h-[100svh]` (pakai `svh`, bukan `vh`, agar tidak melompat oleh address bar mobile). Foto tidak bertranslasi ke bawah, sehingga tidak ada celah putih di bawah navbar.
-* **Lembaran konten bawah** (Audit Ilmiah & Arketipe) meluncur naik menutup hero: `relative z-10 bg-[var(--bg)] border-t border-[var(--hairline)]`.
+* **Lembaran konten bawah** (Audit Ilmiah & 4 Arketipe Otonom) meluncur naik menutup hero: `relative z-10 bg-[var(--bg)] border-t border-[var(--hairline)]`.
 * Teks hero memudar halus (*gentle fade-out*) saat lembaran mulai menutupinya.
 * **Navbar adaptif:** di puncak hero = transparan kaca dengan teks putih; setelah scroll > 40px = bilah *frosted linen* (`backdrop-blur`) dengan teks `--ink`. Transisi 200 ms.
 
@@ -30,7 +30,7 @@ Dokumen ini adalah **sumber kebenaran tunggal untuk identitas visual, token warn
 
 ---
 
-## 2. Palet Warna
+## 2. Palet Warna (Dipertahankan Utuh)
 
 ### 2.1 Token Final (Proporsi 60-30-10)
 
@@ -38,24 +38,24 @@ Dokumen ini adalah **sumber kebenaran tunggal untuk identitas visual, token warn
 | :--- | :--- | :--- | :--- | :--- |
 | 60% | `--bg` | `#D4C3A3` | `#0E1013` | Kanvas utama |
 | 60% | `--surface` | `#DFD0B5` | `#161920` | Kartu, panel, dialog |
-| 60% | `--hairline` | `#BAA789` | `rgba(255,255,255,0.08)` | Garis & batas halus |
+| 60% | `--hairline` | `#BAA789` | `rgba(255,255,255,0.08)` | Garis, grid EKG halus, batas |
 | 30% | `--ink` | `#241D17` | `#F4F4F5` | Teks utama |
-| 30% | `--ink-muted` | **`#574838`** *(diperbaiki dari `#645444`)* | `#A1A1AA` | Teks sekunder & label |
-| 30% | `--ocean` | `#153C32` | `#38BDF8` | Aksen heading arketipe |
-| 30% | `--primary` | `#184635` | `#2DD4BF` | Brand, tombol primer, fokus |
+| 30% | `--ink-muted` | **`#574838`** | `#A1A1AA` | Teks sekunder, satuan metrik, label |
+| 30% | `--ocean` | `#153C32` | `#38BDF8` | Aksen heading arketipe otonom |
+| 30% | `--primary` | `#184635` | `#2DD4BF` | Brand, tombol primer, bar Parasimpatetik (*Rest-and-Digest*), ROI Face Mesh |
 | 30% | `--primary-strong` | `#103326` | `#14B8A6` | Hover tombol primer |
-| 30% | `--mist` | `#C8B695` | `#112328` | Latar badge halus, kontainer |
-| 10% | `--accent` | `#B3482C` | `#F43F5E` | **Fill tombol CTA & elemen besar** (lihat aturan 2.4) |
+| 30% | `--mist` | `#C8B695` | `#112328` | Latar badge privasi, kontainer disclaimer |
+| 10% | `--accent` | `#B3482C` | `#F43F5E` | **Fill tombol CTA, garis gelombang nadi (PPG/EKG), & bar Simpatetik** (lihat aturan 2.4) |
 | — | `--on-primary` | `#FFFFFF` | `#0E1013` | Teks di atas `--primary` |
 | — | `--on-accent` | `#FFFFFF` | `#0E1013` | Teks di atas `--accent` |
 
-### 2.2 Token Tingkat Risiko (ikon + teks label wajib, bukan hanya warna)
+### 2.2 Token Tingkat Stres Otonom (ikon + teks label wajib, bukan hanya warna)
 
 | Level | Label UI | Ikon (Lucide) | Fill Badge (Terang) | Teks/Ikon di Mode Gelap |
 | :--- | :--- | :--- | :--- | :--- |
-| Low | Rendah | `CheckCircle2` | `--risk-low` `#1E5E41` | `#34D399` |
-| Moderate | Sedang | `Info` | `--risk-moderate` **`#8A5210`** | `#FBBF24` |
-| High | Tinggi | `AlertTriangle` | `--risk-high` **`#A8431F`** | `#FB923C` |
+| Low | Rileks (Parasimpatetik) | `CheckCircle2` | `--risk-low` `#1E5E41` | `#34D399` |
+| Moderate | Beban Adaptif | `Info` | `--risk-moderate` `#8A5210` | `#FBBF24` |
+| High | Waspada (Simpatetik) | `AlertTriangle` | `--risk-high` `#A8431F` | `#FB923C` |
 | Severe | Perlu Perhatian | `HeartHandshake` | `--risk-severe` `#B91C1C` | `#F87171` |
 
 * **Mode terang:** badge = *fill penuh* warna risiko + teks/ikon putih (semua ≥ 6:1). **Mode gelap:** badge = latar `rgba(warna, 0.16)` + border 1px warna + teks/ikon varian terang.
@@ -63,22 +63,22 @@ Dokumen ini adalah **sumber kebenaran tunggal untuk identitas visual, token warn
 * Grafik/gauge memakai warna fill di atas (≥ 3:1 untuk objek grafis).
 * Nilai `rgba`/hex mode gelap harus tetap diverifikasi dengan alat kontras saat implementasi.
 
-### 2.3 Hasil Uji Kontras Palet Awal (hitungan WCAG 2.x)
+### 2.3 Hasil Uji Kontras Palet (hitungan WCAG 2.x)
 
-| Pasangan | Rasio | Status | Tindakan |
+| Pasangan | Rasio | Status | Catatan |
 | :--- | :--- | :--- | :--- |
 | `ink` `#241D17` di atas `bg` | 9.6 | Lulus | — |
 | `primary` `#184635` di atas `bg` / `surface` | 6.2 / 7.0 | Lulus | — |
 | putih di atas `primary` | 10.7 | Lulus | — |
-| `ink-muted` lama `#645444` di atas `bg` | **4.2** | **Gagal teks kecil** | Diganti `#574838` (≈ 5.1) |
-| `accent` `#B3482C` di atas `bg` / `surface` | **3.1 / 3.6** | **Gagal teks kecil** | Hanya fill tombol & teks besar |
+| `ink-muted` `#574838` di atas `bg` | ≈ 5.1 | Lulus | Aman untuk teks sekunder & label grafik |
+| `accent` `#B3482C` di atas `bg` / `surface` | 3.1 / 3.6 | Grafik & teks besar | Aman untuk garis waveform PPG (≥ 3:1) & fill tombol CTA; **dilarang** untuk teks kecil |
 | putih di atas `accent` | 5.4 | Lulus | Tombol CTA aman |
-| Moderate lama `#B46E1B` sebagai teks di `surface` | **2.7** | **Gagal** | Diganti `#8A5210` sebagai fill badge |
-| High lama `#C85A32` sebagai teks di `surface` | **2.8** | **Gagal** | Diganti `#A8431F` sebagai fill badge |
-| Severe `#B91C1C` sebagai teks di `surface` | 4.3 | Hampir | Dipakai sebagai fill badge (putih 6.5) |
+| Moderate `#8A5210` (fill badge, teks putih) | ≥ 6.0 | Lulus | Wajib dibungkus badge |
+| High `#A8431F` (fill badge, teks putih) | ≥ 6.0 | Lulus | Wajib dibungkus badge |
+| Severe `#B91C1C` (fill badge, teks putih) | 6.5 | Lulus | Wajib dibungkus badge |
 
 ### 2.4 Aturan Pemakaian Warna
-* `--accent` **tidak boleh** dipakai untuk teks berukuran kecil (< 18.66px bold / 24px normal). Pakai sebagai fill tombol (teks `--on-accent`), garis, ikon besar, atau angka besar.
+* `--accent` **tidak boleh** dipakai untuk teks berukuran kecil (< 18.66px bold / 24px normal). Pakai sebagai fill tombol (teks `--on-accent`), kurva sinyal denyut nadi (PPG), ikon besar, atau angka BPM/skor berukuran besar.
 * Satu CTA utama per layar memakai `--accent`; tombol sekunder memakai `--primary`.
 * Hindari teks `--ink-muted` di atas `--mist` untuk teks kecil (uji dulu).
 
@@ -100,7 +100,7 @@ Dokumen ini adalah **sumber kebenaran tunggal untuk identitas visual, token warn
   color-scheme: dark;
 }
 ```
-Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default mengikuti `prefers-color-scheme`, dengan toggle manual tersimpan di `localStorage` (`detoxnet:v1:theme`). Pasang skrip kecil di `<head>` untuk menerapkan class sebelum render agar tidak berkedip (*FOUC*).
+Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default mengikuti `prefers-color-scheme`, dengan toggle manual tersimpan di `localStorage` (`cardiaedge:v1:theme`). Pasang skrip kecil di `<head>` untuk menerapkan class sebelum render agar tidak berkedip (*FOUC*).
 
 ---
 
@@ -108,13 +108,13 @@ Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default 
 
 | Peran | Font | Aturan |
 | :--- | :--- | :--- |
-| Hero Display | `Plus Jakarta Sans` Bold/ExtraBold, putih `#FFFFFF`, kerning `-0.02em` | Kata "Menyelami", "Menemukan" |
-| Hero Aksen | `Playfair Display` *Italic* (putih lembut / soft mint) | Frasa "kebiasaan layar," dan "kejernihan hidup." |
+| Hero Display | `Plus Jakarta Sans` Bold/ExtraBold, putih `#FFFFFF`, kerning `-0.02em` | Kata "Membaca", "Meredakan" |
+| Hero Aksen | `Playfair Display` *Italic* (putih lembut) | Frasa "ritme jantung," dan "badai stres." |
 | Heading bagian bawah | `Plus Jakarta Sans`, `2.25rem`–`3rem`, `var(--ink)` | Gunakan `clamp()` agar responsif |
 | Body & data | `Inter`, line-height `1.6` | Minimal 16px untuk body |
-| Angka metrik | `JetBrains Mono` (fallback `ui-monospace`) | Skor, persen, jam, timer |
+| Angka biometrik | `JetBrains Mono` (`tabular-nums`, fallback `ui-monospace`) | **Wajib** `tabular-nums` agar angka BPM, timer 20.0 dtk, dan RMSSD yang bergerak real-time tidak bergetar/bergeser lebarnya |
 
-* Muat semua font via `next/font` (self-host, tanpa request ke Google saat runtime). Batasi bobot yang dipakai (mis. Jakarta 600/700/800, Inter 400/500/600, Playfair italic 400/500, Mono 500) agar ringan.
+* Muat semua font via `next/font` (self-host, tanpa request ke Google saat runtime). Batasi bobot yang dipakai (Jakarta 600/700/800, Inter 400/500/600, Playfair italic 400/500, Mono 500/600) agar ringan.
 * Teks Indonesia cenderung panjang: beri ruang dan hindari tombol dengan lebar tetap.
 
 ---
@@ -125,15 +125,18 @@ Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default 
 | :--- | :--- |
 | **Button** | Primer: `--primary` + `--on-primary`; CTA: `--accent` + `--on-accent`; radius 12px; tinggi ≥ 44px; fokus: ring 2px `--primary` offset 2px; state `loading` (spinner + `aria-busy`) dan `disabled`. |
 | **Card** | `--surface`, border 1px `--hairline`, radius 16px, padding 20–28px, bayangan sangat tipis. Hover (jika interaktif): naik 2px + bayangan halus. |
-| **RiskBadge** | Sesuai 2.2; menerima `level`; selalu ikon + teks; ukuran `sm`/`md`. |
-| **ScoreGauge** | SVG setengah lingkaran buatan sendiri (tanpa library); warna busur mengikuti level risiko; angka di tengah `JetBrains Mono`; animasi isi 600 ms (nonaktif saat reduced-motion); `role="img"` + `aria-label="Skor wellbeing 44 dari 100, tingkat risiko Tinggi"`. |
-| **Radar/Line Chart (Recharts)** | Warna dari CSS variable (`--primary`, `--ocean`, `--accent`, `--hairline`); tooltip memakai `--surface`; sertakan tabel ringkas tersembunyi (`sr-only`) sebagai alternatif aksesibel. |
-| **Stepper (Assessment)** | Indikator 4 langkah, label teks (bukan hanya angka), tombol Kembali/Lanjut konsisten, simpan jawaban saat berpindah langkah. |
-| **Slider** | Native `input[type=range]` yang distilasi: label, nilai (mono), satuan, `aria-valuetext` (mis. "5,5 jam"); tombol ± untuk presisi di mobile. |
-| **DisclaimerBanner** | `--mist`, ikon `Info`, 1–2 kalimat; tidak bisa ditutup di halaman hasil. |
-| **ProfessionalHelpCard** | Nada hangat, tanpa label menakutkan; berisi ajakan bicara dengan konselor/psikolog/layanan kesehatan jiwa setempat. Tidak memuat angka nomor darurat karangan; pakai tautan/daftar yang sudah diverifikasi tim. |
-| **Toast/Inline Error** | Pesan ramah Bahasa Indonesia + tindakan ("Coba lagi"). |
-| **Navbar & Footer** | Perilaku adaptif sesuai 1.1; footer memuat disclaimer "bukan diagnosis", kredit foto, dan catatan kompetisi. |
+| **RiskBadge** | Sesuai 2.2; menerima `level` (`Low`/`Moderate`/`High`/`Severe`); selalu ikon + teks; ukuran `sm`/`md`. |
+| **StressGauge** | SVG setengah lingkaran buatan sendiri; busur bergerak 0–100 (Autonomic Stress Score); warna busur mengikuti level; angka `JetBrains Mono` di tengah; animasi isi 600 ms (nonaktif saat reduced-motion); `role="img"` + `aria-label="Skor stres otonom 68 dari 100, tingkat Waspada"`. |
+| **PulseCamViewport** | Pratinjau kamera ter-mirror (`scale-x-[-1]`), rasio 4:3 atau 16:9 responsif, overlay ROI dahi & pipi halus berwarna `--primary` (bisa dimatikan di Pengaturan), cincin progres 20 detik, badge **SQI (Signal Quality Index)** + pesan pembantu pencahayaan/gerakan, dan badge privasi *"100% Lokal di Browser"*. |
+| **LivePulseChart (Chart.js)** | Grafik gelombang denyut nadi (PPG/BVP) waktu-nyata berbasis `chart.js` di atas kanvas bergrid `--hairline`. Garis kurva memakai `--accent` (ketebalan 2.5px, halus). Saat mode proyektor/presentasi, menyediakan toggle **"Layar Proyektor / Fullscreen"** agar juri bisa melihat gelombang denyut jantung dari jauh. |
+| **AutonomicBalanceBar** | Dua segmen horizontal berpasangan: kiri `--accent` (**Simpatetik / Fight-or-Flight %**), kanan `--primary` (**Parasimpatetik / Rest-and-Digest %**), lengkap dengan angka mono dan deskripsi teks aksesibel. |
+| **BiometricChart (Chart.js)** | Grafik tren historis BPM, RMSSD, dan Stress Score 14 hari + radar/bar 4 dimensi otonom. Warna murni dari CSS variables; sertakan tabel ringkas `sr-only` sebagai alternatif aksesibel. |
+| **BreathingPacer** | Lingkaran panduan napas organik (tanpa hentakan keras) mengikuti fase *Tarik — Tahan — Hembus* berbasis timestamp `performance.now()`. Mematuhi `prefers-reduced-motion` (mengganti animasi skala dengan progress bar halus + teks fase). |
+| **DisclaimerBanner** | `--mist`, ikon `Info`, menyatakan alat ini adalah skrining kebugaran berbasis rPPG, bukan diagnosis klinis medis/pengganti EKG rumah sakit. Tidak bisa ditutup di halaman hasil. |
+| **ProfessionalHelpCard** | Nada hangat & suportif, tanpa melabeli menakutkan. Muncul bila `show_professional_help = true` (stres berat atau pola nadi istirahat perlu pemeriksaan lebih lanjut). Mengajak konsultasi ke dokter/layanan kesehatan terdekat tanpa nomor darurat karangan. |
+| **Slider** | Native `input[type=range]` yang distilasi: label, nilai (mono), satuan, `aria-valuetext`; tombol ± untuk presisi di mobile. |
+| **Toast/Inline Error** | Pesan ramah Bahasa Indonesia + tindakan ("Coba lagi" / "Gunakan Simulasi Demo"). |
+| **Navbar & Footer** | Perilaku adaptif sesuai 1.1; footer memuat disclaimer non-medis, catatan privasi *"Zero Video Upload"*, kredit foto, dan catatan kompetisi. |
 
 ---
 
@@ -141,10 +144,10 @@ Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default 
 
 1. **Parallax multi-plane (desktop):** latar 0.4× scroll + *slow zoom* halus, teks hero 0.18× scroll, lembaran bawah 1.0×. Hanya `transform`/`opacity`.
 2. **Crossfade hero:** interval 4.5 detik, durasi transisi 900 ms, ada tombol Jeda.
-3. **Auto-Clamping Slider (What-If):** jika `daily_screen_time_hours` diturunkan di bawah `social_media_hours`, geser `social_media_hours` mengikuti; jika `social_media_hours` dinaikkan melebihi `daily_screen_time_hours`, batasi (clamp) pada nilai maksimum yang sah. Payload tidak boleh memicu `422`.
-4. **Debounce simulasi:** 250 ms + batalkan permintaan lama (`AbortController`); pertahankan hasil terakhir yang valid saat error.
-5. **Token gerak:** durasi `150 / 250 / 600 ms`; easing `cubic-bezier(0.22, 1, 0.36, 1)`. Semua animasi dimatikan oleh `prefers-reduced-motion`.
-6. **Zero Dark Pattern:** tanpa hitungan mundur menekan, tanpa ancaman kehilangan streak, tanpa *streak shaming*. Saat streak putus: "Tidak apa-apa, kita mulai lagi hari ini."
+3. **Aliran Real-Time Chart.js PPG:** buffer jendela geser (*sliding window* 6–8 detik terakhir) diperbarui halus tanpa *re-layout* DOM. Angka BPM dan HRV diperbarui setiap 1 detik (`tabular-nums`) agar mudah dibaca, sementara kurva BVP bergerak kontinu.
+4. **Debounce simulasi What-If:** 250 ms + batalkan permintaan lama (`AbortController`); pertahankan hasil terakhir yang valid saat error.
+5. **Token gerak:** durasi `150 / 250 / 600 ms`; easing `cubic-bezier(0.22, 1, 0.36, 1)`. Semua animasi dekoratif dimatikan oleh `prefers-reduced-motion` (kecuali grafik pembacaan sinyal langsung atas permintaan pengguna).
+6. **Zero Dark Pattern:** tanpa notifikasi menakut-nakuti (*"Jantung Anda bahaya!"*), tanpa hitungan mundur menekan, tanpa *streak shaming*. Saat streak putus: *"Tidak apa-apa, mari ambil napas sejenak dan mulai lagi hari ini."*
 
 ---
 
@@ -152,21 +155,22 @@ Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default 
 
 | Halaman | Struktur |
 | :--- | :--- |
-| `/` Landing | Hero sinematik → (lembaran naik) **Audit Ilmiah** (3 statistik bersumber) → **Arketipe** (4 kartu persona) → Cara Kerja (3 langkah) → CTA "Coba Demo" → Footer |
+| `/` Landing | Hero sinematik → (lembaran naik) **Audit Ilmiah** (3 statistik bersumber) → **4 Arketipe Otonom** → Cara Kerja rPPG (3 langkah: Kamera → Sinyal Kapiler → Pemulihan) → CTA "Mulai Scan 20 Detik" → Footer |
 | `/auth` | Kartu tunggal terpusat: Masuk / Daftar (tab) + tombol "Lanjut sebagai Tamu" |
-| `/assessment` | Stepper 4 langkah, bar preset "Isi Data Demo" di atas, ringkasan di langkah terakhir |
-| `/dashboard` | Baris atas: Kartu Persona + ScoreGauge; Radar + Top Triggers; What-If Simulator; Line Chart progres; kartu bantuan profesional (kondisional); disclaimer |
-| `/coach` | Header streak + lencana sumber rencana; daftar 7 misi (aksen hari aktif); form check-in harian |
-| `/focus` | Timer besar di tengah, kontrol minimal, panel 20-20-20 & suara latar |
-| `/settings` | Mode Malam, info Guest/akun, "Hapus semua data saya" (dialog konfirmasi) |
+| `/scan` | Bilah atas: Konteks singkat (jam tidur, kafein, aktivitas) + tombol **"Simulasi Sinyal Demo"** (3 preset tanpa butuh kamera); Tengah: Split 2 kolom (kiri `PulseCamViewport` dengan ROI Face Mesh + cincin 20 dtk; kanan `LivePulseChart` Chart.js real-time + pembacaan SQI & BPM live + mode proyektor) |
+| `/dashboard` | Baris atas: Kartu Profil Otonom + `StressGauge` + `AutonomicBalanceBar`; Tengah: Grid metrik HRV (`BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`) + Radar Otonom + Top Triggers; Bawah: What-If Recovery Simulator + Grafik Tren 14 Hari + Export Kartu + `ProfessionalHelpCard` (kondisional) + Disclaimer |
+| `/recovery` | Header streak + lencana sumber (`AI` / `Standar`); Kartu **Aksi Seketika (3–5 menit)**; Daftar 7 hari regulasi otonom; Form check-in harian |
+| `/breathe` | `BreathingPacer` besar di tengah, pemilih pola (*Cyclic Sighing*, *Box 4-4-4-4*, *4-7-8*), toggle opsional **"Pantau Nadi Live"** saat bernapas, panel suara latar (default mati) |
+| `/settings` | Mode Malam, preferensi tampilkan overlay Face Mesh, info Guest/akun, "Hapus semua data saya" (dialog konfirmasi), "Hapus akun" |
 
 ---
 
 ## 7. Checklist Visual (Definition of Done UI)
 - [ ] Semua token berasal dari CSS variables; tidak ada hex hardcode di komponen.
 - [ ] Kontras teks ≥ 4.5:1 (teks kecil) di mode terang **dan** gelap; hero lolos dengan foto paling terang.
-- [ ] Status risiko selalu ikon + teks.
-- [ ] Responsif di 360px & 1280px; tidak ada scroll horizontal.
+- [ ] Status stres otonom selalu ikon + teks.
+- [ ] Angka real-time memakai `JetBrains Mono` dengan `tabular-nums`.
+- [ ] Responsif di 360px & 1280px (termasuk viewport kamera `/scan`); tidak ada scroll horizontal.
 - [ ] `prefers-reduced-motion` dihormati; hero punya tombol jeda.
 - [ ] Fokus keyboard terlihat di semua kontrol; urutan tab logis.
 - [ ] Foto hero ≤ 250 KB, atribusi tercantum.
