@@ -1,0 +1,122 @@
+{
+  "model_version": "2026-11-25",
+  "random_state": 42,
+  "dataset": {
+    "source": "SWELL-KW HRV (qiriro/swell-heart-rate-variability-hrv)",
+    "calibration": "SWELL-anchored + Task Force ESC/NASPE normative rPPG 20s scale",
+    "train_rows_80pct": 13200,
+    "test_rows_20pct": 3300,
+    "external_unseen_test_rows": 3300
+  },
+  "clustering": {
+    "algorithm": "KMeans",
+    "n_clusters": 4,
+    "silhouette_score_test": 0.4789,
+    "k_sweep": {
+      "2": {
+        "inertia": 26256.3,
+        "silhouette": 0.6054
+      },
+      "3": {
+        "inertia": 17500.4,
+        "silhouette": 0.4558
+      },
+      "4": {
+        "inertia": 13391.2,
+        "silhouette": 0.4782
+      },
+      "5": {
+        "inertia": 12132.7,
+        "silhouette": 0.3533
+      },
+      "6": {
+        "inertia": 11057.7,
+        "silhouette": 0.2985
+      },
+      "7": {
+        "inertia": 10127.8,
+        "silhouette": 0.2839
+      },
+      "8": {
+        "inertia": 9604.1,
+        "silhouette": 0.2591
+      }
+    }
+  },
+  "regression": {
+    "algorithm": "RandomForestRegressor(n_estimators=200, max_depth=10, min_samples_leaf=5)",
+    "test_20pct_r2": 0.9588,
+    "test_20pct_mae": 4.77,
+    "test_20pct_rmse": 6.11,
+    "cv5_r2_mean": 0.9585,
+    "cv5_r2_std": 0.0013,
+    "cv5_mae_mean": 4.72,
+    "baseline_linear_r2": 0.9401,
+    "baseline_linear_mae": 5.81,
+    "external_unseen_swell_r2": 0.9611,
+    "external_unseen_swell_mae": 4.59
+  },
+  "permutation_importance": {
+    "lf_hf_ratio": 0.6707,
+    "rmssd_ms": 0.1364,
+    "activity_context": 0.1004,
+    "sleep_hours": 0.0721,
+    "heart_rate_bpm": 0.0301,
+    "caffeine_cups": 0.0011,
+    "sdnn_ms": 0.0006,
+    "pnn50_pct": 0.0003
+  },
+  "feature_ranges": {
+    "heart_rate_bpm": {
+      "min": 46.4,
+      "max": 158.0
+    },
+    "rmssd_ms": {
+      "min": 6.3,
+      "max": 89.1
+    },
+    "sdnn_ms": {
+      "min": 10.0,
+      "max": 114.3
+    },
+    "pnn50_pct": {
+      "min": 0.0,
+      "max": 58.6
+    },
+    "lf_hf_ratio": {
+      "min": 0.25,
+      "max": 6.71
+    },
+    "sleep_hours": {
+      "min": 2.5,
+      "max": 10.0
+    },
+    "caffeine_cups": {
+      "min": 0.0,
+      "max": 4.0
+    }
+  },
+  "sanity_checks": {
+    "monotonic_recovery_delta": -47.5,
+    "monotonic_passed": true,
+    "post_exercise_hr136_score": 27.0,
+    "post_exercise_hr136_risk": "Low",
+    "presets": {
+      "Mahasiswa Begadang (Fight-or-Flight)": {
+        "stress_score": 95.0,
+        "profile_name": "Fight-or-Flight Overload",
+        "risk_level": "Severe"
+      },
+      "Pekerja Tertekan Deadline": {
+        "stress_score": 47.3,
+        "profile_name": "Stimulated & Tense",
+        "risk_level": "Moderate"
+      },
+      "Kondisi Rileks (Rest-and-Digest)": {
+        "stress_score": 11.3,
+        "profile_name": "Rest-and-Digest Balanced",
+        "risk_level": "Low"
+      }
+    }
+  }
+}

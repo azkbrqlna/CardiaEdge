@@ -732,10 +732,10 @@ flowchart TB
 **Step 1 — Dataset & Training ML HRV (26–29 Nov)**
 - [x] Unduh dataset HRV stres (SWELL-KW / WESAD) ke `ml/dataset/` dan audit distribusinya di `ml/column_mapping.md`.
 - [x] Tentukan strategi label `stress_score` bebas *data leakage* (Strategi A atau hibrida/B).
-- [ ] Buat `ml/requirements.txt` (pin versi `scikit-learn`, `numpy`, `joblib`, `pandas`) & `.python-version`.
-- [ ] Buat `ml/train_model.py` + `ml/notebook.ipynb`: `cluster_scaler.joblib` + `kmeans_profile.joblib` (7 fitur numerik → `profile_map.json` + assert 4 profil unik).
-- [ ] Latih `rf_preprocessor.joblib` + `rf_stress.joblib` (8 fitur, `min_samples_leaf=5`) dan simpan evaluasi + `feature_ranges` ke `metrics.json`.
-- [ ] Jalankan sanity check (naik `rmssd_ms` & tidur menurunkan `stress_score`; 3 preset lolos) dan ekspor **6 artefak** ke `apps/api/app/models/`.
+- [x] Buat `ml/requirements.txt` (pin versi `scikit-learn`, `numpy`, `joblib`, `pandas`) & `.python-version`.
+- [x] Buat `ml/train_model.py` + `ml/notebook.ipynb`: `cluster_scaler.joblib` + `kmeans_profile.joblib` (7 fitur numerik → `profile_map.json` + assert 4 profil unik).
+- [x] Latih `rf_preprocessor.joblib` + `rf_stress.joblib` (8 fitur, `min_samples_leaf=5`) dan simpan evaluasi + `feature_ranges` ke `metrics.json`.
+- [x] Jalankan sanity check (naik `rmssd_ms` & tidur menurunkan `stress_score`; 3 preset lolos) dan ekspor **6 artefak** ke `apps/api/app/models/`.
 
 **Step 2 — FastAPI AI Service (30 Nov–4 Des)**
 - [ ] Buat `apps/api/requirements.txt` (versi paket identik dengan `ml/requirements.txt`) dan `apps/api/Dockerfile`.

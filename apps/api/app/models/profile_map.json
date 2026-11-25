@@ -1,0 +1,90 @@
+{
+  "0": {
+    "profile_name": "Fight-or-Flight Overload",
+    "profile_summary": "Sistem saraf simpatetik dominan dengan lonjakan rasio LF/HF dan variabilitas detak rendah, menandakan tubuh sedang berada dalam respons stres akut.",
+    "centroid_raw": {
+      "heart_rate_bpm": 94.61,
+      "rmssd_ms": 17.42,
+      "sdnn_ms": 26.94,
+      "pnn50_pct": 3.37,
+      "lf_hf_ratio": 4.47,
+      "sleep_hours": 5.4,
+      "caffeine_cups": 2.43
+    },
+    "centroid_z": {
+      "heart_rate_bpm": 1.291,
+      "rmssd_ms": -1.155,
+      "sdnn_ms": -1.012,
+      "pnn50_pct": -0.991,
+      "lf_hf_ratio": 1.633,
+      "sleep_hours": -0.646,
+      "caffeine_cups": 0.56
+    }
+  },
+  "1": {
+    "profile_name": "Rest-and-Digest Balanced",
+    "profile_summary": "Tonus parasimpatetik dominan dengan variabilitas detak jantung sehat, menandakan tubuh berada dalam kondisi pulih dan tenang.",
+    "centroid_raw": {
+      "heart_rate_bpm": 63.54,
+      "rmssd_ms": 62.25,
+      "sdnn_ms": 73.5,
+      "pnn50_pct": 33.63,
+      "lf_hf_ratio": 0.83,
+      "sleep_hours": 8.01,
+      "caffeine_cups": 0.25
+    },
+    "centroid_z": {
+      "heart_rate_bpm": -1.202,
+      "rmssd_ms": 1.265,
+      "sdnn_ms": 1.244,
+      "pnn50_pct": 1.285,
+      "lf_hf_ratio": -1.083,
+      "sleep_hours": 1.145,
+      "caffeine_cups": -1.151
+    }
+  },
+  "2": {
+    "profile_name": "Stimulated & Tense",
+    "profile_summary": "Stimulasi kerja intens atau kafein menjaga denyut jantung tetap terjaga; jeda napas singkat akan membantu menurunkan ketegangan.",
+    "centroid_raw": {
+      "heart_rate_bpm": 84.48,
+      "rmssd_ms": 35.63,
+      "sdnn_ms": 44.84,
+      "pnn50_pct": 13.03,
+      "lf_hf_ratio": 2.13,
+      "sleep_hours": 6.3,
+      "caffeine_cups": 2.74
+    },
+    "centroid_z": {
+      "heart_rate_bpm": 0.478,
+      "rmssd_ms": -0.172,
+      "sdnn_ms": -0.145,
+      "pnn50_pct": -0.265,
+      "lf_hf_ratio": -0.117,
+      "sleep_hours": -0.024,
+      "caffeine_cups": 0.808
+    }
+  },
+  "3": {
+    "profile_name": "Exhausted & Depleted",
+    "profile_summary": "Durasi tidur singkat menekan cadangan pemulihan otonom sehingga SDNN dan daya adaptasi detak jantung terhadap stres menurun.",
+    "centroid_raw": {
+      "heart_rate_bpm": 78.88,
+      "rmssd_ms": 24.13,
+      "sdnn_ms": 28.33,
+      "pnn50_pct": 5.47,
+      "lf_hf_ratio": 2.94,
+      "sleep_hours": 4.39,
+      "caffeine_cups": 1.85
+    },
+    "centroid_z": {
+      "heart_rate_bpm": 0.029,
+      "rmssd_ms": -0.793,
+      "sdnn_ms": -0.945,
+      "pnn50_pct": -0.834,
+      "lf_hf_ratio": 0.485,
+      "sleep_hours": -1.337,
+      "caffeine_cups": 0.11
+    }
+  }
+}
