@@ -722,11 +722,11 @@ flowchart TB
 - **Cara kerja paralel:** A1 tidak perlu menyentuh UI Next.js. Pastikan JSON respons FastAPI persis §7.2 agar saat A3 mengubah `NEXT_PUBLIC_USE_MOCK_API=false` di Sync 2, integrasi langsung menyambung.
 
 **Step 0 — Kick-off & Repo (25 Nov)**
-- [ ] Rapikan struktur monorepo (`ml/`, `apps/api/`, `apps/web/`, `docker/postgres/`, `docs/`, `scripts/`).
-- [ ] Perbarui `.gitignore` (abaikan `.env`, `node_modules`, `.venv`, CSV besar; **jangan** abaikan `apps/api/app/models/*.joblib`) & `.dockerignore`.
-- [ ] Perbarui `.env.example` sesuai seluruh variabel `AGENTS.md` §8 (tanpa nilai rahasia).
-- [ ] Siapkan `docker-compose.yml` (layanan `db`), `docker-compose.dev.yml`, dan `Caddyfile` kerangka.
-- [ ] Verifikasi `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db` sehat dan bisa diakses `psql`.
+- [x] Rapikan struktur monorepo (`ml/`, `apps/api/`, `apps/web/`, `docker/postgres/`, `docs/`, `scripts/`).
+- [x] Perbarui `.gitignore` (abaikan `.env`, `node_modules`, `.venv`, CSV besar; **jangan** abaikan `apps/api/app/models/*.joblib`) & `.dockerignore`.
+- [x] Perbarui `.env.example` sesuai seluruh variabel `AGENTS.md` §8 (tanpa nilai rahasia).
+- [x] Siapkan `docker-compose.yml` (layanan `db`), `docker-compose.dev.yml`, dan `Caddyfile` kerangka.
+- [ ] Verifikasi `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db` sehat dan bisa diakses `psql` *(konfigurasi YAML sudah valid via `docker compose config --quiet`; tinggal uji jalankan container `db` lokal)*.
 - [ ] Tentukan VPS + domain/subdomain dan arahkan DNS A-record sejak awal (propagasi TLS).
 
 **Step 1 — Dataset & Training ML HRV (26–29 Nov)**
@@ -766,11 +766,11 @@ flowchart TB
 - **Cara kerja paralel:** Di Step 1–2, A2 memakai `NEXT_PUBLIC_USE_MOCK_API=true` (`mockApi.ts`) dan `guestStorage`, sehingga halaman `/scan` sudah bisa dites penuh end-to-end tanpa menunggu FastAPI A1!
 
 **Step 0 — Design Tokens & Dependensi rPPG (25 Nov)**
-- [ ] Terapkan token warna `DESIGN.md` §2.5 di `globals.css` (Kertas Udang + Obsidian Deep, kunci tema `cardiaedge:v1:theme`, skrip anti-FOUC).
-- [ ] Pasang font via `next/font` (`Plus Jakarta Sans`, `Inter`, `Playfair Display` italic, `JetBrains Mono` dengan `tabular-nums`).
-- [ ] Pasang dependensi `@mediapipe/tasks-vision`, `@techstark/opencv-js`, `chart.js`, `lucide-react`.
-- [ ] Buat halaman placeholder untuk `/`, `/auth`, `/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`.
-- [ ] Verifikasi `npm run build` & `npm run lint` bersih.
+- [x] Terapkan token warna `DESIGN.md` §2.5 di `globals.css` (Kertas Udang + Obsidian Deep, kunci tema `cardiaedge:v1:theme`, skrip anti-FOUC).
+- [x] Pasang font via `next/font` (`Plus Jakarta Sans`, `Inter`, `Playfair Display` italic, `JetBrains Mono` dengan `tabular-nums`).
+- [x] Pasang dependensi `@mediapipe/tasks-vision`, `@techstark/opencv-js`, `chart.js`, `lucide-react`.
+- [x] Buat halaman placeholder untuk `/`, `/auth`, `/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`.
+- [x] Verifikasi `npm run build` & `npm run lint` bersih.
 
 **Step 1 — UI Fondasi, Landing Page & rPPG DSP Engine (26–29 Nov)**
 - [ ] Bangun `components/layout` (`Navbar` adaptif transparan→frosted, `Footer` berisi disclaimer non-diagnosis + jaminan *Zero-Video-Upload* + kredit foto, `ThemeToggle`).
@@ -804,10 +804,10 @@ flowchart TB
 - **Cara kerja paralel:** Sebelum `StressGauge`/`RiskBadge` dari A2 selesai di merge, A3 memakai placeholder sederhana atau menunggu **Sync 1** saat komponen dasar A2 sudah masuk `main`.
 
 **Step 0 — Kontrak Tipe, Mock API, Tanggal & Streak (25 Nov)**
-- [ ] Buat `apps/web/src/lib/types.ts` & `constants.ts` persis `rancangan.md` §7.4 (**kunci kontrak untuk A1 & A2**).
-- [ ] Buat `apps/web/src/lib/mockApi.ts` (respons realistis untuk 3 preset §4.5, `simulate`, dan `generatePlan`).
-- [ ] Buat `apps/web/src/lib/date.ts` (tanggal lokal `YYYY-MM-DD` tanpa konversi UTC).
-- [ ] Buat `apps/web/src/lib/streak.ts` (fungsi murni §4.6) + tes unit (log kosong, hari ini, kemarin, bolong 1 hari, lintas bulan).
+- [x] Buat `apps/web/src/lib/types.ts` & `constants.ts` persis `rancangan.md` §7.4 (**kunci kontrak untuk A1 & A2**).
+- [x] Buat `apps/web/src/lib/mockApi.ts` (respons realistis untuk 3 preset §4.5, `simulate`, dan `generatePlan`).
+- [x] Buat `apps/web/src/lib/date.ts` (tanggal lokal `YYYY-MM-DD` tanpa konversi UTC).
+- [x] Buat `apps/web/src/lib/streak.ts` (fungsi murni §4.6) + tes unit (log kosong, hari ini, kemarin, bolong 1 hari, lintas bulan).
 
 **Step 1 — Skema PostgreSQL, Auth & StorageAdapter (26–29 Nov)**
 - [ ] Buat `docker/postgres/init.sql` persis `rancangan.md` §6 (idempoten, uji dijalankan ulang pada `docker compose up db`).
@@ -837,7 +837,7 @@ flowchart TB
 ---
 
 ### 10.3 Checklist Wajib di Setiap Sync Point
-- [ ] **Sync 0 (25 Nov malam):** `types.ts`, `constants.ts`, `mockApi.ts` ada di `main`; `docker compose up db` sehat; `npm run build` hijau.
+- [ ] **Sync 0 (25 Nov malam):** `types.ts`, `constants.ts`, `mockApi.ts` ada di `main` [x]; `npm run build` hijau [x]; tinggal jalankan `docker compose up -d db` untuk verifikasi DB lokal.
 - [ ] **Sync 1 (29 Nov malam):** A1 punya 6 artefak `.joblib/.json`; A2 punya Landing + komponen UI + tes unit `lib/rppg` hijau; A3 punya `/auth` + `StorageAdapter` + DB `init.sql` jalan.
 - [ ] **Sync 2 (4 Des malam):** FastAPI `pytest` hijau; `/scan`, `/dashboard`, `/recovery` terhubung. **`NEXT_PUBLIC_USE_MOCK_API` diubah ke `false`** dan dites lokal full flow.
 - [ ] **Sync 3 (8 Des malam):** Deploy VPS aktif di domain **HTTPS**; tes kamera langsung dari HP & laptop; tes isolasi user A vs B lulus.
