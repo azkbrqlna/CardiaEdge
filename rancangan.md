@@ -730,8 +730,8 @@ flowchart TB
 - [ ] Tentukan VPS + domain/subdomain dan arahkan DNS A-record sejak awal (propagasi TLS).
 
 **Step 1 — Dataset & Training ML HRV (26–29 Nov)**
-- [ ] Unduh dataset HRV stres (SWELL-KW / WESAD) ke `ml/dataset/` dan audit distribusinya di `ml/column_mapping.md`.
-- [ ] Tentukan strategi label `stress_score` bebas *data leakage* (Strategi A atau hibrida/B).
+- [x] Unduh dataset HRV stres (SWELL-KW / WESAD) ke `ml/dataset/` dan audit distribusinya di `ml/column_mapping.md`.
+- [x] Tentukan strategi label `stress_score` bebas *data leakage* (Strategi A atau hibrida/B).
 - [ ] Buat `ml/requirements.txt` (pin versi `scikit-learn`, `numpy`, `joblib`, `pandas`) & `.python-version`.
 - [ ] Buat `ml/train_model.py` + `ml/notebook.ipynb`: `cluster_scaler.joblib` + `kmeans_profile.joblib` (7 fitur numerik → `profile_map.json` + assert 4 profil unik).
 - [ ] Latih `rf_preprocessor.joblib` + `rf_stress.joblib` (8 fitur, `min_samples_leaf=5`) dan simpan evaluasi + `feature_ranges` ke `metrics.json`.
