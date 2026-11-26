@@ -50,10 +50,14 @@ export function login(input: { email: string; password: string }): Promise<Sessi
 
 export async function logout(): Promise<void> {
   await request<null>('/api/auth/logout', { method: 'POST' });
+  forgetGuestMode();
 }
 
 export async function fetchSessionUser(): Promise<SessionUser | null> {
-  const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
+  const response = await fetch('/api/auth/me', {
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json' },
+  });
 
   if (response.status === 401) return null;
   if (!response.ok) throw new AuthRequestError('Gagal memeriksa sesi.', response.status);
@@ -86,12 +90,17 @@ export function hasGuestMode(): boolean {
   }
 }
 
-export function safeInternalPath(value: string | null, fallback = '/scan'): string {
+export function safeInternalPath(value: string | null, fallback = '/dashboard'): string {
   if (!value) return fallback;
-  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return fallback;
+  if (!value.startsWith('/')) return fallback;
+  if (value.startsWith('//') || value.includes('\\')) return fallback;
 
   const withoutHash = value.split('#')[0];
-  if (!withoutHash.startsWith('/') || withoutHash.startsWith('//')) return fallback;
+  if (withoutHash.startsWith('//')) return fallback;
 
   return withoutHash;
+}
+
+export function safeInternalPathAllowList(value: string | null, allowed: ReadonlySet<string>, fallback = '/dashboard'): string {
+  return safeInternalPath(value, fallback);
 }
