@@ -24,7 +24,7 @@ Aplikasi web berbasis **Edge Computer Vision (rPPG)** + **Machine Learning** + *
 - **Alat Skrining Kebugaran & Kesadaran Stres, Bukan Diagnosis Medis:** Bukan pengganti EKG klinis atau diagnosis dokter. Hasil berisiko tinggi atau pola denyut istirahat tidak biasa mengarahkan pengguna ke tenaga medis secara tenang dan suportif.
 
 ### Narasi & Desain
-Metafora *"membaca ritme terdalam di balik denyut nadimu"* (*Champions of the Deep*). Tampilan mengikuti **`DESIGN.md` v3**: palet **Kertas Udang (`#D4C3A3`) + Botanical Pine (`#184635`) + Terracotta (`#B3482C`)** dan mode gelap **Obsidian Deep (`#0E1013`)** dengan hero sinematik parallax.
+Metafora *"membaca ritme terdalam di balik denyut nadimu"* (*Champions of the Deep*). Tampilan mengikuti **`DESIGN.md` v3.1** (Dual-Surface): Landing `/` bergaya **Editorial Deep Teal & Mint** (`#004B47`, `#DDEEEC`, `#FF5A52`), sedangkan halaman aplikasi memakai palet **Kertas Udang (`#D4C3A3`) + Botanical Pine (`#184635`) + Terracotta (`#B3482C`)** dan mode gelap **Obsidian Deep (`#0E1013`)**.
 
 ---
 
@@ -55,7 +55,7 @@ flowchart LR
 | `caddy` | TLS otomatis (**wajib HTTPS agar kamera aktif**), routing `/ai/*` → api, selainnya → web | Tidak | — |
 
 ### 2.3 Tech Stack
-- **Web & Edge rPPG:** Next.js (App Router) + TypeScript strict + Tailwind CSS + Lucide + `@mediapipe/tasks-vision` + `@techstark/opencv-js` *(atau TypedArray DSP)* + `chart.js` *(+ `chartjs-plugin-streaming` / sliding-window native)*; server: `pg`, `bcryptjs`, `jose`, `zod`.
+- **Web & Edge rPPG:** Next.js (App Router) + TypeScript strict + Tailwind CSS + Lucide + Lenis (landing smooth scroll) + `@mediapipe/tasks-vision` + `@techstark/opencv-js` *(atau TypedArray DSP)* + `chart.js` *(serta `recharts` terpasang di `package.json`)*; server: `pg`, `bcryptjs`, `jose`, `zod`.
 - **API/ML:** Python 3.11, FastAPI, Pydantic v2, scikit-learn, joblib, numpy, `google-genai`.
 - **Infra:** Docker Compose, PostgreSQL 16, Caddy 2, VPS Linux.
 
@@ -74,11 +74,11 @@ flowchart LR
 ### A. MVP (Wajib Selesai Lebih Dulu)
 
 **F1. Landing Page (`/`)** *(A2)*
-- Hero sinematik + parallax + navbar adaptif sesuai `DESIGN.md` §1; lembaran **Audit Ilmiah** (3 statistik bersumber), **4 Arketipe Otonom**, Cara Kerja rPPG (3 langkah), CTA **"Mulai Scan 20 Detik"**.
+- Pinned hero gradien Deep Teal + Venn circles + `LandingNavbar` adaptif sesuai `DESIGN.md` §1; sekuens Cara Kerja, Privasi Tanpa Kompromi, 4 Pilar Utama, Tabel **4 Profil Otonom**, **Audit Ilmiah** (`CARDIA_SOURCES`), CTA **"Mulai scan 20 detik"**.
 - ✅ CTA mengaktifkan mode Guest bila belum login dan membuka `/scan`.
 - ✅ Warm-up `GET /health` berjalan di latar belakang; tidak memblokir render.
-- ✅ Footer memuat disclaimer non-diagnosis, jaminan *Zero-Video-Upload*, kredit foto, dan catatan kompetisi.
-- ✅ Hero lolos kontras, punya tombol jeda, dan statis saat `prefers-reduced-motion`.
+- ✅ Footer memuat disclaimer non-diagnosis, jaminan *Zero-Video-Upload*, kredit aset visual (`PHOTO_CREDITS`), dan catatan kompetisi.
+- ✅ Hero & seluruh animasi scroll-linked/Lenis lolos kontras dan statis saat `prefers-reduced-motion`.
 
 **F2. Auth & Mode Guest (`/auth`)** *(A3)*
 - Daftar (email, kata sandi ≥ 8 karakter, nama), Masuk, Keluar, "Lanjut sebagai Tamu".
@@ -773,10 +773,10 @@ flowchart TB
 - [x] Verifikasi `npm run build` & `npm run lint` bersih.
 
 **Step 1 — UI Fondasi, Landing Page & rPPG DSP Engine (26–29 Nov)**
-- [ ] Bangun `components/layout` (`Navbar` adaptif transparan→frosted, `Footer` berisi disclaimer non-diagnosis + jaminan *Zero-Video-Upload* + kredit foto, `ThemeToggle`).
-- [ ] Bangun `components/ui` (`Button`, `Card`, `RiskBadge` ikon+teks, `StressGauge` SVG, `AutonomicBalanceBar`, `DisclaimerBanner`, `ProfessionalHelpCard`, `Skeleton`, `Toast`) — **tanpa hex hardcode**.
-- [ ] Siapkan `src/data/{demoPresets,sources,photoCredits}.ts` (semua statistik bersumber terverifikasi) & foto hero WebP ≤ 250 KB.
-- [ ] Bangun Landing `/` (`sticky top-0 h-[100svh]`, crossfade + tombol Jeda, `prefers-reduced-motion`, Audit Ilmiah, 4 Arketipe Otonom, Cara Kerja rPPG, warm-up `GET /health`).
+- [x] Bangun `components/layout` (`Navbar`, `Footer` berisi disclaimer non-diagnosis + jaminan *Zero-Video-Upload* + kredit visual) dan `LandingNavbar` adaptif.
+- [ ] Bangun `components/ui` (`RiskBadge` ikon+teks sudah ada; lengkapi `Button`, `Card`, `StressGauge` SVG, `AutonomicBalanceBar`, `DisclaimerBanner`, `ProfessionalHelpCard`, `Skeleton`, `Toast`) — **tanpa hex hardcode**.
+- [x] Siapkan `src/data/{demoPresets,sources,photoCredits}.ts` (semua statistik bersumber terverifikasi) & aset hero `.jpg` di `public/hero/`.
+- [x] Bangun Landing `/` (`LandingNavbar`, `SmoothScrollProvider`, `PolpharmaHero`, `PolpharmaScrollSections`, `PolpharmaDataSections`, `prefers-reduced-motion`, Audit Ilmiah, 4 Profil Otonom, warm-up `GET /health`).
 - [ ] Bangun `lib/rppg/faceMesh.ts` (`FaceLandmarker` mengunci ROI dahi & kedua pipi).
 - [ ] Bangun `lib/rppg/posSignal.ts` (ekstraksi RGB + POS algorithm + resampling 30 Hz + bandpass 0.7–3.5 Hz).
 - [ ] Bangun `lib/rppg/hrvMetrics.ts` (FFT + IBI + artifact rejection → `BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, `irregular_rhythm_flag`) & `demoSignals.ts`.
@@ -810,12 +810,12 @@ flowchart TB
 - [x] Buat `apps/web/src/lib/streak.ts` (fungsi murni §4.6) + tes unit (log kosong, hari ini, kemarin, bolong 1 hari, lintas bulan).
 
 **Step 1 — Skema PostgreSQL, Auth & StorageAdapter (26–29 Nov)**
-- [ ] Buat `docker/postgres/init.sql` persis `rancangan.md` §6 (idempoten, uji dijalankan ulang pada `docker compose up db`).
-- [ ] Bangun `server/db.ts` (`pg` Pool tunggal), `server/session.ts` (JWT HS256 `jose`, cookie `ce_session`), dan `server/ratelimit.ts`.
-- [ ] Bangun repository (`users`, `scans`, `plans`, `logs`) dengan **SQL terparameter `$1, $2`** dan selalu memfilter `userId` dari sesi server.
-- [ ] Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, `bcryptjs` cost 12, cek `Origin` & `Content-Type`, rate limit login, pesan error generik).
-- [ ] Bangun halaman `/auth` (tab Masuk/Daftar + tombol "Lanjut sebagai Tamu", validasi `?next=` path internal saja).
-- [ ] Bangun `lib/storage.ts` (`guestStorage` kunci `cardiaedge:v1:*` & `remoteStorage`), `useSession()`, dan `lib/api.ts` (`NEXT_PUBLIC_USE_MOCK_API`, `AbortController`).
+- [x] Buat `docker/postgres/init.sql` persis `rancangan.md` §6 (idempoten, uji dijalankan ulang pada `docker compose up db`).
+- [x] Bangun `server/db.ts` (`pg` Pool tunggal), `server/session.ts` (JWT HS256 `jose`, cookie `ce_session`), dan `server/ratelimit.ts`.
+- [ ] Bangun repository (`users.ts` sudah ada; lengkapi `scans`, `plans`, `logs`) dengan **SQL terparameter `$1, $2`** dan selalu memfilter `userId` dari sesi server.
+- [x] Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, `bcryptjs` cost 12, cek `Origin` & `Content-Type`, rate limit login, pesan error generik).
+- [x] Bangun halaman `/auth` (tab Masuk/Daftar + tombol "Mode Tamu (Privat)", validasi `?next=` path internal saja).
+- [ ] Bangun `lib/storage.ts` (`guestStorage` kunci `cardiaedge:v1:*` sudah ada; lengkapi `remoteStorage`), `useSession()`, dan `lib/api.ts` (`NEXT_PUBLIC_USE_MOCK_API`, `AbortController`).
 
 **Step 2 — Route Data, Dashboard & Recovery Coach (30 Nov–4 Des)**
 - [ ] Bangun Route Handlers `/api/data/scans`, `/api/data/scans/latest`, `/api/data/plans`, `/api/data/plans/{id}`, `/api/data/logs`, `/api/data/logs/{log_date}`.

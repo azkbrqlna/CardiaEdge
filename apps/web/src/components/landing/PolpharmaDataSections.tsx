@@ -3,6 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import { CARDIA_SOURCES } from '@/data/sources';
+import { PHOTO_CREDITS } from '@/data/photoCredits';
 import { CoralFourDots, Eyebrow, HairlineRule, MoreCircleBadge, NumberBadge } from './PolpharmaMotifs';
 
 const LIFECYCLE_PHASES = [
@@ -371,6 +374,57 @@ export function PolpharmaDataSections() {
         </div>
       </section>
 
+      {/* 11.5 Audit Ilmiah & Referensi Terverifikasi */}
+      <section data-nav-theme="light" className="bg-[#E8F3F1] text-[#0A3D3A] py-24 sm:py-32 px-5 sm:px-10">
+        <div className="max-w-[1680px] mx-auto space-y-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-4 max-w-2xl">
+              <Eyebrow>Audit Ilmiah</Eyebrow>
+              <h2
+                className="font-editorial font-normal leading-[1.06] tracking-[-0.02em]"
+                style={{ fontSize: 'clamp(2.15rem, 4vw, 3.5rem)' }}
+              >
+                Berbasis Riset Kardiovaskular &amp; Psikofisiologi HRV
+              </h2>
+            </div>
+            <p className="font-sans text-sm sm:text-base text-[#435755] max-w-md leading-relaxed">
+              Seluruh statistik konteks dan dasar pemrosesan sinyal POS rPPG merujuk pada publikasi resmi organisasi
+              kesehatan dan literatur peer-reviewed.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {CARDIA_SOURCES.map((src) => (
+              <article
+                key={src.id}
+                className="rounded-[16px] border border-[#004B47]/15 bg-white p-6 sm:p-8 flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3 text-xs font-mono text-[#435755]">
+                    <span>{src.organization}</span>
+                    <span>{src.year}</span>
+                  </div>
+                  <h3 className="font-sans font-semibold text-lg text-[#0A3D3A] leading-snug">{src.title}</h3>
+                  <p className="font-sans text-sm text-[#435755] leading-relaxed">{src.summary}</p>
+                </div>
+
+                <div>
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#004B47] hover:underline focus-visible:ring-2 focus-visible:ring-[#004B47] rounded"
+                  >
+                    <span>Baca sumber asli</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 12. Final CTA (Dark Teal Gradient ~100vh) */}
       <section
         data-nav-theme="dark"
@@ -447,6 +501,12 @@ export function PolpharmaDataSections() {
                 perangkat Anda. CardiaEdge adalah alat skrining kebugaran &amp; kesadaran stres otonom, bukan pengganti
                 EKG klinis atau diagnosis dokter.
               </p>
+              {PHOTO_CREDITS.length > 0 && (
+                <p className="font-sans text-xs text-white/65 max-w-md leading-relaxed">
+                  <strong>Atribusi Visual:</strong>{' '}
+                  {PHOTO_CREDITS.map((credit) => `${credit.source} — ${credit.photographer}`).join(' · ')}
+                </p>
+              )}
             </div>
 
             <div className="md:col-span-6 grid grid-cols-2 gap-6 font-editorial text-xl">

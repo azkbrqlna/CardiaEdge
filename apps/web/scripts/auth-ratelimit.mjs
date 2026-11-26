@@ -7,7 +7,7 @@ const post = (path, body, headers = {}) =>
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 
-const email = `rl.${Date.now()}@detox.test`;
+const email = `rl.${Date.now()}@cardiaedge.test`;
 const ip = '203.0.113.' + Math.floor(Math.random() * 200);
 
 await post('/api/auth/register', {

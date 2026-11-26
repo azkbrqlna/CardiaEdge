@@ -10,7 +10,7 @@ class InMemoryRateLimiter:
         self.history: Dict[str, List[float]] = {}
 
     def get_client_ip(self, request: Request) -> str:
-        # Periksa X-Forwarded-For untuk reverse proxy (Render / HF Spaces)
+        # Periksa X-Forwarded-For untuk reverse proxy (Caddy / Docker)
         forwarded_for = request.headers.get("x-forwarded-for")
         if forwarded_for:
             # Ambil IP klien pertama jika ada daftar IP

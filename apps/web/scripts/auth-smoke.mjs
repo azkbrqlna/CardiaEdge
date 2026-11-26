@@ -1,5 +1,5 @@
 const BASE = 'http://127.0.0.1:3000';
-const email = `node.${Date.now()}@detox.test`;
+const email = `node.${Date.now()}@cardiaedge.test`;
 
 const post = (path, body, headers = {}) =>
   fetch(BASE + path, {

@@ -1,32 +1,33 @@
-# DESIGN.md — Sistem Desain CardiaEdge: "Warm Editorial & Botanical Calm" (v3)
+# DESIGN.md — Sistem Desain CardiaEdge: Dual-Surface Editorial & Botanical Calm (v3.1)
 
 Dokumen ini adalah **sumber kebenaran tunggal untuk identitas visual, token warna, tipografi, dan interaksi**. Jika `AGENTS.md` atau `rancangan.md` bertentangan dengan dokumen ini soal tampilan, **DESIGN.md yang menang**. Pemilik dokumen: Anggota 2 (UI/UX).
 
-> **Catatan revisi v3 (Perombakan Total → CardiaEdge / PulseCam):** Seluruh identitas produk, metafora, tata letak halaman, dan spesifikasi komponen dirombak total untuk platform skrining kardiovaskular & stres otonom berbasis kamera (*rPPG*). **Palet warna (Kertas Udang, Botanical Pine, Terracotta, dan Obsidian Deep) beserta uji kontras WCAG dipertahankan utuh.**
+> **Catatan revisi v3.1 (Penyelarasan Implementasi Terkini):** CardiaEdge menerapkan pendekatan **Dual-Surface**:
+> 1. **Landing Page (`/` — Editorial Deep Teal & Mint):** menggunakan gradien Deep Teal (`#004B47` / `#005F5A`), Soft Mint (`#DDEEEC` / `#E8F3F1`), Putih (`#FFFFFF`), aksen Bright Teal (`#0FA8A3`) & Coral CTA (`#FF5A52`), `Lenis` smooth scroll, dan pinned hero parallax.
+> 2. **Halaman Aplikasi (`/auth`, `/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings` — Warm Editorial & Botanical Calm):** menggunakan token CSS variables **Kertas Udang (`#D4C3A3`)**, **Botanical Pine (`#184635`)**, **Terracotta (`#B3482C`)**, serta mode gelap **Obsidian Deep (`#0E1013`)** beserta uji kontras WCAG.
 
 ---
 
 ## 1. Filosofi & Visi Estetika
 
-* **Konsep:** *"Warm Editorial & Botanical Calm"* — tenang seperti ruang baca bernuansa kertas hangat dan jurnal klinis berkelas, bukan ruang gawat darurat rumah sakit yang dingin atau antarmuka neon *cyberpunk*.
+* **Konsep:** *"Warm Editorial & Botanical Calm"* — tenang seperti ruang baca bernuansa kertas hangat dan jurnal bioteknologi/klinis berkelas, bukan ruang gawat darurat rumah sakit yang dingin atau antarmuka neon *cyberpunk*.
 * **Prinsip Utama:** *Teknologi biometrik yang menenangkan dan berempati.* Mengukur denyut jantung dan stres saraf tidak boleh memicu kecemasan baru. Antarmuka terasa seperti produk kesehatan siap pakai, bukan prototipe lomba. Tidak ada stempel/banner kompetisi di area hero; penyebutan kompetisi hanya di catatan kaki footer.
 * **Metafora tema (*Champions of the Deep*):** *"Membaca ritme terdalam di balik denyut nadimu."* Menyelam dari permukaan kesibukan harian menuju sinyal biologis paling jujur—memetakan apakah sistem saraf berada dalam badai simpatetik (*Fight-or-Flight*) atau ketenangan parasimpatetik (*Rest-and-Digest*). Metafora hadir lewat bahasa editorial dan gerakan gelombang nadi yang organik.
 * **Karakter Visual:** hangat, presisi ilmiah, tenang, berempati. Hindari warna neon menyilaukan, gradien ungu-pink, dan efek visual *sci-fi* berlebihan pada wajah pengguna.
 
-### 1.1 Hero Full-Bleed & Parallax Reveal
-* Latar hero berupa foto sinematik yang berganti otomatis (*auto-crossfade*), menggambarkan suasana tenang hingga momen fokus/istirahat: cahaya pagi di meja kerja, seseorang menarik napas dalam di dekat jendela, dan suasana malam yang tenang tanpa tekanan alat medis.
-* **Panggung hero terkunci di puncak:** `sticky top-0 h-[100svh]` (pakai `svh`, bukan `vh`, agar tidak melompat oleh address bar mobile). Foto tidak bertranslasi ke bawah, sehingga tidak ada celah putih di bawah navbar.
-* **Lembaran konten bawah** (Audit Ilmiah & 4 Arketipe Otonom) meluncur naik menutup hero: `relative z-10 bg-[var(--bg)] border-t border-[var(--hairline)]`.
-* Teks hero memudar halus (*gentle fade-out*) saat lembaran mulai menutupinya.
-* **Navbar adaptif:** di puncak hero = transparan kaca dengan teks putih; setelah scroll > 40px = bilah *frosted linen* (`backdrop-blur`) dengan teks `--ink`. Transisi 200 ms.
+### 1.1 Hero Full-Bleed & Scroll Reveal (Landing `/`)
+* **Pinned Hero (`PolpharmaHero`):** wadah `md:h-[155vh]` dengan panggung sticky `md:sticky md:top-0 min-h-[100svh] md:h-[100svh]` (pakai `svh`, bukan `vh`, agar tidak melompat oleh address bar mobile). Latar belakang memakai gradien Deep Teal ke Mint (`#005F5A → #0A7A76 → #9AC8C4`) beserta dua lingkaran Venn-merge translusen yang bergerak berlawanan saat scroll.
+* **Lembaran & sekuens konten bawah (`PolpharmaScrollSections` & `PolpharmaDataSections`):** terdiri atas Intro Privasi (`#004B47`), Foto Parallax Penuh (`pb-biotech-lab.jpg`), Strip Statistik Inti (`20 dtk`, `0 KB`, `4`), sekuens *Cara Kerja* dengan *word-fill* mengikuti scroll, *Pinned Statement* (*circle clip-path wipe* + `pb-glass-spheres.jpg`), *Pinned 4-Step Pillars*, *Glass Interstitial*, *Alur Pemindaian*, Tabel *Profil Otonom*, Carousel Modul (*draggable*), **Audit Ilmiah** (`CARDIA_SOURCES`), CTA Penutup, dan Footer.
+* **Navbar adaptif (`LandingNavbar`):** membaca atribut `data-nav-theme="dark" | "light"` dari section yang sedang berada di bawah puncak viewport dan berpindah otomatis antara mode kaca Deep Teal (teks putih) dan pil putih (`#0A3D3A`), dilengkapi pil *Simulasi Demo* mengambang di kanan bawah pada desktop/tablet.
+* **Smooth Scrolling (`SmoothScrollProvider`):** memakai `Lenis` pada landing `/` dan otomatis nonaktif ketika `prefers-reduced-motion: reduce` aktif.
 
-### 1.2 Aturan Foto Hero (wajib)
-1. **Lisensi:** hanya foto milik sendiri/tim atau berlisensi bebas pakai komersial (mis. Unsplash/Pexels). Simpan atribusi (fotografer + tautan) di `apps/web/src/data/photoCredits.ts` dan tampilkan di footer. Hindari foto wajah orang yang dikenali kecuali memakai foto sendiri dengan izin tertulis.
-2. **Jumlah & bobot:** 3–4 foto, format **WebP/AVIF**, lebar 1920 px, target ≤ 250 KB per foto. Foto pertama dimuat `priority`; sisanya *lazy*. Sediakan `blur placeholder`.
-3. **Keterbacaan (scrim):** teks putih di atas foto harus ≥ 4.5:1. Gunakan **scrim tipis** (gradien dari bawah/kiri, opasitas ≤ 45%) + `text-shadow` halus, bukan overlay gelap tebal. Uji dengan foto yang **paling terang**. Pilih foto bernada tengah-gelap sebagai prioritas.
-4. **Aksesibilitas gerak:** crossfade otomatis wajib punya **tombol Jeda/Putar** dan indikator slide yang bisa difokus keyboard. Di bawah `prefers-reduced-motion: reduce`: tanpa crossfade otomatis, tanpa zoom, tanpa parallax (tampilkan foto pertama statis).
-5. **Performa mobile:** parallax hanya memakai `transform` (tanpa animasi `top/height`), listener `scroll` bersifat *passive* atau memakai `requestAnimationFrame`. Di layar < 768 px, kurangi ke fade-out teks saja (tanpa parallax multi-plane).
-6. Foto bersifat dekoratif: `alt=""` dan `aria-hidden`, sedangkan makna hero disampaikan lewat teks.
+### 1.2 Aturan Foto & Aset Visual (Landing `/`)
+1. **Lisensi & Atribusi:** aset visual di `apps/web/public/hero/*.jpg` (`pb-biotech-lab.jpg`, `pb-glass-spheres.jpg`, `hero-calm-pulse.jpg`) adalah visual *AI-generated* lokal milik tim (`AI GENERATED`), dicatat di `apps/web/src/data/photoCredits.ts` (`PHOTO_CREDITS`), dan ditampilkan atribusinya di footer. Hindari foto wajah orang yang dikenali tanpa izin tertulis.
+2. **Format & Bobot Saat Ini:** aset di `apps/web/public/hero/` saat ini berformat `.jpg` (~475–734 KB); foto di bagian atas/hero memakai `sizes` responsif, sedangkan konversi/kompresi ke `.webp` ≤ 250 KB direkomendasikan sebagai optimasi menjelang rilis final.
+3. **Keterbacaan (scrim):** teks putih di atas foto/gradien wajib ≥ 4.5:1 dengan overlay gradien Deep Teal (`#004B47`) yang memadai.
+4. **Aksesibilitas gerak:** di bawah `prefers-reduced-motion: reduce`, seluruh animasi scroll-linked, parallax, smooth scroll `Lenis`, dan efek *word-fill* dimatikan (teks tampil penuh secara statis).
+5. **Performa mobile:** parallax hanya memakai `transform` dan `opacity` melalui `requestAnimationFrame` dengan listener `passive: true`. Di layar `< 768 px`, efek parallax multi-plane dinonaktifkan agar scroll tetap ringan.
+6. Foto dekoratif menggunakan `alt=""` atau deskripsi ringkas non-redundan, sedangkan makna konten disampaikan lewat teks editorial.
 
 ---
 
@@ -102,19 +103,29 @@ Dokumen ini adalah **sumber kebenaran tunggal untuk identitas visual, token warn
 ```
 Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default mengikuti `prefers-color-scheme`, dengan toggle manual tersimpan di `localStorage` (`cardiaedge:v1:theme`). Pasang skrip kecil di `<head>` untuk menerapkan class sebelum render agar tidak berkedip (*FOUC*).
 
+### 2.6 Palet Landing Page (`/`) — Editorial Deep Teal & Mint
+
+| Peran | Hex | Penggunaan |
+| :--- | :--- | :--- |
+| Deep Teal Primary | `#004B47` / `#005F5A` | Hero gradient, section gelap, panel pilar, footer |
+| Soft Mint Surface | `#DDEEEC` / `#E8F3F1` | Section terang bergantian, kartu modul terang, Audit Ilmiah |
+| Pure White | `#FFFFFF` | Section konten bersih & kartu sumber ilmiah |
+| Ink Primary / Muted | `#0A3D3A` / `#435755` (`#5F7371` teks besar) | Teks utama & sekunder di atas latar terang/mint |
+| Bright Teal | `#0FA8A3` | Aksen progres SVG, kartu modul tengah, indikator aktif |
+| Coral CTA | `#FF5A52` | Tombol CTA primer (*Mulai scan*), dot *eyebrow*, motif `CoralFourDots` |
+
 ---
 
 ## 3. Tipografi & Hierarki
 
 | Peran | Font | Aturan |
 | :--- | :--- | :--- |
-| Hero Display | `Plus Jakarta Sans` Bold/ExtraBold, putih `#FFFFFF`, kerning `-0.02em` | Kata "Membaca", "Meredakan" |
-| Hero Aksen | `Playfair Display` *Italic* (putih lembut) | Frasa "ritme jantung," dan "badai stres." |
-| Heading bagian bawah | `Plus Jakarta Sans`, `2.25rem`–`3rem`, `var(--ink)` | Gunakan `clamp()` agar responsif |
+| Display / App Heading | `Plus Jakarta Sans` Bold/ExtraBold, kerning `-0.02em` | Heading aplikasi (`/auth`, `/scan`, `/dashboard`, dst.) |
+| Editorial / Landing Display | `Playfair Display` *Normal & Italic* (`--font-serif`, `.font-editorial`) | Judul editorial besar di Landing `/` dan aksen *italic* |
 | Body & data | `Inter`, line-height `1.6` | Minimal 16px untuk body |
 | Angka biometrik | `JetBrains Mono` (`tabular-nums`, fallback `ui-monospace`) | **Wajib** `tabular-nums` agar angka BPM, timer 20.0 dtk, dan RMSSD yang bergerak real-time tidak bergetar/bergeser lebarnya |
 
-* Muat semua font via `next/font` (self-host, tanpa request ke Google saat runtime). Batasi bobot yang dipakai (Jakarta 600/700/800, Inter 400/500/600, Playfair italic 400/500, Mono 500/600) agar ringan.
+* Muat semua font via `next/font` (self-host, tanpa request ke Google saat runtime). Batasi bobot yang dipakai (Jakarta 600/700/800, Inter 400/500/600, Playfair normal & italic 400/500, Mono 500/600) agar ringan.
 * Teks Indonesia cenderung panjang: beri ruang dan hindari tombol dengan lebar tetap.
 
 ---
@@ -142,8 +153,8 @@ Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default 
 
 ## 5. Interaksi & Gerak
 
-1. **Parallax multi-plane (desktop):** latar 0.4× scroll + *slow zoom* halus, teks hero 0.18× scroll, lembaran bawah 1.0×. Hanya `transform`/`opacity`.
-2. **Crossfade hero:** interval 4.5 detik, durasi transisi 900 ms, ada tombol Jeda.
+1. **Landing Parallax & Scroll Reveal (desktop):** *pinned hero* (`md:h-[155vh]`) dengan Venn-merge circles, parallax foto penuh (`0.22×` / `0.08×`), *word-fill* mengikuti progres scroll, *circle clip-path wipe*, dan *pinned 4-step pillars*. Dimatikan di `< 768 px` atau `prefers-reduced-motion: reduce`.
+2. **Smooth Scroll (`Lenis`):** aktif pada Landing `/` via `SmoothScrollProvider`; nonaktif otomatis saat `prefers-reduced-motion: reduce`.
 3. **Aliran Real-Time Chart.js PPG:** buffer jendela geser (*sliding window* 6–8 detik terakhir) diperbarui halus tanpa *re-layout* DOM. Angka BPM dan HRV diperbarui setiap 1 detik (`tabular-nums`) agar mudah dibaca, sementara kurva BVP bergerak kontinu.
 4. **Debounce simulasi What-If:** 250 ms + batalkan permintaan lama (`AbortController`); pertahankan hasil terakhir yang valid saat error.
 5. **Token gerak:** durasi `150 / 250 / 600 ms`; easing `cubic-bezier(0.22, 1, 0.36, 1)`. Semua animasi dekoratif dimatikan oleh `prefers-reduced-motion` (kecuali grafik pembacaan sinyal langsung atas permintaan pengguna).
@@ -155,8 +166,8 @@ Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default 
 
 | Halaman | Struktur |
 | :--- | :--- |
-| `/` Landing | Hero sinematik → (lembaran naik) **Audit Ilmiah** (3 statistik bersumber) → **4 Arketipe Otonom** → Cara Kerja rPPG (3 langkah: Kamera → Sinyal Kapiler → Pemulihan) → CTA "Mulai Scan 20 Detik" → Footer |
-| `/auth` | Kartu tunggal terpusat: Masuk / Daftar (tab) + tombol "Lanjut sebagai Tamu" |
+| `/` Landing | `LandingNavbar` adaptif → `PolpharmaHero` (gradien Deep Teal + Venn circles) → Intro Privasi → Foto Parallax → Strip Statistik (`20 dtk`, `0 KB`, `4`) → *Cara Kerja* (*word-fill*) → *Privasi Tanpa Kompromi* (*circle wipe*) → 4 Pilar Utama → Glass Interstitial → *Alur Pemindaian* → Tabel *Profil Otonom* → Carousel Modul → **Audit Ilmiah** (`CARDIA_SOURCES`) → CTA Penutup → Footer (`PHOTO_CREDITS`) |
+| `/auth` | Split 2 kolom: Panel Brand `--primary` (kiri) + Form Masuk / Daftar + "Mode Tamu (Privat)" (kanan) |
 | `/scan` | Bilah atas: Konteks singkat (jam tidur, kafein, aktivitas) + tombol **"Simulasi Sinyal Demo"** (3 preset tanpa butuh kamera); Tengah: Split 2 kolom (kiri `PulseCamViewport` dengan ROI Face Mesh + cincin 20 dtk; kanan `LivePulseChart` Chart.js real-time + pembacaan SQI & BPM live + mode proyektor) |
 | `/dashboard` | Baris atas: Kartu Profil Otonom + `StressGauge` + `AutonomicBalanceBar`; Tengah: Grid metrik HRV (`BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`) + Radar Otonom + Top Triggers; Bawah: What-If Recovery Simulator + Grafik Tren 14 Hari + Export Kartu + `ProfessionalHelpCard` (kondisional) + Disclaimer |
 | `/recovery` | Header streak + lencana sumber (`AI` / `Standar`); Kartu **Aksi Seketika (3–5 menit)**; Daftar 7 hari regulasi otonom; Form check-in harian |
@@ -166,11 +177,11 @@ Dark mode memakai strategi **class** (`darkMode: "class"` di Tailwind), default 
 ---
 
 ## 7. Checklist Visual (Definition of Done UI)
-- [ ] Semua token berasal dari CSS variables; tidak ada hex hardcode di komponen.
-- [ ] Kontras teks ≥ 4.5:1 (teks kecil) di mode terang **dan** gelap; hero lolos dengan foto paling terang.
+- [ ] Semua komponen halaman aplikasi (`/auth`, `/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`) memakai CSS variables dari `globals.css`; landing `/` mengikuti palet Deep Teal & Mint (§2.6).
+- [ ] Kontras teks ≥ 4.5:1 (teks kecil) di mode terang **dan** gelap serta section landing.
 - [ ] Status stres otonom selalu ikon + teks.
 - [ ] Angka real-time memakai `JetBrains Mono` dengan `tabular-nums`.
 - [ ] Responsif di 360px & 1280px (termasuk viewport kamera `/scan`); tidak ada scroll horizontal.
-- [ ] `prefers-reduced-motion` dihormati; hero punya tombol jeda.
+- [ ] `prefers-reduced-motion` dihormati di landing & aplikasi.
 - [ ] Fokus keyboard terlihat di semua kontrol; urutan tab logis.
-- [ ] Foto hero ≤ 250 KB, atribusi tercantum.
+- [ ] Atribusi aset visual tercantum di `photoCredits.ts` dan tampil di footer.

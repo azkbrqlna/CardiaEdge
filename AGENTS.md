@@ -92,11 +92,11 @@ cardiaedge/ (atau root repo saat ini)
     │   │        services/{ml_service,llm_service,fallback_plans}.py, models/}
     │   ├── tests/  Dockerfile  .python-version  requirements.txt
     └── web/                      # Next.js App Router + TS + Tailwind
-        ├── public/{hero/*.webp, wasm/}
+        ├── public/{hero/*.jpg, wasm/}
         └── src/
             ├── app/              # page.tsx, scan, breathe, settings [A2]
             │                     # auth, dashboard, recovery, api/** [A3]
-            ├── components/       # layout, ui, scanner, export [A2] | charts, dashboard, recovery [A3]
+            ├── components/       # landing, layout, ui, scanner, export [A2] | charts, dashboard, recovery [A3]
             ├── server/           # [A3] db.ts (pg Pool), session.ts, repositories/*, ratelimit.ts
             ├── lib/              # [A2] rppg/{faceMesh.ts, posSignal.ts, hrvMetrics.ts, demoSignals.ts}
             │                     # [A3] types.ts, constants.ts, mockApi.ts, api.ts, storage.ts, date.ts, streak.ts
@@ -104,8 +104,8 @@ cardiaedge/ (atau root repo saat ini)
 ```
 
 **Dependensi yang diizinkan (whitelist, jangan menambah tanpa kesepakatan):**
-- Web: `next`, `react`, `typescript`, `tailwindcss`, `lucide-react`, `@mediapipe/tasks-vision`, `@techstark/opencv-js` *(atau pemroses matriks/DSP internal berbasis TypedArray jika ukuran bundle WASM OpenCV perlu dipangkas)*, `chart.js`, `chartjs-plugin-streaming` *(opsional bersama `luxon` / `chartjs-adapter-luxon`, atau streaming sliding-window langsung via API `Chart.js`)*, `pg`, `bcryptjs`, `jose`, `zod`, `html-to-image` *(opsional, ekspor PNG)*.
-- API: `fastapi`, `uvicorn`, `pydantic`, `scikit-learn`, `numpy`, `scipy` *(opsional untuk verifikasi statistik)*, `pandas` *(hanya `ml/`)*, `joblib`, `google-genai`, `pytest`, `httpx`.
+- Web: `next`, `react`, `typescript`, `tailwindcss`, `lucide-react`, `lenis` *(smooth scroll Landing `/`)*, `clsx`, `tailwind-merge`, `@mediapipe/tasks-vision`, `@techstark/opencv-js` *(atau pemroses matriks/DSP internal berbasis TypedArray jika ukuran bundle WASM OpenCV perlu dipangkas)*, `chart.js`, `recharts` *(terpasang di `package.json`; `chart.js` tetap menjadi standar untuk Live PPG Monitor & BiometricChart)*, `pg`, `bcryptjs`, `jose`, `zod`, `html-to-image` *(opsional, ekspor PNG)*.
+- API: `fastapi`, `uvicorn`, `pydantic`, `scikit-learn`, `numpy`, `scipy` *(opsional untuk verifikasi statistik)*, `pandas` *(terpasang untuk sinkronisasi environment ML)*, `joblib`, `google-genai`, `python-dotenv`, `pytest`, `httpx`, `sqlalchemy`, `psycopg2-binary` *(catatan: layanan FastAPI tetap **stateless** dan **tidak mengakses database**)*.
 
 ---
 
@@ -114,7 +114,7 @@ cardiaedge/ (atau root repo saat ini)
 ### 5.1 Frontend & rPPG Edge Engine (`apps/web`)
 - Next.js App Router, TypeScript `strict: true`, Tailwind, 100% responsif (mobile-first; uji 360px & 1280px).
 - *Server Components* secara default; `"use client"` hanya untuk komponen interaktif (`/scan`, chart, simulator, form).
-- **Semua token visual dari CSS variables sesuai `DESIGN.md`**; dilarang hex hardcode di komponen. Warna status stres selalu lewat `RiskBadge` (ikon + teks).
+- **Semua token visual aplikasi dari CSS variables sesuai `DESIGN.md`** (halaman aplikasi tidak memakai hex hardcode; Landing `/` mengikuti palet Editorial Deep Teal & Mint di `DESIGN.md` §2.6). Warna status stres selalu lewat `RiskBadge` (ikon + teks).
 - Setiap halaman/komponen data wajib punya **loading (skeleton), empty, dan error state** ramah pengguna beserta tombol "Coba lagi".
 - **rPPG Edge Engine (`lib/rppg/` — milik A2):**
   - Gunakan `@mediapipe/tasks-vision` (`FaceLandmarker`) untuk mengunci ROI dahi dan kedua pipi secara presisi tiap frame.
@@ -128,7 +128,7 @@ cardiaedge/ (atau root repo saat ini)
 - **What-If Recovery Simulator:** debounce ±250 ms, `AbortController`, auto-clamping sesuai `INPUT_RANGES` di `lib/constants.ts`.
 - **Tanggal lokal:** check-in & streak memakai tanggal perangkat `YYYY-MM-DD` dari `lib/date.ts` (komponen tanggal lokal), **bukan** `toISOString().slice(0,10)` (UTC).
 - **Aksesibilitas:** label di semua kontrol, fokus terlihat, kontras ≥ 4.5:1, `aria-live` untuk BPM/hasil simulator/error, grafik punya alternatif teks (`sr-only`).
-- `localStorage` hanya menyimpan data Guest + tema + preferensi overlay; **jangan simpan token/kunci/video**. Gunakan kunci berversi: `cardiaedge:v1:{mode|scans|protocol|logs|theme}`. Selalu bungkus dengan `try/catch`.
+- `localStorage` hanya menyimpan data Guest + tema + preferensi overlay; **jangan simpan token/kunci/video**. Gunakan kunci berversi: `cardiaedge:v1:{mode|scans|protocol|logs|theme|show-roi}`. Selalu bungkus dengan `try/catch`.
 
 ### 5.2 Data & Auth Layer (`apps/web/src/server`, `apps/web/src/app/api`) — milik A3
 - **Route Handlers** memakai `export const runtime = "nodejs"`. Akses DB via `pg` `Pool` tunggal (`server/db.ts`) dari `DATABASE_URL`.
@@ -177,10 +177,9 @@ cardiaedge/ (atau root repo saat ini)
 ---
 
 ## 6. Panduan UI/UX (ringkasan; detail lengkap di `DESIGN.md`)
-- Konsep **"Warm Editorial & Botanical Calm"**: palet Kertas Udang (`--bg #D4C3A3`) dan Botanical Pine (`--primary #184635`), aksen Terracotta (`--accent #B3482C`) untuk fill CTA & kurva PPG real-time; dark mode **Obsidian Deep** (`--bg #0E1013`, `--primary #2DD4BF`, `--accent #F43F5E`).
-- Font: `Plus Jakarta Sans` (heading), `Inter` (body), `Playfair Display` *italic* (aksen hero), `JetBrains Mono` dengan `tabular-nums` (angka BPM, HRV, timer). Semua via `next/font`.
-- Hero sinematik full-bleed + lembaran parallax naik; navbar adaptif; tombol jeda & dukungan reduced-motion.
-- Landing memuat **Audit Ilmiah** (2–3 statistik **bersumber**: nama sumber, tahun, tautan) dan **4 Arketipe Otonom**. Jangan memakai angka tanpa sumber.
+- Konsep **Dual-Surface** (`DESIGN.md` v3.1): Landing `/` memakai gaya **Editorial Deep Teal & Mint** (`#004B47`, `#DDEEEC`, `#0FA8A3`, `#FF5A52`) dengan `Lenis` smooth scroll & pinned hero parallax; halaman aplikasi (`/auth`, `/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`) memakai **Warm Editorial & Botanical Calm** — Kertas Udang (`--bg #D4C3A3`), Botanical Pine (`--primary #184635`), aksen Terracotta (`--accent #B3482C`), serta mode gelap **Obsidian Deep** (`--bg #0E1013`, `--primary #2DD4BF`, `--accent #F43F5E`).
+- Font: `Plus Jakarta Sans` (heading), `Inter` (body), `Playfair Display` *normal & italic* (aksen hero & judul editorial), `JetBrains Mono` dengan `tabular-nums` (angka BPM, HRV, timer). Semua via `next/font`.
+- Landing memuat **Pinned Hero + Sekuens Cara Kerja**, **Audit Ilmiah** (`data/sources.ts` bersumber terverifikasi), **4 Profil Otonom**, serta footer dengan atribusi visual (`data/photoCredits.ts`) & disclaimer non-diagnosis. Jangan memakai angka tanpa sumber.
 
 ---
 

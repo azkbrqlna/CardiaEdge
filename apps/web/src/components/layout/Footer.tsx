@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { PHOTO_CREDITS } from '@/data/photoCredits';
 
 export function Footer() {
   return (
@@ -17,6 +18,11 @@ export function Footer() {
           <span>© 2026 CardiaEdge (PulseCam Engine) — Techcomfest 2027 · SDG 3</span>
           <span>Contactless rPPG &amp; Autonomic Stress Screening</span>
         </div>
+        {PHOTO_CREDITS.length > 0 && (
+          <p className="text-[11px] leading-relaxed">
+            Atribusi visual: {PHOTO_CREDITS.map((credit) => `${credit.source} (${credit.photographer})`).join(' · ')}
+          </p>
+        )}
       </div>
     </footer>
   );

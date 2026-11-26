@@ -18,7 +18,7 @@ export interface SessionState {
 
 /**
  * Satu-satunya sumber kebenaran mode pengguna di klien.
- * Sesi login dibaca dari cookie `dn_session` lewat `/api/auth/me`; Mode Tamu
+ * Sesi login dibaca dari cookie `ce_session` lewat `/api/auth/me`; Mode Tamu
  * hanya penanda lokal sehingga tidak pernah dikirim ke server.
  */
 export function useSession(): SessionState {
