@@ -28,9 +28,8 @@ export function Eyebrow({
     <div className="inline-flex items-center gap-2.5">
       <span className="w-2 h-2 rounded-full bg-[#FF5A52] shrink-0" aria-hidden="true" />
       <span
-        className={`font-sans text-[11px] sm:text-xs font-medium uppercase tracking-[0.1em] ${
-          light ? 'text-white/85' : 'text-[#0A3D3A]'
-        }`}
+        className={`font-sans text-[11px] sm:text-xs font-medium uppercase tracking-[0.1em] ${light ? 'text-white/85' : 'text-[#0A3D3A]'
+          }`}
       >
         {children}
       </span>
@@ -42,21 +41,18 @@ export function Eyebrow({
 export function NumberBadge({ value, dark = false }: { value: string; dark?: boolean }) {
   return (
     <span
-      className={`relative inline-flex items-center justify-center w-9 h-9 shrink-0 font-sans text-xs font-medium tabular-nums ${
-        dark ? 'text-white' : 'text-[#0A3D3A]'
-      }`}
+      className={`relative inline-flex items-center justify-center w-9 h-9 shrink-0 font-sans text-xs font-medium tabular-nums ${dark ? 'text-white' : 'text-[#0A3D3A]'
+        }`}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-0 rounded-full border ${
-          dark ? 'border-white/30' : 'border-[#004B47]/25'
-        }`}
+        className={`absolute inset-0 rounded-full border ${dark ? 'border-white/30' : 'border-[#004B47]/25'
+          }`}
       />
       <span
         aria-hidden="true"
-        className={`absolute inset-[4px] rotate-45 rounded-[3px] border ${
-          dark ? 'border-[#0FA8A3]/50' : 'border-[#0FA8A3]/45'
-        }`}
+        className={`absolute inset-[4px] rotate-45 rounded-[3px] border ${dark ? 'border-[#0FA8A3]/50' : 'border-[#0FA8A3]/45'
+          }`}
       />
       <span className="relative z-10">{value}</span>
     </span>
@@ -76,25 +72,22 @@ export function MoreCircleBadge({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center gap-3 text-sm font-medium transition-colors ${
-        dark ? 'text-white hover:text-[#DDEEEC]' : 'text-[#0A3D3A] hover:text-[#004B47]'
-      }`}
+      className={`group inline-flex items-center gap-3 text-sm font-medium transition-colors ${dark ? 'text-white hover:text-[#DDEEEC]' : 'text-[#0A3D3A] hover:text-[#004B47]'
+        }`}
     >
       <span>{label}</span>
       <span className="relative w-10 h-10 flex items-center justify-center">
         <span
           aria-hidden="true"
-          className={`absolute inset-0 rounded-[12px] border transition-colors ${
-            dark
-              ? 'border-white/30 group-hover:border-white/70'
-              : 'border-[#004B47]/25 group-hover:border-[#004B47]/60'
-          }`}
+          className={`absolute inset-0 rounded-[12px] border transition-colors ${dark
+            ? 'border-white/30 group-hover:border-white/70'
+            : 'border-[#004B47]/25 group-hover:border-[#004B47]/60'
+            }`}
         />
         <span
           aria-hidden="true"
-          className={`absolute inset-[4px] rounded-full border ${
-            dark ? 'border-white/20' : 'border-[#004B47]/15'
-          }`}
+          className={`absolute inset-[4px] rounded-full border ${dark ? 'border-white/20' : 'border-[#004B47]/15'
+            }`}
         />
         <ArrowRight
           className="relative z-10 w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
@@ -110,9 +103,8 @@ export function HairlineRule({ dark = false, className = '' }: { dark?: boolean;
   return (
     <div
       aria-hidden="true"
-      className={`h-3 border-t border-r rounded-tr-[12px] ${
-        dark ? 'border-white/20' : 'border-[#004B47]/15'
-      } ${className}`}
+      className={`h-3 border-t border-r rounded-tr-[12px] ${dark ? 'border-white/20' : 'border-[#004B47]/15'
+        } ${className}`}
     />
   );
 }

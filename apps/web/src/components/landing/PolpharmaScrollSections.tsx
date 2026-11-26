@@ -389,11 +389,10 @@ export function PolpharmaScrollSections() {
                     key={p.step}
                     type="button"
                     onClick={() => setActivePillar(idx)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans transition-all cursor-pointer ${
-                      idx === activePillar
-                        ? 'bg-white text-[#0A3D3A] font-semibold'
-                        : 'border border-white/20 text-white/70 hover:text-white'
-                    }`}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans transition-all cursor-pointer ${idx === activePillar
+                      ? 'bg-white text-[#0A3D3A] font-semibold'
+                      : 'border border-white/20 text-white/70 hover:text-white'
+                      }`}
                   >
                     {p.step} · {p.tab}
                   </button>
@@ -470,9 +469,8 @@ export function PolpharmaScrollSections() {
                   type="button"
                   aria-label={`Pilar ${p.step}`}
                   onClick={() => setActivePillar(idx)}
-                  className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${
-                    idx === activePillar ? 'bg-[#0FA8A3] scale-125' : 'bg-white/30 hover:bg-white/60'
-                  }`}
+                  className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${idx === activePillar ? 'bg-[#0FA8A3] scale-125' : 'bg-white/30 hover:bg-white/60'
+                    }`}
                 />
               ))}
             </div>
