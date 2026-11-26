@@ -38,19 +38,14 @@ export async function verifySessionToken(token: string): Promise<string | null> 
   }
 }
 
-async function isHttps(): Promise<boolean> {
-  const requestHeaders = await headers();
-  return requestHeaders.get('x-forwarded-proto') === 'https';
-}
-
-export async function startSession(userId: string): Promise<void> {
+export async function startSession(userId: string, _replace = false): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, await createSessionToken(userId), {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_DURATION_SECONDS,
-    secure: process.env.NODE_ENV === 'production' && (await isHttps()),
+    secure: process.env.NODE_ENV === 'production',
   });
 }
 
@@ -66,10 +61,16 @@ export async function getSessionUserId(): Promise<string | null> {
   return token ? verifySessionToken(token) : null;
 }
 
+/**
+ * `user_id` selalu berasal dari sesi server, bukan dari payload klien.
+ * Aturan ini dipegang di seluruh lapisan: register & login sertakan `_userId`
+ * dari sesi (server) ke repository dan merespons `user_id` ke klien sesudah
+ * pencatatan berhasil.
+ */
 export async function requireUserId(): Promise<string> {
   const userId = await getSessionUserId();
   if (!userId) {
-    throw new ApiError(401, 'UNAUTHENTICATED', 'Sesi Anda tidak valid atau sudah berakhir. Silakan masuk kembali.');
+    throw new ApiError(401, 'UNAUTHENTICATED', 'Sesi Anda sudah berakhir. Silakan masuk kembali.');
   }
   return userId;
 }
