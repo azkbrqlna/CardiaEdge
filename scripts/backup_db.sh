@@ -6,7 +6,14 @@ mkdir -p "$BACKUP_DIR"
 STAMP="$(date +%Y%m%d_%H%M%S)"
 OUT_FILE="${BACKUP_DIR}/cardiaedge_${STAMP}.sql.gz"
 
-source .env 2>/dev/null || true
+if [ -f .env ]; then
+  set -a
+  # Bersihkan CRLF jika .env dibuat di Windows
+  # shellcheck disable=SC1090
+  source <(tr -d '\r' < .env)
+  set +a
+fi
+
 DB_USER="${POSTGRES_USER:-cardiaedge}"
 DB_NAME="${POSTGRES_DB:-cardiaedge_db}"
 
