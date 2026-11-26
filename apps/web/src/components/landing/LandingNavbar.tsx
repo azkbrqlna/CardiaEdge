@@ -1,0 +1,210 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { CoralFourDots } from './PolpharmaMotifs';
+
+const CHAIN_LINKS = [
+  { href: '/scan', label: 'PulseCam' },
+  { href: '/dashboard', label: 'Dashboard' },
+  { href: '/recovery', label: 'Pemulihan' },
+] as const;
+
+const MORE_LINKS = [
+  { href: '/breathe', label: 'Studio Napas' },
+  { href: '/settings', label: 'Privasi & Pengaturan' },
+  { href: '/auth', label: 'Masuk / Tamu' },
+] as const;
+
+export function LandingNavbar() {
+  const [navTheme, setNavTheme] = useState<'dark' | 'light'>('dark');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-theme]'));
+    if (sections.length === 0) return;
+
+    const updateThemeFromScroll = () => {
+      const probeY = 44;
+      for (const sec of sections) {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          const theme = sec.dataset.navTheme === 'light' ? 'light' : 'dark';
+          setNavTheme(theme);
+          return;
+        }
+      }
+    };
+
+    updateThemeFromScroll();
+    window.addEventListener('scroll', updateThemeFromScroll, { passive: true });
+    window.addEventListener('resize', updateThemeFromScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateThemeFromScroll);
+      window.removeEventListener('resize', updateThemeFromScroll);
+    };
+  }, []);
+
+  const isLight = navTheme === 'light';
+
+  return (
+    <>
+      <header className="fixed top-0 inset-x-0 z-50 pointer-events-none">
+        <div className="max-w-[1680px] mx-auto px-5 sm:px-10 h-20 flex items-center justify-between gap-4">
+          {/* Logo Top-Left */}
+          <Link
+            href="/"
+            className={`pointer-events-auto inline-flex items-center gap-3 transition-colors duration-300 ${
+              isLight ? 'text-[#0A3D3A]' : 'text-white'
+            }`}
+          >
+            <span className="relative w-8 h-8 flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className={`absolute inset-0 rounded-[9px] border transition-colors duration-300 ${
+                  isLight ? 'border-[#004B47]/40' : 'border-white/50'
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className="w-3 h-3 rounded-full bg-[#0FA8A3]"
+              />
+            </span>
+            <span className="font-sans font-bold text-base tracking-[-0.02em]">CARDIAEDGE</span>
+          </Link>
+
+          {/* Nav Top-Right: Blob-Joined Pill Chain + Coral CTA */}
+          <div className="pointer-events-auto hidden lg:flex items-center gap-3">
+            <nav aria-label="Navigasi utama" className="flex items-center">
+              {CHAIN_LINKS.map((item, idx) => (
+                <React.Fragment key={item.href}>
+                  {idx > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className={`w-2.5 h-3.5 -mx-1 transition-colors duration-300 ${
+                        isLight ? 'bg-white border-y border-[#004B47]/15' : 'bg-[#004B47]/55 backdrop-blur-md'
+                      }`}
+                    />
+                  )}
+                  <Link
+                    href={item.href}
+                    className={`relative z-10 h-10 px-5 rounded-full text-[14px] font-medium inline-flex items-center transition-all duration-300 ${
+                      isLight
+                        ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15 hover:bg-[#E8F3F1]'
+                        : 'bg-[#004B47]/55 text-white backdrop-blur-md border border-white/15 hover:bg-[#004B47]/80'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </React.Fragment>
+              ))}
+
+              {/* Connector to dropdown trigger */}
+              <span
+                aria-hidden="true"
+                className={`w-2.5 h-3.5 -mx-1 transition-colors duration-300 ${
+                  isLight ? 'bg-white border-y border-[#004B47]/15' : 'bg-[#004B47]/55 backdrop-blur-md'
+                }`}
+              />
+
+              {/* Dropdown Pill */}
+              <div className="relative z-20">
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen((p) => !p)}
+                  aria-expanded={dropdownOpen}
+                  className={`h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-1.5 transition-all duration-300 cursor-pointer ${
+                    isLight
+                      ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15 hover:bg-[#E8F3F1]'
+                      : 'bg-[#004B47]/55 text-white backdrop-blur-md border border-white/15 hover:bg-[#004B47]/80'
+                  }`}
+                >
+                  <span>Modul</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {dropdownOpen && (
+                  <div className="absolute right-0 mt-2 flex flex-col items-end gap-1.5">
+                    {MORE_LINKS.map((sub, i) => (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        onClick={() => setDropdownOpen(false)}
+                        style={{ animationDelay: `${i * 75}ms` }}
+                        className="h-9 px-4 rounded-full bg-white text-[#0A3D3A] border border-[#004B47]/15 text-[13px] font-medium inline-flex items-center whitespace-nowrap shadow-sm hover:bg-[#E8F3F1] transition-colors animate-[fadeSlideUp_260ms_ease-out_both]"
+                      >
+                        {sub.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </nav>
+
+            <Link
+              href="/scan"
+              className="h-10 px-5 rounded-full bg-[#FF5A52] text-white text-[14px] font-medium inline-flex items-center hover:brightness-105 transition-all"
+            >
+              Mulai Scan
+            </Link>
+          </div>
+
+          {/* Mobile Controls */}
+          <div className="pointer-events-auto flex lg:hidden items-center gap-2">
+            <Link
+              href="/scan"
+              className="h-10 px-4 rounded-full bg-[#FF5A52] text-white text-xs font-medium inline-flex items-center"
+            >
+              Mulai Scan
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((p) => !p)}
+              aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
+              className={`h-10 w-10 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer ${
+                isLight
+                  ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15'
+                  : 'bg-[#004B47]/65 text-white backdrop-blur-md border border-white/15'
+              }`}
+            >
+              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileOpen && (
+          <div className="pointer-events-auto lg:hidden mx-5 mt-1 p-3 rounded-2xl bg-white text-[#0A3D3A] border border-[#004B47]/15 shadow-lg flex flex-col gap-1">
+            {[...CHAIN_LINKS, ...MORE_LINKS].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[44px] px-4 rounded-xl flex items-center text-sm font-medium hover:bg-[#E8F3F1]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {/* Fixed Bottom-Right Ghost Pill */}
+      <Link
+        href="/scan"
+        className={`fixed bottom-5 right-5 z-40 h-10 px-4 rounded-full text-[13px] font-medium hidden sm:inline-flex items-center gap-2.5 transition-all duration-300 ${
+          isLight
+            ? 'bg-white/95 text-[#0A3D3A] border border-[#004B47]/20 hover:bg-[#E8F3F1]'
+            : 'bg-[#004B47]/70 text-white backdrop-blur-md border border-white/25 hover:bg-[#004B47]/90'
+        }`}
+      >
+        <CoralFourDots />
+        <span>Simulasi Demo</span>
+      </Link>
+    </>
+  );
+}
