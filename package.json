@@ -13,7 +13,9 @@
     "test:api": "pytest apps/api/tests",
     "docker:db": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db",
     "docker:up": "docker compose up -d --build",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:fresh": "node scripts/db-migrate.mjs --fresh"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
