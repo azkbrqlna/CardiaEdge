@@ -10,7 +10,7 @@ export interface EvidenceSource {
 export const CARDIA_SOURCES: EvidenceSource[] = [
   {
     id: 'who-cvd-2022',
-    title: 'Cardiovascular diseases (CVDs) — Fact Sheet',
+    title: 'Cardiovascular diseases (CVDs): Fact Sheet',
     organization: 'World Health Organization (WHO)',
     year: 2022,
     summary:
@@ -19,7 +19,7 @@ export const CARDIA_SOURCES: EvidenceSource[] = [
   },
   {
     id: 'who-workplace-stress',
-    title: 'Mental health at work — Fact Sheet',
+    title: 'Mental health at work: Fact Sheet',
     organization: 'World Health Organization (WHO)',
     year: 2024,
     summary:
