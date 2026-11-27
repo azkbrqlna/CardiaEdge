@@ -32,10 +32,14 @@ export function jsonError(code: ErrorCode, message: string): Response {
 /** Pesan validasi pertama; tipe data yang hilang diganti pesan umum agar ramah. */
 function firstIssueMessage(error: z.ZodError): string {
   const issue = error.issues[0];
-  if (!issue || issue.code === 'invalid_type') {
+  if (!issue) {
     return 'Data yang dikirim belum lengkap atau tidak valid.';
   }
-  return issue.message;
+  const path = issue.path.length > 0 ? `[${issue.path.join('.')}] ` : '';
+  if (issue.code === 'invalid_type') {
+    return `${path}Data belum lengkap atau tipe tidak valid.`;
+  }
+  return `${path}${issue.message}`;
 }
 
 export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
