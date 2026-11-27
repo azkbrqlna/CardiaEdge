@@ -726,7 +726,7 @@ flowchart TB
 - [x] Perbarui `.gitignore` (abaikan `.env`, `node_modules`, `.venv`, CSV besar; **jangan** abaikan `apps/api/app/models/*.joblib`) & `.dockerignore`.
 - [x] Perbarui `.env.example` sesuai seluruh variabel `AGENTS.md` §8 (tanpa nilai rahasia).
 - [x] Siapkan `docker-compose.yml` (layanan `db`), `docker-compose.dev.yml`, dan `Caddyfile` kerangka.
-- [ ] Verifikasi `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db` sehat dan bisa diakses `psql` *(konfigurasi YAML sudah valid via `docker compose config --quiet`; tinggal uji jalankan container `db` lokal)*.
+- [x] Verifikasi `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db` sehat dan bisa diakses `psql` *(terverifikasi lokal; schema 4 tabel & `npm run db:migrate` berjalan)*.
 - [ ] Tentukan VPS + domain/subdomain dan arahkan DNS A-record sejak awal (propagasi TLS).
 
 **Step 1 — Dataset & Training ML HRV (26–29 Nov)**
@@ -738,22 +738,22 @@ flowchart TB
 - [x] Jalankan sanity check (naik `rmssd_ms` & tidur menurunkan `stress_score`; 3 preset lolos) dan ekspor **6 artefak** ke `apps/api/app/models/`.
 
 **Step 2 — FastAPI AI Service (30 Nov–4 Des)**
-- [ ] Buat `apps/api/requirements.txt` (versi paket identik dengan `ml/requirements.txt`) dan `apps/api/Dockerfile`.
-- [ ] Bangun `ml_service.py` (load 6 artefak via `lifespan`; hitung `stress_score`, `sympathetic_pct`/`parasympathetic_pct`, `risk_level` + safety override + konteks olahraga, `radar_metrics`, `top_triggers`).
-- [ ] Bangun `llm_service.py` (Gemini structured JSON `immediate_action` + 7 hari, model dari `GEMINI_MODEL`, timeout 15 dtk, retry 1x, cache preset).
-- [ ] Bangun `fallback_plans.py` (4 protokol statis per profil otonom, `source: "fallback"` + HTTP 200).
-- [ ] Bangun `rate_limit.py` (`X-Forwarded-For`), CORS dari `CORS_ORIGINS`, dan format error standar §7.1.
-- [ ] Tulis `pytest` menyeluruh dan verifikasi endpoint `/health`, `/api/v1/analyze`, `/simulate`, `/generate-plan` dengan `curl`.
+- [x] Buat `apps/api/requirements.txt` (versi paket identik dengan `ml/requirements.txt`) dan `apps/api/Dockerfile`.
+- [x] Bangun `ml_service.py` (load 6 artefak via `lifespan`; hitung `stress_score`, `sympathetic_pct`/`parasympathetic_pct`, `risk_level` + safety override + konteks olahraga, `radar_metrics`, `top_triggers`).
+- [x] Bangun `llm_service.py` (Gemini structured JSON `immediate_action` + 7 hari, model dari `GEMINI_MODEL`, timeout 15 dtk, retry 1x, cache preset).
+- [x] Bangun `fallback_plans.py` (4 protokol statis per profil otonom, `source: "fallback"` + HTTP 200).
+- [x] Bangun `rate_limit.py` (`X-Forwarded-For`), CORS dari `CORS_ORIGINS`, dan format error standar §7.1.
+- [x] Tulis `pytest` menyeluruh (`34/34` lolos) dan verifikasi endpoint `/health`, `/api/v1/analyze`, `/simulate`, `/generate-plan` via `uvicorn` lokal.
 
 **Step 3 — Docker Penuh, Caddy HTTPS & Staging VPS (5–8 Des)**
-- [ ] Lengkapi `apps/web/Dockerfile` (multi-stage, `standalone`, non-root) & `docker-compose.yml` 4 layanan (`db`, `api`, `web`, `caddy`).
-- [ ] Uji `docker compose up --build` lokal dengan `SITE_ADDRESS=:80`.
-- [ ] Siapkan `scripts/backup_db.sh` (`pg_dump`) dan `scripts/deploy.sh`.
+- [x] Lengkapi `apps/web/Dockerfile` (multi-stage, `standalone`, non-root) & `docker-compose.yml` 4 layanan (`db`, `api`, `web`, `caddy`).
+- [x] Uji `docker compose up --build` lokal dengan `SITE_ADDRESS=:80` *(4 layanan sehat; `/`, `/auth`, `/api/auth/me`, dan `/ai/*` lewat Caddy terverifikasi)*.
+- [x] Siapkan `scripts/backup_db.sh` (`pg_dump`) dan `scripts/deploy.sh`.
 - [ ] Provision VPS (user non-root, SSH key, `ufw` 22/80/443, rotasi log Docker) & deploy staging.
 - [ ] Verifikasi **HTTPS TLS aktif** (syarat mutlak izin webcam), `/ai/health` hijau, header `X-Forwarded-For` akurat, dan VPS tahan restart.
 
 **Step 4–6 — Model Card, Uji & Final (9–18 Des)**
-- [ ] Tulis `docs/model_card.md` berdasarkan hasil nyata `metrics.json`, `profile_map.json`, dan formula POS rPPG.
+- [x] Tulis `docs/model_card.md` berdasarkan hasil nyata `metrics.json`, `profile_map.json`, dan formula POS rPPG.
 - [ ] Uji *edge-case* batas rentang input API & skenario Gemini mati (fallback HTTP 200).
 - [ ] Rekrut 3 penguji untuk validasi silang BPM & SUS bersama tim.
 - [ ] Lengkapi bagian arsitektur, rPPG/ML, dan panduan deploy di `README.md`.
