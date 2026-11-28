@@ -71,6 +71,10 @@ export async function findPublicUserById(userId: string): Promise<PublicUser | n
   return rows[0] ? toPublicUser(rows[0]) : null;
 }
 
+export async function deleteUser(userId: string): Promise<void> {
+  await getPool().query('delete from public.users where id = $1', [userId]);
+}
+
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === '23505';
 }
