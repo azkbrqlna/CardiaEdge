@@ -16,6 +16,8 @@ export const immediateActionSchema = z.object({
   rationale: z.string().min(1),
 });
 
+export const uuidSchema = z.string().uuid('Format UUID tidak valid.');
+
 export const createPlanSchema = z.object({
   scan_id: z.string().uuid('scan_id harus berupa UUID yang valid.'),
   source: z.enum(['gemini', 'fallback']),

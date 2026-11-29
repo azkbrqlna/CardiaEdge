@@ -2,8 +2,6 @@ import { assertSameOrigin, jsonOk, withApiErrors } from '@/server/http';
 import { deleteUser } from '@/server/repositories/users';
 import { requireUserId, endSession } from '@/server/session';
 
-export const runtime = 'nodejs';
-
 /** DELETE /api/data/me — hapus akun beserta seluruh data (cascade di DB) + hapus cookie. */
 export const DELETE = withApiErrors(async (request) => {
   assertSameOrigin(request);

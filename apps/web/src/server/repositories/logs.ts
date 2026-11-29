@@ -13,9 +13,12 @@ interface LogRow {
   created_at: Date;
 }
 
+const LOG_COLUMNS =
+  'id, user_id, log_date::text as log_date, morning_bpm, morning_rmssd, mood_score, sleep_hours, notes, created_at';
+
 function toLog(row: LogRow): DailyLog {
   return {
-    log_date: typeof row.log_date === 'string' ? row.log_date.slice(0, 10) : row.log_date,
+    log_date: typeof row.log_date === 'string' ? row.log_date.slice(0, 10) : String(row.log_date),
     morning_bpm: row.morning_bpm !== null ? Number(row.morning_bpm) : null,
     morning_rmssd: row.morning_rmssd !== null ? Number(row.morning_rmssd) : null,
     mood_score: row.mood_score,
@@ -46,7 +49,7 @@ export async function upsertLog(
        mood_score     = coalesce($5, excluded.mood_score,     daily_logs.mood_score),
        sleep_hours    = coalesce($6, excluded.sleep_hours,    daily_logs.sleep_hours),
        notes          = coalesce($7, excluded.notes,          daily_logs.notes)
-     returning *`,
+     returning ${LOG_COLUMNS}`,
     [
       userId,
       logDate,
@@ -63,7 +66,7 @@ export async function upsertLog(
 /** Ambil semua log milik user, urut naik, maksimal 400 baris. */
 export async function listLogs(userId: string): Promise<DailyLog[]> {
   const { rows } = await getPool().query<LogRow>(
-    `select * from public.daily_logs
+    `select ${LOG_COLUMNS} from public.daily_logs
      where user_id = $1
      order by log_date asc
      limit 400`,

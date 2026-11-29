@@ -76,6 +76,15 @@ export async function upsertPlan(
     return { plan: existing, created: false };
   }
 
+  // Pastikan scan_id ada dan benar-benar milik user ini (mencegah 500 FK / lintas akun).
+  const scanOwner = await pool.query(
+    'select 1 from public.scans where id = $1 and user_id = $2 limit 1',
+    [payload.scan_id, userId],
+  );
+  if (scanOwner.rowCount === 0) {
+    throw new ApiError(404, 'NOT_FOUND', 'Data scan tidak ditemukan.');
+  }
+
   if (payload.plan.length !== 7) {
     throw new ApiError(422, 'VALIDATION_ERROR', 'Rencana pemulihan harus berisi tepat 7 hari.');
   }

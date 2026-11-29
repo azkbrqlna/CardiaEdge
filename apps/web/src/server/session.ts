@@ -38,14 +38,19 @@ export async function verifySessionToken(token: string): Promise<string | null> 
   }
 }
 
-export async function startSession(userId: string, _replace = false): Promise<void> {
+async function isHttps(): Promise<boolean> {
+  const requestHeaders = await headers();
+  return requestHeaders.get('x-forwarded-proto') === 'https';
+}
+
+export async function startSession(userId: string): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, await createSessionToken(userId), {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_DURATION_SECONDS,
-    secure: process.env.NODE_ENV === 'production',
+    secure: process.env.NODE_ENV === 'production' && (await isHttps()),
   });
 }
 

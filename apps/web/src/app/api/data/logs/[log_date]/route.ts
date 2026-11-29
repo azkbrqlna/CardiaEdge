@@ -4,10 +4,13 @@ import { upsertLog } from '@/server/repositories/logs';
 import { requireUserId } from '@/server/session';
 import { ApiError } from '@/server/errors';
 
-export const runtime = 'nodejs';
-
 // log_date format: YYYY-MM-DD (tanggal lokal perangkat, dikirim dari client)
-const LOG_DATE_RE = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
+function isValidCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return dt.getUTCFullYear() === year && dt.getUTCMonth() + 1 === month && dt.getUTCDate() === day;
+}
 
 type Context = { params: Promise<{ log_date: string }> };
 
@@ -16,7 +19,7 @@ export const PUT = withApiErrors(async (request, context: Context) => {
   const userId = await requireUserId();
   const { log_date } = await context.params;
 
-  if (!LOG_DATE_RE.test(log_date)) {
+  if (!isValidCalendarDate(log_date)) {
     throw new ApiError(422, 'VALIDATION_ERROR', 'Format tanggal tidak valid. Gunakan YYYY-MM-DD.');
   }
 
