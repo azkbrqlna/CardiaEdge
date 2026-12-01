@@ -7,10 +7,8 @@ import {
   Wind,
   CheckCircle2,
   Circle,
-  Calendar,
   Flame,
   AlertCircle,
-  RefreshCw,
   Clock,
   ArrowRight,
 } from 'lucide-react';
@@ -38,10 +36,10 @@ export default function RecoveryPage() {
   const [submittingLog, setSubmittingLog] = useState(false);
   const [logSaved, setLogSaved] = useState(false);
 
-  const [todayStr, setTodayStr] = useState<string>('2026-12-01');
+  const [todayStr, setTodayStr] = useState<string>('');
 
   useEffect(() => {
-    setTodayStr(getLocalDateString());
+    if (status === 'loading') return;
     let isActive = true;
     const isUser = status === 'authenticated';
     const storage = getStorage(isUser);
@@ -50,6 +48,7 @@ export default function RecoveryPage() {
       .getLatestScan()
       .then(async (scan) => {
         if (!isActive) return;
+        setTodayStr(getLocalDateString());
         setLatestScan(scan);
         if (!scan) {
           setLoading(false);

@@ -829,8 +829,8 @@ flowchart TB
 - [x] Uji seluruh alur Guest & User di URL staging **HTTPS** dan catat bug lintas folder sebagai handoff (dokumentasi lengkap di `docs/user_testing.md`).
 
 **Step 4–6 — What-If Simulator, Validasi Silang & Final (9–18 Des)**
-- [ ] Bangun What-If Recovery Simulator di `/dashboard` (slider `sleep_hours`, `caffeine_cups`, target `rmssd_ms`, target `heart_rate_bpm` dari `INPUT_RANGES`, debounce 250 ms + `AbortController`, pengumuman `aria-live`, tombol Reset).
-- [ ] Pasang komponen `ExportCard` buatan A2 di `/dashboard` dan lakukan audit aksesibilitas.
+- [x] Bangun What-If Recovery Simulator di `/dashboard` (slider `sleep_hours`, `caffeine_cups`, target `rmssd_ms`, target `heart_rate_bpm` dari `INPUT_RANGES`, debounce 250 ms + `AbortController`, pengumuman `aria-live`, tombol Reset).
+- [x] Pasang komponen `ExportCard` buatan A2 di `/dashboard` dan lakukan audit aksesibilitas.
 - [ ] Rekrut 3–4 penguji; kompilasi data **8–10 responden** (perbandingan MAE BPM CardiaEdge vs pulse oximeter/smartwatch + skor SUS + kutipan anonim + perbaikan UI) ke `docs/user_testing.md`.
 - [ ] Uji E2E final (< 30 dtk preset demo & scan kamera 20 dtk), lengkapi `README.md`, dan cek seluruh butir §15.
 

@@ -1,25 +1,26 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Activity,
   Heart,
-  TrendingUp,
   AlertCircle,
   RefreshCw,
-  Wind,
   ShieldAlert,
-  Calendar,
+  Sliders,
+  RotateCcw,
   Sparkles,
 } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { RiskBadge } from '@/components/ui/RiskBadge';
+import { ExportCard } from '@/components/export/ExportCard';
 import { useSession } from '@/lib/useSession';
 import { getStorage } from '@/lib/storage';
-import { NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
-import type { DailyLog, StoredScan } from '@/lib/types';
+import { apiClient } from '@/lib/api';
+import { INPUT_RANGES, NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
+import type { StoredScan, SimulateResponse } from '@/lib/types';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -30,22 +31,38 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [latestScan, setLatestScan] = useState<StoredScan | null>(null);
   const [history, setHistory] = useState<StoredScan[]>([]);
-  const [logs, setLogs] = useState<DailyLog[]>([]);
 
+  // What-If Simulator State
+  const [simSleep, setSimSleep] = useState<number>(7);
+  const [simCaffeine, setSimCaffeine] = useState<number>(1);
+  const [simRmssd, setSimRmssd] = useState<number>(40);
+  const [simBpm, setSimBpm] = useState<number>(75);
+  const [simResult, setSimResult] = useState<SimulateResponse | null>(null);
+  const [simLoading, setSimLoading] = useState(false);
+  const [ariaAnnouncement, setAriaAnnouncement] = useState('');
+
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chartRef = useRef<HTMLCanvasElement | null>(null);
   const chartInstanceRef = useRef<Chart | null>(null);
 
   useEffect(() => {
+    if (status === 'loading') return;
     let isActive = true;
     const isUser = status === 'authenticated';
     const storage = getStorage(isUser);
 
-    Promise.all([storage.getLatestScan(), storage.listScans(14), storage.listLogs()])
-      .then(([scan, scansList, logsList]) => {
+    Promise.all([storage.getLatestScan(), storage.listScans(14)])
+      .then(([scan, scansList]) => {
         if (!isActive) return;
         setLatestScan(scan);
         setHistory(scansList);
-        setLogs(logsList);
+        if (scan) {
+          setSimSleep(scan.input.sleep_hours);
+          setSimCaffeine(scan.input.caffeine_cups);
+          setSimRmssd(scan.input.rmssd_ms);
+          setSimBpm(scan.input.heart_rate_bpm);
+        }
         setLoading(false);
       })
       .catch((err) => {
@@ -59,6 +76,73 @@ export default function DashboardPage() {
     };
   }, [status]);
 
+  // Handle What-If Simulation trigger with debounce 250ms & AbortController
+  const runSimulation = useCallback(
+    (sleep: number, caffeine: number, rmssd: number, bpm: number) => {
+      if (!latestScan) return;
+
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+
+      debounceTimerRef.current = setTimeout(async () => {
+        if (abortControllerRef.current) {
+          abortControllerRef.current.abort();
+        }
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+        setSimLoading(true);
+
+        try {
+          const modifiedInput = {
+            ...latestScan.input,
+            sleep_hours: sleep,
+            caffeine_cups: caffeine,
+            rmssd_ms: rmssd,
+            heart_rate_bpm: bpm,
+          };
+
+          const res = await apiClient.simulate(
+            {
+              baseline: latestScan.input,
+              modified: modifiedInput,
+            },
+            controller.signal,
+          );
+
+          setSimResult(res);
+          setAriaAnnouncement(
+            `Simulasi diperbarui. Skor stres baru: ${Math.round(res.modified.stress_score)}, Level Risiko: ${res.modified.risk_level}`,
+          );
+        } catch (err: unknown) {
+          if (err instanceof Error && err.name === 'AbortError') return;
+          // Pertahankan hasil valid terakhir saat error
+        } finally {
+          setSimLoading(false);
+        }
+      }, 250);
+    },
+    [latestScan],
+  );
+
+  useEffect(() => {
+    if (!latestScan) return;
+    runSimulation(simSleep, simCaffeine, simRmssd, simBpm);
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      if (abortControllerRef.current) abortControllerRef.current.abort();
+    };
+  }, [simSleep, simCaffeine, simRmssd, simBpm, latestScan, runSimulation]);
+
+  const handleResetSimulation = () => {
+    if (!latestScan) return;
+    setSimSleep(latestScan.input.sleep_hours);
+    setSimCaffeine(latestScan.input.caffeine_cups);
+    setSimRmssd(latestScan.input.rmssd_ms);
+    setSimBpm(latestScan.input.heart_rate_bpm);
+    setSimResult(null);
+    setAriaAnnouncement('Simulator What-If dikembalikan ke nilai awal pemindaian.');
+  };
   // Render Chart.js trend graph
   useEffect(() => {
     if (!chartRef.current || history.length === 0) return;
@@ -135,6 +219,11 @@ export default function DashboardPage() {
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-10 space-y-8">
+        {/* Screen Reader Aria Live Announcement */}
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {ariaAnnouncement}
+        </div>
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b hairline-border pb-6">
           <div>
@@ -261,8 +350,8 @@ export default function DashboardPage() {
                 </div>
                 <p className="text-xs text-[var(--ink-muted)]">
                   {latestScan.result.stress_score > 60
-                      ? 'Tubuh berada dalam beban otonom tinggi. Disarankan melakukan jeda pemulihan.'
-                      : 'Keseimbangan otonom dalam batas stabil dan terkendali.'}
+                    ? 'Tubuh berada dalam beban otonom tinggi. Disarankan melakukan jeda pemulihan.'
+                    : 'Keseimbangan otonom dalam batas stabil dan terkendali.'}
                 </p>
               </div>
             </div>
@@ -340,6 +429,143 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* WHAT-IF RECOVERY SIMULATOR */}
+            <div className="rounded-2xl border hairline-border bg-[var(--surface)] p-6 sm:p-8 space-y-6">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <Sliders className="w-5 h-5 text-[var(--primary)]" />
+                  <div>
+                    <h3 className="font-display font-bold text-lg">What-If Recovery Simulator</h3>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      Simulasikan perubahan durasi tidur, kafein, dan HRV untuk melihat proyeksi penurunan tingkat stres Anda.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetSimulation}
+                  className="min-h-[36px] px-3 rounded-xl border hairline-border text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[var(--bg)] transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Nilai</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-2">
+                {/* Sliders */}
+                <div className="space-y-5">
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between text-xs font-mono">
+                      <label htmlFor="sim-sleep" className="text-[var(--ink-muted)]">Durasi Tidur (Jam)</label>
+                      <span className="font-bold">{simSleep} jam</span>
+                    </div>
+                    <input
+                      id="sim-sleep"
+                      type="range"
+                      min={INPUT_RANGES.sleep_hours.min}
+                      max={INPUT_RANGES.sleep_hours.max}
+                      step={INPUT_RANGES.sleep_hours.step}
+                      value={simSleep}
+                      onChange={(e) => setSimSleep(Number(e.target.value))}
+                      className="w-full accent-[var(--primary)] cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between text-xs font-mono">
+                      <label htmlFor="sim-caffeine" className="text-[var(--ink-muted)]">Konsumsi Kafein (Cangkir)</label>
+                      <span className="font-bold">{simCaffeine} cangkir</span>
+                    </div>
+                    <input
+                      id="sim-caffeine"
+                      type="range"
+                      min={0}
+                      max={INPUT_RANGES.caffeine_cups.max}
+                      step={1}
+                      value={simCaffeine}
+                      onChange={(e) => setSimCaffeine(Number(e.target.value))}
+                      className="w-full accent-[var(--primary)] cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between text-xs font-mono">
+                      <label htmlFor="sim-rmssd" className="text-[var(--ink-muted)]">Target RMSSD (Vagal ms)</label>
+                      <span className="font-bold">{simRmssd} ms</span>
+                    </div>
+                    <input
+                      id="sim-rmssd"
+                      type="range"
+                      min={INPUT_RANGES.rmssd_ms.min}
+                      max={INPUT_RANGES.rmssd_ms.max}
+                      step={INPUT_RANGES.rmssd_ms.step}
+                      value={simRmssd}
+                      onChange={(e) => setSimRmssd(Number(e.target.value))}
+                      className="w-full accent-[var(--primary)] cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between text-xs font-mono">
+                      <label htmlFor="sim-bpm" className="text-[var(--ink-muted)]">Target Heart Rate (BPM)</label>
+                      <span className="font-bold">{simBpm} BPM</span>
+                    </div>
+                    <input
+                      id="sim-bpm"
+                      type="range"
+                      min={INPUT_RANGES.heart_rate_bpm.min}
+                      max={INPUT_RANGES.heart_rate_bpm.max}
+                      step={INPUT_RANGES.heart_rate_bpm.step}
+                      value={simBpm}
+                      onChange={(e) => setSimBpm(Number(e.target.value))}
+                      className="w-full accent-[var(--primary)] cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                {/* Simulation Output Comparison */}
+                <div className="rounded-xl border hairline-border bg-[var(--bg)]/50 p-6 flex flex-col justify-between space-y-4">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between border-b hairline-border pb-3">
+                      <span className="text-xs font-mono uppercase text-[var(--ink-muted)]">Hasil Simulasi Proyeksi</span>
+                      {simLoading && <span className="text-xs font-mono text-[var(--primary)] animate-pulse">Menghitung...</span>}
+                    </div>
+
+                    {simResult ? (
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-mono uppercase text-[var(--ink-muted)]">Baseline Stress</span>
+                          <p className="font-display font-bold text-xl tabular-nums text-[var(--ink-muted)]">
+                            {Math.round(simResult.baseline.stress_score)}
+                          </p>
+                          <RiskBadge level={simResult.baseline.risk_level} size="sm" />
+                        </div>
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-mono uppercase text-[var(--primary)] font-bold">Simulasi Proyeksi</span>
+                          <p className="font-display font-extrabold text-2xl tabular-nums text-[var(--primary)]">
+                            {Math.round(simResult.modified.stress_score)}
+                            <span className="text-xs font-mono font-bold text-[var(--accent)] ml-2">
+                              ({simResult.delta_score > 0 ? `+${simResult.delta_score.toFixed(1)}` : simResult.delta_score.toFixed(1)})
+                            </span>
+                          </p>
+                          <RiskBadge level={simResult.modified.risk_level} size="sm" />
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-[var(--ink-muted)]">Geser slider di samping untuk melihat proyeksi perubahan otonom secara instan.</p>
+                    )}
+                  </div>
+
+                  {simResult?.risk_changed && (
+                    <div className="p-3 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] text-xs font-bold flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 shrink-0" />
+                      <span>Proyeksi berhasil mengubah tingkat risiko ke {simResult.modified.risk_level}!</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
             {/* Radar Metrics & Top Triggers */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="rounded-2xl border hairline-border bg-[var(--surface)] p-6 space-y-4">
@@ -387,6 +613,9 @@ export default function DashboardPage() {
                 <canvas ref={chartRef} />
               </div>
             </div>
+
+            {/* Export Card Component */}
+            <ExportCard scan={latestScan} />
 
             {/* Disclaimer */}
             <div className="rounded-xl border hairline-border bg-[var(--surface)] p-4 text-xs text-[var(--ink-muted)] flex items-center gap-3">
