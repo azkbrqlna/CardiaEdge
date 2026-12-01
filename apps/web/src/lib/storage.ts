@@ -144,3 +144,7 @@ export const guestStorage: StorageAdapter = {
     }
   },
 };
+
+export function getStorage(isUser: boolean): StorageAdapter {
+  return isUser ? remoteStorage : guestStorage;
+}
