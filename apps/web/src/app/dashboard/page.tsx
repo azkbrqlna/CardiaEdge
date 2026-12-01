@@ -5,10 +5,8 @@ import Link from 'next/link';
 import {
   Activity,
   Heart,
-  TrendingUp,
   AlertCircle,
   RefreshCw,
-  Wind,
   ShieldAlert,
   Sliders,
   RotateCcw,
@@ -22,7 +20,7 @@ import { useSession } from '@/lib/useSession';
 import { getStorage } from '@/lib/storage';
 import { apiClient } from '@/lib/api';
 import { INPUT_RANGES, NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
-import type { DailyLog, StoredScan, SimulateResponse } from '@/lib/types';
+import type { StoredScan, SimulateResponse } from '@/lib/types';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -33,7 +31,6 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [latestScan, setLatestScan] = useState<StoredScan | null>(null);
   const [history, setHistory] = useState<StoredScan[]>([]);
-  const [logs, setLogs] = useState<DailyLog[]>([]);
 
   // What-If Simulator State
   const [simSleep, setSimSleep] = useState<number>(7);
@@ -45,21 +42,21 @@ export default function DashboardPage() {
   const [ariaAnnouncement, setAriaAnnouncement] = useState('');
 
   const abortControllerRef = useRef<AbortController | null>(null);
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chartRef = useRef<HTMLCanvasElement | null>(null);
   const chartInstanceRef = useRef<Chart | null>(null);
 
   useEffect(() => {
+    if (status === 'loading') return;
     let isActive = true;
     const isUser = status === 'authenticated';
     const storage = getStorage(isUser);
 
-    Promise.all([storage.getLatestScan(), storage.listScans(14), storage.listLogs()])
-      .then(([scan, scansList, logsList]) => {
+    Promise.all([storage.getLatestScan(), storage.listScans(14)])
+      .then(([scan, scansList]) => {
         if (!isActive) return;
         setLatestScan(scan);
         setHistory(scansList);
-        setLogs(logsList);
         if (scan) {
           setSimSleep(scan.input.sleep_hours);
           setSimCaffeine(scan.input.caffeine_cups);
@@ -131,6 +128,10 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!latestScan) return;
     runSimulation(simSleep, simCaffeine, simRmssd, simBpm);
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      if (abortControllerRef.current) abortControllerRef.current.abort();
+    };
   }, [simSleep, simCaffeine, simRmssd, simBpm, latestScan, runSimulation]);
 
   const handleResetSimulation = () => {
@@ -142,7 +143,6 @@ export default function DashboardPage() {
     setSimResult(null);
     setAriaAnnouncement('Simulator What-If dikembalikan ke nilai awal pemindaian.');
   };
-
   // Render Chart.js trend graph
   useEffect(() => {
     if (!chartRef.current || history.length === 0) return;
@@ -369,6 +369,18 @@ export default function DashboardPage() {
               </div>
             )}
 
+            {latestScan.result.show_professional_help && (
+              <div className="rounded-2xl border border-[var(--primary)]/40 bg-[var(--primary)]/5 p-5 flex items-start gap-4">
+                <Heart className="w-6 h-6 text-[var(--primary)] shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="font-bold text-sm text-[var(--primary)]">Saran Profesional Suportif</p>
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                    Indikator tonus vagal Anda menunjukkan perlunya perhatian pemulihan mendalam. Jadwalkan waktu istirahat teratur dan pertimbangkan konsultasi kesehatan rutin.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* HRV Metrics Grid */}
             <div className="space-y-4">
               <h3 className="font-display font-bold text-lg">Parameter Kardiovaskular &amp; HRV</h3>
@@ -444,10 +456,11 @@ export default function DashboardPage() {
                 <div className="space-y-5">
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs font-mono">
-                      <span className="text-[var(--ink-muted)]">Durasi Tidur (Jam)</span>
+                      <label htmlFor="sim-sleep" className="text-[var(--ink-muted)]">Durasi Tidur (Jam)</label>
                       <span className="font-bold">{simSleep} jam</span>
                     </div>
                     <input
+                      id="sim-sleep"
                       type="range"
                       min={INPUT_RANGES.sleep_hours.min}
                       max={INPUT_RANGES.sleep_hours.max}
@@ -460,10 +473,11 @@ export default function DashboardPage() {
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs font-mono">
-                      <span className="text-[var(--ink-muted)]">Konsumsi Kafein (Cangkir)</span>
+                      <label htmlFor="sim-caffeine" className="text-[var(--ink-muted)]">Konsumsi Kafein (Cangkir)</label>
                       <span className="font-bold">{simCaffeine} cangkir</span>
                     </div>
                     <input
+                      id="sim-caffeine"
                       type="range"
                       min={0}
                       max={INPUT_RANGES.caffeine_cups.max}
@@ -476,10 +490,11 @@ export default function DashboardPage() {
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs font-mono">
-                      <span className="text-[var(--ink-muted)]">Target RMSSD (Vagal ms)</span>
+                      <label htmlFor="sim-rmssd" className="text-[var(--ink-muted)]">Target RMSSD (Vagal ms)</label>
                       <span className="font-bold">{simRmssd} ms</span>
                     </div>
                     <input
+                      id="sim-rmssd"
                       type="range"
                       min={INPUT_RANGES.rmssd_ms.min}
                       max={INPUT_RANGES.rmssd_ms.max}
@@ -492,10 +507,11 @@ export default function DashboardPage() {
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs font-mono">
-                      <span className="text-[var(--ink-muted)]">Target Heart Rate (BPM)</span>
+                      <label htmlFor="sim-bpm" className="text-[var(--ink-muted)]">Target Heart Rate (BPM)</label>
                       <span className="font-bold">{simBpm} BPM</span>
                     </div>
                     <input
+                      id="sim-bpm"
                       type="range"
                       min={INPUT_RANGES.heart_rate_bpm.min}
                       max={INPUT_RANGES.heart_rate_bpm.max}
@@ -547,6 +563,43 @@ export default function DashboardPage() {
                     </div>
                   )}
                 </div>
+              </div>
+            </div>
+
+            {/* Radar Metrics & Top Triggers */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="rounded-2xl border hairline-border bg-[var(--surface)] p-6 space-y-4">
+                <h3 className="font-display font-bold text-base">Radar Otonom Fisiologis</h3>
+                <div className="space-y-3 text-sm">
+                  {Object.entries(latestScan.result.radar_metrics).map(([key, val]) => (
+                    <div key={key} className="space-y-1">
+                      <div className="flex justify-between text-xs font-mono uppercase">
+                        <span className="text-[var(--ink-muted)]">{key.replace('_', ' ')}</span>
+                        <span className="font-bold">{val}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[var(--bg)] overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--primary)] rounded-full transition-all duration-500"
+                          style={{ width: `${Math.min(100, Math.max(0, val))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border hairline-border bg-[var(--surface)] p-6 space-y-4">
+                <h3 className="font-display font-bold text-base">Pemicu Utama Terdeteksi</h3>
+                <ul className="space-y-3">
+                  {latestScan.result.top_triggers.map((trigger, idx) => (
+                    <li key={idx} className="flex items-start gap-3 text-sm text-[var(--ink-muted)] bg-[var(--bg)]/50 p-3 rounded-xl">
+                      <span className="w-6 h-6 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center shrink-0 font-mono text-xs font-bold">
+                        {idx + 1}
+                      </span>
+                      <span className="leading-relaxed">{trigger}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Printer, ShieldAlert, Award } from 'lucide-react';
+import { Printer, Award } from 'lucide-react';
 import { RiskBadge } from '@/components/ui/RiskBadge';
 import { NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
 import type { StoredScan } from '@/lib/types';
