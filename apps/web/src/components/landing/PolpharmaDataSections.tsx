@@ -329,9 +329,8 @@ export function PolpharmaDataSections() {
           onPointerMove={onPointerMove}
           onPointerUp={stopDrag}
           onPointerLeave={stopDrag}
-          className={`flex gap-6 pl-5 sm:pl-10 pr-24 overflow-x-auto select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
+          className={`flex gap-6 pl-5 sm:pl-10 pr-24 overflow-x-auto select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
         >
           {MODULE_CARDS.map((card) => {
             const isDark = card.variant === 'dark';
@@ -359,10 +358,11 @@ export function PolpharmaDataSections() {
                 <div className="flex items-end justify-between gap-4">
                   <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border border-current/20">
                     <Image
-                      src="/hero/pb-glass-spheres.jpg"
+                      src="/hero/calm-privacy.jpg"
                       alt=""
                       fill
-                      sizes="96px"
+                      quality={95}
+                      sizes="320px"
                       className="object-cover pointer-events-none"
                     />
                   </div>
@@ -474,9 +474,10 @@ export function PolpharmaDataSections() {
         <div className="relative h-44 sm:h-60 overflow-hidden">
           <div ref={footerPhotoRef} className="absolute inset-0 will-change-transform">
             <Image
-              src="/hero/pb-biotech-lab.jpg"
+              src="/hero/autonomic-recovery.jpg"
               alt=""
               fill
+              quality={95}
               sizes="100vw"
               className="object-cover object-center"
             />

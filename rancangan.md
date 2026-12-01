@@ -774,26 +774,26 @@ flowchart TB
 
 **Step 1 — UI Fondasi, Landing Page & rPPG DSP Engine (26–29 Nov)**
 - [x] Bangun `components/layout` (`Navbar`, `Footer` berisi disclaimer non-diagnosis + jaminan *Zero-Video-Upload* + kredit visual) dan `LandingNavbar` adaptif.
-- [ ] Bangun `components/ui` (`RiskBadge` ikon+teks sudah ada; lengkapi `Button`, `Card`, `StressGauge` SVG, `AutonomicBalanceBar`, `DisclaimerBanner`, `ProfessionalHelpCard`, `Skeleton`, `Toast`) — **tanpa hex hardcode**.
+- [x] Bangun `components/ui` (`RiskBadge` ikon+teks sudah ada; lengkapi `Button`, `Card`, `StressGauge` SVG, `AutonomicBalanceBar`, `DisclaimerBanner`, `ProfessionalHelpCard`, `Skeleton`, `Toast`) — **tanpa hex hardcode**.
 - [x] Siapkan `src/data/{demoPresets,sources,photoCredits}.ts` (semua statistik bersumber terverifikasi) & aset hero `.jpg` di `public/hero/`.
 - [x] Bangun Landing `/` (`LandingNavbar`, `SmoothScrollProvider`, `PolpharmaHero`, `PolpharmaScrollSections`, `PolpharmaDataSections`, `prefers-reduced-motion`, Audit Ilmiah, 4 Profil Otonom, warm-up `GET /health`).
-- [ ] Bangun `lib/rppg/faceMesh.ts` (`FaceLandmarker` mengunci ROI dahi & kedua pipi).
-- [ ] Bangun `lib/rppg/posSignal.ts` (ekstraksi RGB + POS algorithm + resampling 30 Hz + bandpass 0.7–3.5 Hz).
-- [ ] Bangun `lib/rppg/hrvMetrics.ts` (FFT + IBI + artifact rejection → `BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, `irregular_rhythm_flag`) & `demoSignals.ts`.
-- [ ] Tulis tes unit `posSignal.ts` & `hrvMetrics.ts` dan pastikan sinyal sintetis 60 BPM & 90 BPM terbaca dengan galat < 2 BPM.
+- [x] Bangun `lib/rppg/faceMesh.ts` (`FaceLandmarker` mengunci ROI dahi & kedua pipi).
+- [x] Bangun `lib/rppg/posSignal.ts` (ekstraksi RGB + POS algorithm + resampling 30 Hz + bandpass 0.7–3.5 Hz).
+- [x] Bangun `lib/rppg/hrvMetrics.ts` (FFT + IBI + artifact rejection → `BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, `irregular_rhythm_flag`) & `demoSignals.ts`.
+- [x] Tulis tes unit `posSignal.ts` & `hrvMetrics.ts` dan pastikan sinyal sintetis 60 BPM & 90 BPM terbaca dengan galat < 2 BPM.
 
 **Step 2 — Halaman `/scan` & Live Chart.js Monitor (30 Nov–4 Des)**
-- [ ] Bangun `PulseCamViewport` (video mirror, overlay ROI `--primary`, cincin progres 20 dtk, badge SQI & pesan cahaya/gerak).
-- [ ] Bangun `LivePulseChart` memakai `Chart.js` (mutasi buffer langsung tanpa re-render React 30fps + tombol **Mode Proyektor**).
-- [ ] Bangun `/scan` lengkap: pre-check konteks (`sleep_hours`, `caffeine_cups`, `activity_context`), 3 tombol **Simulasi Sinyal Demo**, penanganan izin kamera ditolak, dan cleanup `track.stop()` wajib saat selesai/pindah halaman.
-- [ ] Hubungkan selesai scan → `api.analyze()` → `storage.saveScan()` → redirect `/dashboard`.
+- [x] Bangun `PulseCamViewport` (video mirror, overlay ROI `--primary`, cincin progres 20 dtk, badge SQI & pesan cahaya/gerak).
+- [x] Bangun `LivePulseChart` memakai `Chart.js` (mutasi buffer langsung tanpa re-render React 30fps + tombol **Mode Proyektor**).
+- [x] Bangun `/scan` lengkap: pre-check konteks (`sleep_hours`, `caffeine_cups`, `activity_context`), 3 tombol **Simulasi Sinyal Demo**, penanganan izin kamera ditolak, dan cleanup `track.stop()` wajib saat selesai/pindah halaman.
+- [x] Hubungkan selesai scan → `api.analyze()` → `storage.saveScan()` → redirect `/dashboard`.
 
 **Step 3 — Settings & Audit Responsif (5–8 Des)**
-- [ ] Bangun `/settings` (toggle Mode Malam, toggle tampilkan overlay ROI Face Mesh, info Guest/Akun, dialog konfirmasi "Hapus semua data saya" & "Hapus akun").
+- [x] Bangun `/settings` (toggle Mode Malam, toggle tampilkan overlay ROI Face Mesh, info Guest/Akun, dialog konfirmasi "Hapus semua data saya" & "Hapus akun").
 - [ ] Audit responsif di viewport `360px` & `1280px` untuk `/`, `/scan`, `/settings` dan tes izin kamera langsung di staging HTTPS (HP & laptop).
 
 **Step 4–6 — Studio Napas, Export Kartu & Video Demo (9–18 Des)**
-- [ ] Bangun `/breathe` (`BreathingPacer` berbasis timestamp untuk *Cyclic Sighing*, *Box 4-4-4-4*, *4-7-8*, `prefers-reduced-motion`, suara Web Audio default mati + volume, toggle opsional **Pantau Nadi Live**).
+- [x] Bangun `/breathe` (`BreathingPacer` berbasis timestamp untuk *Cyclic Sighing*, *Box 4-4-4-4*, *4-7-8*, `prefers-reduced-motion`, suara Web Audio default mati + volume, toggle opsional **Pantau Nadi Live**).
 - [ ] Bangun `ExportCard` (`window.print()` rapi + opsional PNG `html-to-image`) dan koordinasikan pemasangannya di `/dashboard` bersama A3.
 - [ ] Rekrut 3 penguji, poles UX kamera/cahaya, dan rekam **Video Demo** (unggah ke Google Drive, akses *viewer* aktif).
 
