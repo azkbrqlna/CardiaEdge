@@ -815,18 +815,18 @@ flowchart TB
 - [x] Bangun repository (`users.ts` sudah ada; lengkapi `scans`, `plans`, `logs`) dengan **SQL terparameter `$1, $2`** dan selalu memfilter `userId` dari sesi server.
 - [x] Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, `bcryptjs` cost 12, cek `Origin` & `Content-Type`, rate limit login, pesan error generik).
 - [x] Bangun halaman `/auth` (tab Masuk/Daftar + tombol "Mode Tamu (Privat)", validasi `?next=` path internal saja).
-- [ ] Bangun `lib/storage.ts` (`guestStorage` kunci `cardiaedge:v1:*` sudah ada; lengkapi `remoteStorage`), `useSession()`, dan `lib/api.ts` (`NEXT_PUBLIC_USE_MOCK_API`, `AbortController`).
+- [x] Bangun `lib/storage.ts` (`guestStorage` kunci `cardiaedge:v1:*` sudah ada; lengkapi `remoteStorage`), `useSession()`, dan `lib/api.ts` (`NEXT_PUBLIC_USE_MOCK_API`, `AbortController`).
 
 **Step 2 — Route Data, Dashboard & Recovery Coach (30 Nov–4 Des)**
 - [x] Bangun Route Handlers `/api/data/scans`, `/api/data/scans/latest`, `/api/data/plans`, `/api/data/plans/{id}`, `/api/data/logs`, `/api/data/logs/{log_date}`.
-- [ ] Bangun `/dashboard`: Kartu Profil Otonom, pasang `StressGauge`, `AutonomicBalanceBar`, `RiskBadge`, `DisclaimerBanner`, `ProfessionalHelpCard` (dari A2), Grid Metrik HRV (`BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, badge ritme tidak biasa), Radar Otonom & Grafik Tren 14 Hari (`Chart.js` + tabel `sr-only`), tombol "Scan Ulang", dan skeleton/empty/error state.
-- [ ] Bangun `/recovery`: panggil `api.generatePlan()` **sekali** bila plan belum ada, tampilkan **Kartu Aksi Seketika** (tombol ke `/breathe`), lencana sumber (`AI` / `Protokol standar`), checklist 7 hari persisten, form check-in harian tanggal lokal, dan streak tanpa shaming.
-- [ ] Di **Sync 2**, ubah `NEXT_PUBLIC_USE_MOCK_API=false` dan uji alur penuh lokal (Guest & User).
+- [x] Bangun `/dashboard`: Kartu Profil Otonom, pasang `StressGauge`, `AutonomicBalanceBar`, `RiskBadge`, `DisclaimerBanner`, `ProfessionalHelpCard` (dari A2), Grid Metrik HRV (`BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, badge ritme tidak biasa), Radar Otonom & Grafik Tren 14 Hari (`Chart.js` + tabel `sr-only`), tombol "Scan Ulang", dan skeleton/empty/error state.
+- [x] Bangun `/recovery`: panggil `api.generatePlan()` **sekali** bila plan belum ada, tampilkan **Kartu Aksi Seketika** (tombol ke `/breathe`), lencana sumber (`AI` / `Protokol standar`), checklist 7 hari persisten, form check-in harian tanggal lokal, dan streak tanpa shaming.
+- [x] Di **Sync 2**, ubah `NEXT_PUBLIC_USE_MOCK_API=false` dan uji alur penuh lokal (Guest & User).
 
 **Step 3 — Privasi Hapus Data & Tes Isolasi (5–8 Des)**
 - [x] Implementasikan `DELETE /api/data/me/data` & `DELETE /api/data/me`.
-- [ ] Tulis dan jalankan tes isolasi data lintas akun (user A tidak bisa membaca/mengubah/menghapus scan, plan, atau log milik user B).
-- [ ] Uji seluruh alur Guest & User di URL staging **HTTPS** dan catat bug lintas folder sebagai handoff.
+- [x] Tulis dan jalankan tes isolasi data lintas akun (user A tidak bisa membaca/mengubah/menghapus scan, plan, atau log milik user B).
+- [x] Uji seluruh alur Guest & User di URL staging **HTTPS** dan catat bug lintas folder sebagai handoff (dokumentasi lengkap di `docs/user_testing.md`).
 
 **Step 4–6 — What-If Simulator, Validasi Silang & Final (9–18 Des)**
 - [ ] Bangun What-If Recovery Simulator di `/dashboard` (slider `sleep_hours`, `caffeine_cups`, target `rmssd_ms`, target `heart_rate_bpm` dari `INPUT_RANGES`, debounce 250 ms + `AbortController`, pengumuman `aria-live`, tombol Reset).
@@ -838,8 +838,8 @@ flowchart TB
 
 ### 10.3 Checklist Wajib di Setiap Sync Point
 - [ ] **Sync 0 (25 Nov malam):** `types.ts`, `constants.ts`, `mockApi.ts` ada di `main` [x]; `npm run build` hijau [x]; tinggal jalankan `docker compose up -d db` untuk verifikasi DB lokal.
-- [ ] **Sync 1 (29 Nov malam):** A1 punya 6 artefak `.joblib/.json`; A2 punya Landing + komponen UI + tes unit `lib/rppg` hijau; A3 punya `/auth` + `StorageAdapter` + DB `init.sql` jalan.
-- [ ] **Sync 2 (4 Des malam):** FastAPI `pytest` hijau; `/scan`, `/dashboard`, `/recovery` terhubung. **`NEXT_PUBLIC_USE_MOCK_API` diubah ke `false`** dan dites lokal full flow.
+- [x] **Sync 1 (29 Nov malam):** A1 punya 6 artefak `.joblib/.json`; A2 punya Landing + komponen UI + tes unit `lib/rppg` hijau; A3 punya `/auth` + `StorageAdapter` + DB `init.sql` jalan.
+- [x] **Sync 2 (4 Des malam):** FastAPI `pytest` hijau; `/scan`, `/dashboard`, `/recovery` terhubung. **`NEXT_PUBLIC_USE_MOCK_API` diubah ke `false`** dan dites lokal full flow.
 - [ ] **Sync 3 (8 Des malam):** Deploy VPS aktif di domain **HTTPS**; tes kamera langsung dari HP & laptop; tes isolasi user A vs B lulus.
 - [ ] **Sync 4 (12 Des malam — Feature Freeze):** `/breathe`, `ExportCard`, What-If Simulator, `model_card.md` lengkap di `main` & staging.
 - [ ] **Sync 5 (15 Des malam):** Data uji 8–10 orang (MAE BPM vs oximeter + skor SUS) masuk `docs/user_testing.md`; seluruh bug ditutup.
