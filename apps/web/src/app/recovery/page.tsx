@@ -11,17 +11,18 @@ import {
   Sparkles,
   Wind,
 } from 'lucide-react';
+import { RequireAuth } from '@/components/auth/RequireAuth';
 import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { DEMO_PRESETS } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
 import { formatIndonesianDate, getLocalDateString } from '@/lib/date';
 import { mockAnalyze, mockGeneratePlan } from '@/lib/mockApi';
-import { guestStorage } from '@/lib/storage';
+import { remoteStorage } from '@/lib/storage';
 import { calculateStreakFromLogs } from '@/lib/streak';
 import type { DailyLog, StoredPlan, StoredScan } from '@/lib/types';
 
-export default function RecoveryPage() {
+function RecoveryContent() {
   const [latestScan, setLatestScan] = useState<StoredScan | null>(null);
   const [plan, setPlan] = useState<StoredPlan | null>(null);
   const [logs, setLogs] = useState<DailyLog[]>([]);
@@ -38,13 +39,13 @@ export default function RecoveryPage() {
   useEffect(() => {
     let active = true;
     const localToday = getLocalDateString();
-    Promise.all([guestStorage.getLatestScan(), guestStorage.listLogs()])
+    Promise.all([remoteStorage.getLatestScan(), remoteStorage.listLogs()])
       .then(async ([scan, allLogs]) => {
         if (!active) return;
         setTodayStr(localToday);
         setLatestScan(scan);
         if (scan) {
-          const existingPlan = await guestStorage.getPlan(scan.id);
+          const existingPlan = await remoteStorage.getPlan(scan.id);
           if (active) setPlan(existingPlan);
         }
         if (!active) return;
@@ -76,7 +77,7 @@ export default function RecoveryPage() {
       } catch {
         res = mockGeneratePlan(targetScan.result.profile_name);
       }
-      const saved = await guestStorage.savePlan(targetScan.id, res);
+      const saved = await remoteStorage.savePlan(targetScan.id, res);
       setPlan(saved);
     } finally {
       setGenerating(false);
@@ -86,13 +87,13 @@ export default function RecoveryPage() {
   const handleCreateDemoAndPlan = async () => {
     const preset = DEMO_PRESETS[1];
     const analysis = mockAnalyze(preset.data);
-    const savedScan = await guestStorage.saveScan('demo', preset.data, analysis);
+    const savedScan = await remoteStorage.saveScan('demo', preset.data, analysis);
     setLatestScan(savedScan);
     await handleGeneratePlan(savedScan);
   };
 
   const handleToggleDay = async (dayId: string, done: boolean) => {
-    const updated = await guestStorage.setMissionCompleted(dayId, done);
+    const updated = await remoteStorage.setMissionCompleted(dayId, done);
     if (!updated) return;
     setPlan((prev) =>
       prev
@@ -107,7 +108,7 @@ export default function RecoveryPage() {
   const handleSaveCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();
     const dateToSave = todayStr || getLocalDateString();
-    await guestStorage.upsertLog({
+    await remoteStorage.upsertLog({
       log_date: dateToSave,
       morning_bpm: latestScan?.input.heart_rate_bpm ?? null,
       morning_rmssd: latestScan?.input.rmssd_ms ?? null,
@@ -115,7 +116,7 @@ export default function RecoveryPage() {
       sleep_hours: sleepHours,
       notes: notes.trim() || null,
     });
-    const updatedLogs = await guestStorage.listLogs();
+    const updatedLogs = await remoteStorage.listLogs();
     setLogs(updatedLogs);
     setCheckInSaved(true);
     window.setTimeout(() => setCheckInSaved(false), 3000);
@@ -419,5 +420,13 @@ export default function RecoveryPage() {
         </div>
       )}
     </EditorialPageShell>
+  );
+}
+
+export default function RecoveryPage() {
+  return (
+    <RequireAuth>
+      <RecoveryContent />
+    </RequireAuth>
   );
 }

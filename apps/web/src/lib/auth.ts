@@ -1,7 +1,4 @@
-import { STORAGE_KEYS } from './constants';
 import type { ApiErrorBody, SessionUser } from './types';
-
-export const GUEST_MODE_KEY = STORAGE_KEYS.mode;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -50,7 +47,6 @@ export function login(input: { email: string; password: string }): Promise<Sessi
 
 export async function logout(): Promise<void> {
   await request<null>('/api/auth/logout', { method: 'POST' });
-  forgetGuestMode();
 }
 
 export async function fetchSessionUser(): Promise<SessionUser | null> {
@@ -66,30 +62,6 @@ export async function fetchSessionUser(): Promise<SessionUser | null> {
   return body.user;
 }
 
-export function rememberGuestMode(): void {
-  try {
-    window.localStorage.setItem(GUEST_MODE_KEY, 'guest');
-  } catch {
-    // Mode privat peramban dapat menolak localStorage; alur tetap berjalan.
-  }
-}
-
-export function forgetGuestMode(): void {
-  try {
-    window.localStorage.removeItem(GUEST_MODE_KEY);
-  } catch {
-    // abaikan
-  }
-}
-
-export function hasGuestMode(): boolean {
-  try {
-    return window.localStorage.getItem(GUEST_MODE_KEY) === 'guest';
-  } catch {
-    return false;
-  }
-}
-
 export function safeInternalPath(value: string | null, fallback = '/dashboard'): string {
   if (!value) return fallback;
   if (!value.startsWith('/')) return fallback;
@@ -101,6 +73,10 @@ export function safeInternalPath(value: string | null, fallback = '/dashboard'):
   return withoutHash;
 }
 
-export function safeInternalPathAllowList(value: string | null, allowed: ReadonlySet<string>, fallback = '/dashboard'): string {
+export function safeInternalPathAllowList(
+  value: string | null,
+  _allowed: ReadonlySet<string>,
+  fallback = '/dashboard',
+): string {
   return safeInternalPath(value, fallback);
 }

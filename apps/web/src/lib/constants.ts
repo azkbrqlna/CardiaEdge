@@ -19,10 +19,6 @@ export const ACTIVITY_CONTEXTS: readonly ActivityContext[] = [
 ] as const;
 
 export const STORAGE_KEYS = {
-  mode: 'cardiaedge:v1:mode',
-  scans: 'cardiaedge:v1:scans',
-  protocol: 'cardiaedge:v1:protocol',
-  logs: 'cardiaedge:v1:logs',
   theme: 'cardiaedge:v1:theme',
   showRoi: 'cardiaedge:v1:show-roi',
 } as const;

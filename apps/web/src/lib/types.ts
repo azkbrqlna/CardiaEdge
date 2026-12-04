@@ -14,7 +14,7 @@ export type ActivityContext =
 
 export type ScanMode = 'camera' | 'demo';
 
-export type UserMode = 'guest' | 'user';
+export type UserMode = 'user';
 
 export interface ScanMetricsInput {
   heart_rate_bpm: number;

@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowDown } from 'lucide-react';
 import { apiClient } from '@/lib/api';
-import { STORAGE_KEYS } from '@/lib/constants';
 import { CoralFourDots, Eyebrow } from './PolpharmaMotifs';
 
 /**
@@ -85,13 +84,6 @@ export function PolpharmaHero() {
   }, []);
 
   const handleStartScan = () => {
-    try {
-      if (!window.localStorage.getItem(STORAGE_KEYS.mode)) {
-        window.localStorage.setItem(STORAGE_KEYS.mode, 'guest');
-      }
-    } catch {
-      // abaikan
-    }
     router.push('/scan');
   };
 
@@ -159,7 +151,7 @@ export function PolpharmaHero() {
                 className="h-12 px-6 rounded-full border border-white/35 bg-white/10 backdrop-blur-sm text-white text-sm font-medium inline-flex items-center gap-2.5 hover:bg-white/20 transition-colors"
               >
                 <CoralFourDots />
-                <span>Masuk atau mode tamu</span>
+                <span>Masuk atau daftar</span>
               </Link>
             </div>
           </div>

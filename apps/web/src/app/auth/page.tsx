@@ -9,7 +9,6 @@ import {
   Mail,
   User,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle,
   Eye,
@@ -21,7 +20,6 @@ import {
   AuthRequestError,
   login,
   register,
-  rememberGuestMode,
   safeInternalPath,
   type AuthRequestError as AuthError,
 } from '@/lib/auth';
@@ -31,7 +29,7 @@ import type { SessionUser } from '@/lib/types';
 type Tab = 'login' | 'register';
 
 const SESSION_EXPIRED_MESSAGE =
-  'Untuk melanjutkan pemindaian dan menyimpan riwayat stres otonommu, silakan masuk ke akun atau lanjutkan langsung sebagai Tamu tanpa akun.';
+  'Silakan masuk ke akun atau daftar terlebih dahulu untuk mengakses pemindai, dashboard, dan protokol pemulihan CardiaEdge.';
 
 function Feedback({ tone, children }: { tone: 'error' | 'success'; children: React.ReactNode }) {
   const isError = tone === 'error';
@@ -208,12 +206,6 @@ function AuthContent() {
       setErrorMsg(toMessage(error, 'Pendaftaran gagal. Silakan coba sesaat lagi.'));
       setIsLoading(false);
     }
-  };
-
-  const handleContinueAsGuest = () => {
-    rememberGuestMode();
-    router.replace(nextPath);
-    router.refresh();
   };
 
   const passwordToggle = (id: string) => (
@@ -460,32 +452,6 @@ function AuthContent() {
               </div>
             </form>
           )}
-
-          {/* Opsi Mode Tamu (Tanpa Akun) */}
-          <div className="pt-3 border-t hairline-border">
-            <div className="p-3 rounded-2xl border hairline-border bg-[var(--bg)] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[var(--primary)] shrink-0" aria-hidden="true" />
-                <div className="space-y-0.5">
-                  <span className="text-xs font-bold text-[var(--ink)] block">
-                    Mode Tamu (Privat)
-                  </span>
-                  <span className="text-[11px] text-[var(--ink-muted)] block">
-                    Coba pemindaian tanpa akun. Data disimpan lokal di browser.
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleContinueAsGuest}
-                className="shrink-0 px-3 py-1.5 rounded-lg border border-[var(--primary)]/30 hover:border-[var(--primary)] bg-[var(--surface)] text-[11px] font-bold text-[var(--primary)] hover:text-[var(--primary-strong)] transition-all flex items-center gap-1 active:scale-[0.98]"
-              >
-                <span>Lanjut</span>
-                <ArrowRight className="w-3 h-3" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Footer Minimal Fullscreen Fixed */}

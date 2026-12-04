@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { RequireAuth } from '@/components/auth/RequireAuth';
 import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { LivePulseChart, type LivePulseChartHandle } from '@/components/scanner/LivePulseChart';
@@ -27,7 +28,7 @@ import { sampleSyntheticBvp } from '@/lib/rppg/demoSignals';
 import { FaceMeshRoiExtractor } from '@/lib/rppg/faceMesh';
 import { computeHrvMetrics } from '@/lib/rppg/hrvMetrics';
 import { extractBvpSignal, type RgbSample } from '@/lib/rppg/posSignal';
-import { guestStorage } from '@/lib/storage';
+import { remoteStorage } from '@/lib/storage';
 import type { ActivityContext, ScanMetricsInput, ScanMode, StoredScan } from '@/lib/types';
 
 const SCAN_DURATION_SEC = 20;
@@ -39,7 +40,7 @@ const RISK_PILL: Record<string, { label: string; cls: string }> = {
   Severe: { label: 'Perlu Perhatian', cls: 'bg-[#FF5A52]/15 text-[#991B1B] border-[#FF5A52]/40' },
 };
 
-export default function ScanPage() {
+function ScanContent() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chartRef = useRef<LivePulseChartHandle>(null);
@@ -137,7 +138,7 @@ export default function ScanPage() {
         } catch {
           result = mockAnalyze(metrics);
         }
-        const stored = await guestStorage.saveScan(scanMode, metrics, result);
+        const stored = await remoteStorage.saveScan(scanMode, metrics, result);
         setSavedScan(stored);
       } finally {
         setAnalyzing(false);
@@ -699,5 +700,13 @@ export default function ScanPage() {
         </section>
       )}
     </EditorialPageShell>
+  );
+}
+
+export default function ScanPage() {
+  return (
+    <RequireAuth>
+      <ScanContent />
+    </RequireAuth>
   );
 }

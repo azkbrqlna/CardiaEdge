@@ -13,14 +13,15 @@ import {
   UserRound,
   UserX,
 } from 'lucide-react';
+import { RequireAuth } from '@/components/auth/RequireAuth';
 import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { STORAGE_KEYS } from '@/lib/constants';
-import { guestStorage } from '@/lib/storage';
-import { useSession } from '@/lib/useSession';
+import { remoteStorage } from '@/lib/storage';
+import { useRequireAuth } from '@/lib/useSession';
 
-export default function SettingsPage() {
-  const { status, user, signOut } = useSession();
+function SettingsContent() {
+  const { status, user, signOut } = useRequireAuth();
 
   const [darkMode, setDarkMode] = useState(false);
   const [showRoi, setShowRoi] = useState(true);
@@ -33,7 +34,7 @@ export default function SettingsPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([guestStorage.listScans(30), guestStorage.listLogs()]).then(([scans, logs]) => {
+    Promise.all([remoteStorage.listScans(30), remoteStorage.listLogs()]).then(([scans, logs]) => {
       setScanCount(scans.length);
       setLogCount(logs.length);
       try {
@@ -73,11 +74,7 @@ export default function SettingsPage() {
   const handleDeleteAllData = async () => {
     setErrorMessage(null);
     try {
-      if (status === 'authenticated') {
-        const res = await fetch('/api/data/me/data', { method: 'DELETE' });
-        if (!res.ok) throw new Error('Gagal menghapus data akun di server.');
-      }
-      await guestStorage.deleteAllData();
+      await remoteStorage.deleteAllData();
       setScanCount(0);
       setLogCount(0);
       setConfirmDeleteData(false);
@@ -96,7 +93,6 @@ export default function SettingsPage() {
       if (!res.ok) {
         throw new Error('Gagal menghapus akun. Silakan coba lagi.');
       }
-      await guestStorage.deleteAllData();
       await signOut();
       setConfirmDeleteAccount(false);
       setStatusMessage('Akun beserta seluruh data terkait telah dihapus.');
@@ -119,7 +115,7 @@ export default function SettingsPage() {
           &amp; preferensi.
         </>
       }
-      subtitle="Kendalikan tema tampilan, preferensi pemindai, status akun atau Mode Tamu, serta hapus riwayat data kapan saja."
+      subtitle="Kendalikan tema tampilan, preferensi pemindai, status akun Anda, serta hapus riwayat data kapan saja."
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Session & Account Card */}
@@ -131,7 +127,7 @@ export default function SettingsPage() {
                 Status Sesi &amp; Akun
               </h2>
               <p className="text-xs text-[#0A3D3A]/70">
-                Mode Tamu menyimpan data hanya di browser ini.
+                Riwayat pemindaian tersimpan aman di akun PostgreSQL Anda.
               </p>
             </div>
           </div>
@@ -148,15 +144,13 @@ export default function SettingsPage() {
                   {status === 'loading'
                     ? 'Memeriksa sesi...'
                     : status === 'authenticated'
-                    ? user?.full_name || 'Pengguna Terdaftar'
-                    : status === 'guest'
-                    ? 'Mode Tamu (Lokal)'
-                    : 'Belum Masuk'}
+                      ? user?.full_name || 'Pengguna Terdaftar'
+                      : 'Belum Masuk'}
                 </div>
                 <div className="text-xs text-[#0A3D3A]/70">
                   {status === 'authenticated'
                     ? user?.email
-                    : 'Data pemindaian tersimpan di localStorage browser.'}
+                    : 'Silakan masuk untuk mengakses data akun Anda.'}
                 </div>
               </div>
             </div>
@@ -226,14 +220,12 @@ export default function SettingsPage() {
               aria-checked={darkMode}
               aria-label="Toggle Mode Malam"
               onClick={handleToggleDarkMode}
-              className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${
-                darkMode ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
-              }`}
+              className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${darkMode ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
+                }`}
             >
               <span
-                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                  darkMode ? 'translate-x-5' : 'translate-x-0'
-                }`}
+                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${darkMode ? 'translate-x-5' : 'translate-x-0'
+                  }`}
               />
             </button>
           </div>
@@ -257,14 +249,12 @@ export default function SettingsPage() {
               aria-checked={showRoi}
               aria-label="Toggle Panduan ROI Face Mesh"
               onClick={handleToggleRoi}
-              className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${
-                showRoi ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
-              }`}
+              className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${showRoi ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
+                }`}
             >
               <span
-                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                  showRoi ? 'translate-x-5' : 'translate-x-0'
-                }`}
+                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${showRoi ? 'translate-x-5' : 'translate-x-0'
+                  }`}
               />
             </button>
           </div>
@@ -375,5 +365,13 @@ export default function SettingsPage() {
         </section>
       </div>
     </EditorialPageShell>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <RequireAuth>
+      <SettingsContent />
+    </RequireAuth>
   );
 }

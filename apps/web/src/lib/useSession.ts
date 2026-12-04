@@ -1,14 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { fetchSessionUser, forgetGuestMode, hasGuestMode, logout } from './auth';
+import { usePathname, useRouter } from 'next/navigation';
+import { fetchSessionUser, logout, safeInternalPath } from './auth';
 import type { SessionUser } from './types';
 
-/**
- * `anonymous` = belum masuk dan belum memilih Mode Tamu → halaman terproteksi
- * wajib mengarahkan ke `/auth`.
- */
-export type SessionStatus = 'loading' | 'authenticated' | 'guest' | 'anonymous';
+export type SessionStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
 export interface SessionState {
   status: SessionStatus;
@@ -17,9 +14,8 @@ export interface SessionState {
 }
 
 /**
- * Satu-satunya sumber kebenaran mode pengguna di klien.
- * Sesi login dibaca dari cookie `ce_session` lewat `/api/auth/me`; Mode Tamu
- * hanya penanda lokal sehingga tidak pernah dikirim ke server.
+ * Satu-satunya sumber kebenaran sesi pengguna di klien.
+ * Sesi dibaca dari cookie `ce_session` lewat `/api/auth/me`.
  */
 export function useSession(): SessionState {
   const [status, setStatus] = useState<SessionStatus>('loading');
@@ -36,13 +32,13 @@ export function useSession(): SessionState {
           setStatus('authenticated');
         } else {
           setUser(null);
-          setStatus(hasGuestMode() ? 'guest' : 'anonymous');
+          setStatus('unauthenticated');
         }
       })
       .catch(() => {
-        // Gagal jaringan: jangan menendang pengguna yang sudah memilih Mode Tamu.
         if (!isActive) return;
-        setStatus(hasGuestMode() ? 'guest' : 'anonymous');
+        setUser(null);
+        setStatus('unauthenticated');
       });
 
     return () => {
@@ -54,12 +50,30 @@ export function useSession(): SessionState {
     try {
       await logout();
     } catch {
-      // Cookie akan tetap dihapus saat kedaluwarsa; pengalaman keluar tetap mulus.
+      // Cookie tetap dibersihkan pada redirect berikutnya jika server sementara gagal.
     }
-    forgetGuestMode();
     setUser(null);
-    setStatus('anonymous');
+    setStatus('unauthenticated');
   }, []);
 
   return { status, user, signOut };
+}
+
+/**
+ * Memaksa pengguna login sebelum mengakses halaman aplikasi terproteksi.
+ * Mengarahkan ke `/auth?next=...&reason=required` jika belum terautentikasi.
+ */
+export function useRequireAuth(): SessionState {
+  const router = useRouter();
+  const pathname = usePathname();
+  const session = useSession();
+
+  useEffect(() => {
+    if (session.status !== 'unauthenticated') return;
+    const query = typeof window !== 'undefined' ? window.location.search : '';
+    const nextTarget = safeInternalPath(`${pathname}${query}`, '/dashboard');
+    router.replace(`/auth?next=${encodeURIComponent(nextTarget)}&reason=required`);
+  }, [session.status, pathname, router]);
+
+  return session;
 }

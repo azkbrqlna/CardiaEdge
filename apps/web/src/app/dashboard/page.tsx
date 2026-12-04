@@ -12,13 +12,14 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
+import { RequireAuth } from '@/components/auth/RequireAuth';
 import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { DEMO_PRESETS } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
 import { INPUT_RANGES } from '@/lib/constants';
 import { mockAnalyze, mockSimulate } from '@/lib/mockApi';
-import { guestStorage } from '@/lib/storage';
+import { remoteStorage } from '@/lib/storage';
 import type { ScanMetricsInput, SimulateResponse, StoredScan } from '@/lib/types';
 
 const RISK_STYLES: Record<string, { label: string; badge: string }> = {
@@ -32,7 +33,7 @@ function clampVal(val: number, min: number, max: number) {
   return Math.max(min, Math.min(max, val));
 }
 
-export default function DashboardPage() {
+function DashboardContent() {
   const [scans, setScans] = useState<StoredScan[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -40,7 +41,7 @@ export default function DashboardPage() {
   const [simResult, setSimResult] = useState<SimulateResponse | null>(null);
 
   const refreshScans = useCallback(async () => {
-    const list = await guestStorage.listScans(14);
+    const list = await remoteStorage.listScans(14);
     setScans(list);
     if (list[0]) {
       setSimInput({ ...list[0].input });
@@ -50,7 +51,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let active = true;
-    guestStorage
+    remoteStorage
       .listScans(14)
       .then((list) => {
         if (!active) return;
@@ -96,7 +97,7 @@ export default function DashboardPage() {
   const handleLoadDemoData = async () => {
     const preset = DEMO_PRESETS[0];
     const result = mockAnalyze(preset.data);
-    await guestStorage.saveScan('demo', preset.data, result);
+    await remoteStorage.saveScan('demo', preset.data, result);
     await refreshScans();
   };
 
@@ -503,5 +504,13 @@ export default function DashboardPage() {
         </>
       )}
     </EditorialPageShell>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <RequireAuth>
+      <DashboardContent />
+    </RequireAuth>
   );
 }

@@ -13,6 +13,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { RequireAuth } from '@/components/auth/RequireAuth';
 import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { FaceMeshRoiExtractor } from '@/lib/rppg/faceMesh';
@@ -92,7 +93,7 @@ function playGentleChime(enabled: boolean, volume: number) {
   }
 }
 
-export default function BreathePage() {
+function BreatheContent() {
   const [selectedId, setSelectedId] = useState(PROTOCOLS[0].id);
   const [running, setRunning] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
@@ -467,5 +468,13 @@ export default function BreathePage() {
         </div>
       </div>
     </EditorialPageShell>
+  );
+}
+
+export default function BreathePage() {
+  return (
+    <RequireAuth>
+      <BreatheContent />
+    </RequireAuth>
   );
 }

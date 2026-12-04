@@ -449,7 +449,7 @@ export function PolpharmaDataSections() {
             Ukur ritme nadimu dalam 20 detik.
           </h2>
           <p className="font-sans text-base sm:text-lg text-white/80 max-w-xl mx-auto leading-[1.55]">
-            Tersedia langsung dalam Mode Tamu tanpa registrasi, atau masuk untuk menyimpan riwayat tren HRV.
+            Masuk atau daftar akun gratis untuk memindai detak jantung dan menyimpan riwayat tren HRV secara aman.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
@@ -530,7 +530,7 @@ export function PolpharmaDataSections() {
                   Pengaturan
                 </Link>
                 <Link href="/auth" className="hover:text-[#DDEEEC] transition-colors">
-                  Masuk / Tamu
+                  Masuk / Daftar
                 </Link>
               </div>
             </div>

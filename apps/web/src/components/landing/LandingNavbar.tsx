@@ -12,7 +12,7 @@ const CHAIN_LINKS = [
 
 const MORE_LINKS = [
   { href: '/settings', label: 'Privasi & Pengaturan' },
-  { href: '/auth', label: 'Masuk / Tamu' },
+  { href: '/auth', label: 'Masuk / Daftar' },
 ] as const;
 
 export function LandingNavbar() {
