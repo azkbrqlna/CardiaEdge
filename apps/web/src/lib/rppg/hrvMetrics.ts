@@ -18,7 +18,7 @@ function nextPowerOfTwo(n: number): number {
 /**
  * Hitung spektrum daya FFT (radix-2 Cooley-Tukey) dengan Hann window.
  */
-function computePowerSpectrum(signal: Float64Array, sampleRateHz: number): {
+export function computePowerSpectrum(signal: Float64Array, sampleRateHz: number): {
   freqs: Float64Array;
   powers: Float64Array;
 } {

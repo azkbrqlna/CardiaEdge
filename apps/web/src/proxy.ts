@@ -39,8 +39,10 @@ export const config = {
   matcher: [
     '/scan/:path*',
     '/dashboard/:path*',
+    '/insights/:path*',
     '/recovery/:path*',
     '/breathe/:path*',
     '/settings/:path*',
+    '/onboarding/:path*',
   ],
 };

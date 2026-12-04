@@ -352,6 +352,63 @@ function RecoveryContent() {
                 Tidak masalah jika terlewat satu hari — fokus kita adalah kesadaran diri, bukan
                 kesempurnaan angka.
               </p>
+
+              {/* 30-Day Autonomic Calendar Heatmap */}
+              {todayStr && (
+                <div className="pt-2 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#0A3D3A]/65">
+                    <span>Peta 30 Hari Terakhir</span>
+                    <span>{logs.length} log</span>
+                  </div>
+                  <div className="grid grid-cols-10 gap-1.5" role="grid" aria-label="Peta konsistensi check-in 30 hari">
+                    {(() => {
+                      const [y, m, d] = todayStr.split('-').map(Number);
+                      const base = new Date(y, m - 1, d);
+                      const logMap = new Map(logs.map((l) => [l.log_date, l]));
+                      const cells = [];
+                      for (let offset = 29; offset >= 0; offset--) {
+                        const dt = new Date(base);
+                        dt.setDate(base.getDate() - offset);
+                        const iso = getLocalDateString(dt);
+                        const entry = logMap.get(iso);
+                        const mood = entry?.mood_score ?? 0;
+                        const tone =
+                          mood >= 5
+                            ? 'bg-[#004B47]'
+                            : mood >= 4
+                            ? 'bg-[#0FA8A3]'
+                            : mood >= 3
+                            ? 'bg-[#0FA8A3]/55'
+                            : mood >= 1
+                            ? 'bg-[#FF5A52]/65'
+                            : 'bg-[#004B47]/10';
+                        const title = entry
+                          ? `${formatIndonesianDate(iso)} · Mood ${entry.mood_score ?? '-'}/5 · Tidur ${entry.sleep_hours ?? '-'}j`
+                          : `${formatIndonesianDate(iso)} · Belum ada check-in`;
+                        cells.push(
+                          <div
+                            key={iso}
+                            title={title}
+                            className={`aspect-square rounded-[5px] transition-transform hover:scale-110 ${tone}`}
+                          />,
+                        );
+                      }
+                      return cells;
+                    })()}
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#0A3D3A]/55">
+                    <span>30 hari lalu</span>
+                    <div className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#004B47]/10" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#FF5A52]/65" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#0FA8A3]/55" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#0FA8A3]" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#004B47]" />
+                    </div>
+                    <span>Hari ini</span>
+                  </div>
+                </div>
+              )}
             </div>
 
             <form

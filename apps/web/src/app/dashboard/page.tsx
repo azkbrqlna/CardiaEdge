@@ -568,12 +568,12 @@ function DashboardContent() {
             className="border-y border-[#004B47]/12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[#004B47]/10"
           >
             {[
-              { label: 'Heart Rate', val: `${activeScan.input.heart_rate_bpm}`, unit: 'BPM', note: 'Denyut nadi' },
-              { label: 'RMSSD', val: `${activeScan.input.rmssd_ms}`, unit: 'ms', note: 'Tonus vagal' },
-              { label: 'SDNN', val: `${activeScan.input.sdnn_ms}`, unit: 'ms', note: 'Adaptasi total' },
-              { label: 'pNN50', val: `${activeScan.input.pnn50_pct}`, unit: '%', note: 'Variabilitas >50ms' },
-              { label: 'LF / HF', val: `${activeScan.input.lf_hf_ratio}`, unit: 'rasio', note: 'Keseimbangan' },
-              { label: 'Sinyal SQI', val: `${activeScan.input.signal_quality}`, unit: '%', note: 'Kualitas optik' },
+              { label: 'Heart Rate', val: `${activeScan.input.heart_rate_bpm}`, unit: 'BPM', note: 'Detak per menit' },
+              { label: 'RMSSD', val: `${activeScan.input.rmssd_ms}`, unit: 'ms', note: 'Kecepatan tubuh rileks' },
+              { label: 'SDNN', val: `${activeScan.input.sdnn_ms}`, unit: 'ms', note: 'Daya tahan stres' },
+              { label: 'pNN50', val: `${activeScan.input.pnn50_pct}`, unit: '%', note: 'Kelenturan ritme jantung' },
+              { label: 'LF / HF', val: `${activeScan.input.lf_hf_ratio}`, unit: 'rasio', note: 'Rasio tegang vs tenang' },
+              { label: 'Sinyal SQI', val: `${activeScan.input.signal_quality}`, unit: '%', note: 'Kejernihan kamera' },
             ].map((m) => (
               <div key={m.label} className="py-6 px-4 sm:px-5 space-y-1">
                 <div className="text-[11px] font-mono uppercase tracking-wider text-[#0A3D3A]/60">

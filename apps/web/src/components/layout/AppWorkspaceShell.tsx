@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Activity,
   Camera,
+  Cpu,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -29,6 +30,7 @@ interface AppWorkspaceShellProps {
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/scan', label: 'PulseCam Scan', icon: Camera },
+  { href: '/insights', label: 'Wawasan & Sains', icon: Cpu },
   { href: '/recovery', label: 'Pemulihan', icon: Sparkles },
   { href: '/breathe', label: 'Studio Napas', icon: Wind },
   { href: '/settings', label: 'Privasi & Pengaturan', icon: Settings },
