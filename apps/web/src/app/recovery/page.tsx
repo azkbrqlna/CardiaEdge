@@ -1,389 +1,423 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Sparkles,
-  Wind,
+  CalendarCheck,
+  Camera,
   CheckCircle2,
   Circle,
   Flame,
-  AlertCircle,
-  Clock,
-  ArrowRight,
+  Sparkles,
+  Wind,
 } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { useSession } from '@/lib/useSession';
-import { getStorage } from '@/lib/storage';
+import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
+import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
+import { DEMO_PRESETS } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
-import { getLocalDateString } from '@/lib/date';
+import { formatIndonesianDate, getLocalDateString } from '@/lib/date';
+import { mockAnalyze, mockGeneratePlan } from '@/lib/mockApi';
+import { guestStorage } from '@/lib/storage';
 import { calculateStreakFromLogs } from '@/lib/streak';
 import type { DailyLog, StoredPlan, StoredScan } from '@/lib/types';
 
 export default function RecoveryPage() {
-  const { status } = useSession();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [latestScan, setLatestScan] = useState<StoredScan | null>(null);
   const [plan, setPlan] = useState<StoredPlan | null>(null);
   const [logs, setLogs] = useState<DailyLog[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
 
-  // Check-in form state
-  const [moodScore, setMoodScore] = useState<number>(4);
-  const [sleepHours, setSleepHours] = useState<string>('7');
-  const [notes, setNotes] = useState<string>('');
-  const [submittingLog, setSubmittingLog] = useState(false);
-  const [logSaved, setLogSaved] = useState(false);
-
-  const [todayStr, setTodayStr] = useState<string>('');
+  // Daily check-in form state
+  const [todayStr, setTodayStr] = useState('');
+  const [moodScore, setMoodScore] = useState(4);
+  const [sleepHours, setSleepHours] = useState(7);
+  const [notes, setNotes] = useState('');
+  const [checkInSaved, setCheckInSaved] = useState(false);
 
   useEffect(() => {
-    if (status === 'loading') return;
-    let isActive = true;
-    const isUser = status === 'authenticated';
-    const storage = getStorage(isUser);
-
-    storage
-      .getLatestScan()
-      .then(async (scan) => {
-        if (!isActive) return;
-        setTodayStr(getLocalDateString());
+    let active = true;
+    const localToday = getLocalDateString();
+    Promise.all([guestStorage.getLatestScan(), guestStorage.listLogs()])
+      .then(async ([scan, allLogs]) => {
+        if (!active) return;
+        setTodayStr(localToday);
         setLatestScan(scan);
-        if (!scan) {
-          setLoading(false);
-          return;
+        if (scan) {
+          const existingPlan = await guestStorage.getPlan(scan.id);
+          if (active) setPlan(existingPlan);
         }
-
-        let currentPlan = await storage.getPlan(scan.id);
-        if (!currentPlan) {
-          try {
-            const res = await apiClient.generatePlan(scan.input, scan.result);
-            currentPlan = await storage.savePlan(scan.id, res);
-          } catch {
-            // Fallback jika API gagal
-            const fallbackRes = await apiClient.generatePlan(scan.input, scan.result);
-            currentPlan = await storage.savePlan(scan.id, fallbackRes);
-          }
+        if (!active) return;
+        setLogs(allLogs);
+        const todayLog = allLogs.find((l) => l.log_date === localToday);
+        if (todayLog) {
+          if (todayLog.mood_score !== null) setMoodScore(todayLog.mood_score);
+          if (todayLog.sleep_hours !== null) setSleepHours(todayLog.sleep_hours);
+          if (todayLog.notes) setNotes(todayLog.notes);
         }
-
-        const logsList = await storage.listLogs();
-        if (!isActive) return;
-        setPlan(currentPlan);
-        setLogs(logsList);
-        setLoading(false);
       })
-      .catch((err) => {
-        if (!isActive) return;
-        setError(err instanceof Error ? err.message : 'Gagal memuat rencana pemulihan.');
-        setLoading(false);
+      .finally(() => {
+        if (active) setLoading(false);
       });
-
     return () => {
-      isActive = false;
+      active = false;
     };
-  }, [status]);
+  }, []);
 
-  const handleToggleDay = async (dayId: string, currentCompleted: boolean) => {
-    if (!plan) return;
-    const isUser = status === 'authenticated';
-    const storage = getStorage(isUser);
-    const updatedDay = await storage.setMissionCompleted(dayId, !currentCompleted);
-    if (!updatedDay) return;
+  const handleGeneratePlan = async (scanToUse?: StoredScan) => {
+    const targetScan = scanToUse ?? latestScan;
+    if (!targetScan) return;
 
-    setPlan({
-      ...plan,
-      days: plan.days.map((d) => (d.id === dayId ? updatedDay : d)),
-    });
-  };
-
-  const handleLogSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmittingLog(true);
-    const isUser = status === 'authenticated';
-    const storage = getStorage(isUser);
-    const today = getLocalDateString();
-
+    setGenerating(true);
     try {
-      const newLog: DailyLog = {
-        log_date: today,
-        morning_bpm: latestScan ? latestScan.input.heart_rate_bpm : null,
-        morning_rmssd: latestScan ? latestScan.input.rmssd_ms : null,
-        mood_score: moodScore,
-        sleep_hours: parseFloat(sleepHours) || 7,
-        notes: notes.trim() || null,
-      };
-      const saved = await storage.upsertLog(newLog);
-      const nextLogs = [...logs.filter((l) => l.log_date !== today), saved].sort((a, b) =>
-        a.log_date.localeCompare(b.log_date),
-      );
-      setLogs(nextLogs);
-      setLogSaved(true);
-      setTimeout(() => setLogSaved(false), 3000);
-    } catch {
-      // ignore
+      let res;
+      try {
+        res = await apiClient.generatePlan(targetScan.input, targetScan.result);
+      } catch {
+        res = mockGeneratePlan(targetScan.result.profile_name);
+      }
+      const saved = await guestStorage.savePlan(targetScan.id, res);
+      setPlan(saved);
     } finally {
-      setSubmittingLog(false);
+      setGenerating(false);
     }
   };
 
-  const logDates = logs.map((l) => l.log_date);
-  const streakRes = calculateStreakFromLogs(logDates, todayStr);
-  const isActiveToday = logDates.includes(todayStr);
+  const handleCreateDemoAndPlan = async () => {
+    const preset = DEMO_PRESETS[1];
+    const analysis = mockAnalyze(preset.data);
+    const savedScan = await guestStorage.saveScan('demo', preset.data, analysis);
+    setLatestScan(savedScan);
+    await handleGeneratePlan(savedScan);
+  };
+
+  const handleToggleDay = async (dayId: string, done: boolean) => {
+    const updated = await guestStorage.setMissionCompleted(dayId, done);
+    if (!updated) return;
+    setPlan((prev) =>
+      prev
+        ? {
+            ...prev,
+            days: prev.days.map((d) => (d.id === dayId ? updated : d)),
+          }
+        : prev,
+    );
+  };
+
+  const handleSaveCheckIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const dateToSave = todayStr || getLocalDateString();
+    await guestStorage.upsertLog({
+      log_date: dateToSave,
+      morning_bpm: latestScan?.input.heart_rate_bpm ?? null,
+      morning_rmssd: latestScan?.input.rmssd_ms ?? null,
+      mood_score: moodScore,
+      sleep_hours: sleepHours,
+      notes: notes.trim() || null,
+    });
+    const updatedLogs = await guestStorage.listLogs();
+    setLogs(updatedLogs);
+    setCheckInSaved(true);
+    window.setTimeout(() => setCheckInSaved(false), 3000);
+  };
+
+  const streak = todayStr
+    ? calculateStreakFromLogs(
+        logs.map((l) => l.log_date),
+        todayStr,
+      )
+    : { current_streak: 0, longest_streak: 0 };
+  const completedCount = plan ? plan.days.filter((d) => d.is_completed).length : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
-      <Navbar />
-
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-10 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b hairline-border pb-6">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--ink-muted)] mb-1">
-              <Sparkles className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
-              <span>Regulasi Autonom &amp; Pemulihan</span>
-            </div>
-            <h1 className="font-display font-extrabold text-2xl sm:text-3xl">Protokol Pemulihan 7 Hari</h1>
+    <EditorialPageShell
+      eyebrow="AI Recovery Coach · Protokol 7 Hari"
+      title={
+        <>
+          Rencana{' '}
+          <span className="font-editorial italic font-normal text-[#DDEEEC]">
+            pemulihan otonom
+          </span>{' '}
+          yang realistis.
+        </>
+      }
+      subtitle="Aksi seketika 3–5 menit untuk meredakan beban simpatetik, protokol regulasi 7 hari, dan check-in harian tanpa tekanan streak."
+      headerRight={
+        <Link
+          href="/breathe"
+          className="h-11 px-6 rounded-full bg-[#FF5A52] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 transition-all"
+        >
+          <Wind className="w-4 h-4" aria-hidden="true" />
+          <span>Buka Studio Napas</span>
+        </Link>
+      }
+    >
+      {loading ? (
+        <div className="h-64 rounded-3xl bg-white/70 border border-[#004B47]/10 animate-pulse" />
+      ) : !latestScan ? (
+        <div className="rounded-3xl bg-white p-8 sm:p-12 border border-[#004B47]/15 text-center max-w-2xl mx-auto space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-[#DDEEEC] mx-auto flex items-center justify-center">
+            <Sparkles className="w-7 h-7 text-[#004B47]" aria-hidden="true" />
           </div>
-          <Link
-            href="/breathe"
-            className="min-h-[44px] px-5 rounded-xl bg-[var(--primary)] text-[var(--on-primary)] text-xs font-bold inline-flex items-center gap-2 shadow-sm hover:opacity-95"
-          >
-            <Wind className="w-4 h-4" aria-hidden="true" />
-            <span>Studio Napas &amp; Biofeedback</span>
-          </Link>
-        </div>
-
-        {/* Loading / Error / Empty */}
-        {loading && (
-          <div className="h-64 rounded-2xl bg-[var(--surface)] border hairline-border animate-pulse" />
-        )}
-
-        {error && (
-          <div className="rounded-2xl border border-[var(--accent)] bg-[var(--surface)] p-6 text-[var(--accent)] flex items-center gap-3">
-            <AlertCircle className="w-6 h-6 shrink-0" />
-            <p className="text-sm font-bold">{error}</p>
-          </div>
-        )}
-
-        {!loading && !error && !latestScan && (
-          <div className="rounded-2xl border hairline-border bg-[var(--surface)] p-8 sm:p-12 text-center space-y-6 max-w-2xl mx-auto">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center mx-auto">
-              <Sparkles className="w-8 h-8" />
-            </div>
-            <div className="space-y-2">
-              <h2 className="font-display font-bold text-xl sm:text-2xl">Lakukan Pemindaian Terlebih Dahulu</h2>
-              <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-                Protokol pemulihan otonom 7 hari dan teknik pernapasan instan disesuaikan secara khusus dengan hasil profil otonom Anda.
-              </p>
-            </div>
+          <h2 className="font-bold text-2xl">Belum Ada Hasil Scan untuk Protokol</h2>
+          <p className="text-sm text-[#0A3D3A]/75 leading-relaxed">
+            Protokol pemulihan disesuaikan dengan profil otonom dari hasil scan terakhirmu. Mulai
+            scan 20 detik atau buat protokol dari data contoh.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               href="/scan"
-              className="inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl bg-[var(--primary)] text-[var(--on-primary)] font-bold text-sm shadow-md"
+              className="h-11 px-6 rounded-full bg-[#FF5A52] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105"
             >
-              Mulai Pemindaian Sekarang
+              <Camera className="w-4 h-4" aria-hidden="true" />
+              <span>Mulai Scan 20 Detik</span>
             </Link>
+            <button
+              type="button"
+              onClick={() => void handleCreateDemoAndPlan()}
+              className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
+              <span>Buat Protokol Demo</span>
+            </button>
           </div>
-        )}
-
-        {!loading && !error && latestScan && plan && (
-          <>
-            {/* Immediate Action Card */}
-            <div className="rounded-2xl border hairline-border bg-[var(--surface)] p-6 sm:p-8 space-y-6">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <span className="text-xs font-mono uppercase tracking-wider text-[var(--primary)] font-bold">
-                  Aksi Penurunan Stres Seketika
-                </span>
-                <span className="text-xs font-mono bg-[var(--primary)]/10 text-[var(--primary)] px-3 py-1 rounded-full font-bold">
-                  Sumber: {plan.source === 'gemini' ? 'AI Gemini' : 'Protokol Standar'}
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <h2 className="font-display font-extrabold text-2xl">
-                  {plan.immediate_action.title}
-                </h2>
-                <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-                  {plan.immediate_action.rationale}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[var(--bg)]/50 p-5 rounded-xl border hairline-border">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase text-[var(--ink-muted)]">Teknik Napas</span>
-                  <p className="font-bold text-sm text-[var(--primary)]">{plan.immediate_action.technique}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left: Immediate Action + 7-Day Plan */}
+          <div className="lg:col-span-8 space-y-6">
+            {!plan ? (
+              <div className="rounded-3xl bg-white p-8 border border-[#004B47]/15 space-y-4">
+                <div className="flex items-center gap-3">
+                  <NumberBadge value="01" />
+                  <div>
+                    <h2 className="font-bold text-xl">
+                      Siap Menyusun Protokol untuk &ldquo;{latestScan.result.profile_name}&rdquo;
+                    </h2>
+                    <p className="text-xs text-[#0A3D3A]/70">
+                      Skor stres terakhir: {latestScan.result.stress_score}/100
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase text-[var(--ink-muted)]">Durasi</span>
-                  <p className="font-bold text-sm flex items-center gap-1">
-                    <Clock className="w-4 h-4 text-[var(--ink-muted)]" />
-                    {plan.immediate_action.duration_minutes} Menit
-                  </p>
-                </div>
-                <div className="flex items-center justify-end">
+                <button
+                  type="button"
+                  disabled={generating}
+                  onClick={() => void handleGeneratePlan()}
+                  className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-50 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <span>{generating ? 'Menyusun Protokol...' : 'Susun Protokol 7 Hari'}</span>
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Immediate Action Card */}
+                <section className="rounded-3xl bg-[#004B47] text-white p-6 sm:p-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="px-3 py-1 rounded-full bg-[#FF5A52] text-white text-xs font-semibold">
+                      Aksi Seketika · {plan.immediate_action.duration_minutes} Menit
+                    </span>
+                    <span className="text-xs font-mono text-[#DDEEEC]/75">
+                      Teknik: {plan.immediate_action.technique}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="font-editorial font-normal text-3xl text-white">
+                      {plan.immediate_action.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#DDEEEC]/85 mt-1.5 leading-relaxed">
+                      {plan.immediate_action.rationale}
+                    </p>
+                  </div>
+
+                  <ol className="space-y-2.5">
+                    {plan.immediate_action.steps.map((step, i) => (
+                      <li key={step} className="flex items-start gap-3 text-sm text-white/95">
+                        <span className="w-6 h-6 rounded-full bg-white/15 text-xs font-mono flex items-center justify-center shrink-0 mt-0.5">
+                          {i + 1}
+                        </span>
+                        <span className="leading-relaxed">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+
                   <Link
                     href="/breathe"
-                    className="min-h-[40px] px-4 rounded-xl bg-[var(--primary)] text-[var(--on-primary)] text-xs font-bold inline-flex items-center gap-2 shadow-sm"
+                    className="h-10 px-5 rounded-full bg-white text-[#004B47] text-xs font-semibold inline-flex items-center gap-2 hover:bg-[#DDEEEC] transition-colors"
                   >
-                    <span>Mulai Studio Napas</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <Wind className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
+                    <span>Praktikkan di Studio Napas</span>
                   </Link>
-                </div>
-              </div>
+                </section>
 
-              <div className="space-y-2">
-                <p className="text-xs font-mono uppercase text-[var(--ink-muted)]">Panduan Langkah:</p>
-                <ol className="space-y-2">
-                  {plan.immediate_action.steps.map((step, idx) => (
-                    <li key={idx} className="text-sm flex items-start gap-3">
-                      <span className="w-5 h-5 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5">
-                        {idx + 1}
-                      </span>
-                      <span className="leading-relaxed text-[var(--ink-muted)]">{step}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
+                {/* 7-Day Checklist */}
+                <section className="rounded-3xl bg-white p-7 sm:p-9 border border-[#004B47]/12 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3.5">
+                      <NumberBadge value="02" />
+                      <div>
+                        <h2 className="font-editorial font-normal text-2xl text-[#0A3D3A]">
+                          Protokol Regulasi 7 Hari
+                        </h2>
+                        <p className="text-xs text-[#0A3D3A]/70">
+                          {completedCount} dari {plan.days.length} hari selesai
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-mono text-xs px-3 py-1 rounded-full bg-[#DDEEEC] text-[#004B47] font-semibold tabular-nums">
+                      {Math.round((completedCount / Math.max(1, plan.days.length)) * 100)}%
+                    </span>
+                  </div>
 
-            {/* 7-Day Regulation Plan */}
-            <div className="rounded-2xl border hairline-border bg-[var(--surface)] p-6 sm:p-8 space-y-6">
+                  <div className="space-y-3">
+                    {plan.days.map((day) => (
+                      <button
+                        key={day.id}
+                        type="button"
+                        onClick={() => void handleToggleDay(day.id, !day.is_completed)}
+                        className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 ${
+                          day.is_completed
+                            ? 'bg-[#DDEEEC]/65 border-[#0FA8A3]'
+                            : 'bg-white border-[#004B47]/15 hover:bg-[#DDEEEC]/30'
+                        }`}
+                      >
+                        {day.is_completed ? (
+                          <CheckCircle2
+                            className="w-5 h-5 text-[#0FA8A3] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Circle
+                            className="w-5 h-5 text-[#004B47]/35 shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <div className="flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-[#0A3D3A]">
+                              Hari {day.day}: {day.title}
+                            </span>
+                            <span className="text-[11px] font-mono text-[#0A3D3A]/65">
+                              {day.breathing_technique} · {day.estimated_minutes} mnt
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#0A3D3A]/75 leading-relaxed">
+                            {day.description}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+          </div>
+
+          {/* Right: Daily Check-In & Supportive Streak */}
+          <div className="lg:col-span-4 space-y-6">
+            <div className="rounded-3xl bg-white p-6 border border-[#004B47]/15 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-display font-bold text-lg">Rencana Regulasi Otonom 7 Hari</h3>
-                <span className="text-xs font-mono text-[var(--ink-muted)]">
-                  {plan.days.filter((d) => d.is_completed).length} / 7 Selesai
+                <div className="flex items-center gap-2.5">
+                  <Flame className="w-5 h-5 text-[#FF5A52]" aria-hidden="true" />
+                  <h2 className="font-bold text-base">Ritme Check-In</h2>
+                </div>
+                <span className="font-mono text-xs text-[#0A3D3A]/65">
+                  Terpanjang: {streak.longest_streak} hari
                 </span>
               </div>
-
-              <div className="space-y-3">
-                {plan.days.map((day) => (
-                  <div
-                    key={day.id}
-                    onClick={() => handleToggleDay(day.id, day.is_completed)}
-                    className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-4 ${
-                      day.is_completed
-                        ? 'bg-[var(--primary)]/5 border-[var(--primary)]/30 opacity-75'
-                        : 'bg-[var(--bg)]/40 border hairline-border hover:border-[var(--primary)]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      aria-label={`Tandai hari ${day.day} selesai`}
-                      className="mt-1 text-[var(--primary)] focus:outline-none"
-                    >
-                      {day.is_completed ? (
-                        <CheckCircle2 className="w-6 h-6 fill-[var(--primary)] text-[var(--on-primary)]" />
-                      ) : (
-                        <Circle className="w-6 h-6 text-[var(--ink-muted)]" />
-                      )}
-                    </button>
-                    <div className="flex-1 space-y-1">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <span className="text-xs font-mono uppercase font-bold text-[var(--primary)]">
-                          Hari {day.day} · {day.breathing_technique}
-                        </span>
-                        <span className="text-xs font-mono text-[var(--ink-muted)]">
-                          ~{day.estimated_minutes} menit
-                        </span>
-                      </div>
-                      <h4 className={`font-bold text-base ${day.is_completed ? 'line-through' : ''}`}>
-                        {day.title}
-                      </h4>
-                      <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{day.description}</p>
-                    </div>
-                  </div>
-                ))}
+              <div className="p-4 rounded-2xl bg-[#DDEEEC]/60 border border-[#004B47]/10 flex items-baseline justify-between">
+                <span className="text-xs text-[#0A3D3A]/80">Konsistensi Saat Ini</span>
+                <span className="font-mono text-2xl font-bold tabular-nums text-[#004B47]">
+                  {streak.current_streak} hari
+                </span>
               </div>
+              <p className="text-[11px] text-[#0A3D3A]/65 leading-relaxed">
+                Tidak masalah jika terlewat satu hari — fokus kita adalah kesadaran diri, bukan
+                kesempurnaan angka.
+              </p>
             </div>
 
-            {/* Daily Morning Check-in & Streak */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="rounded-2xl border hairline-border bg-[var(--surface)] p-6 flex flex-col justify-center items-center text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center">
-                  <Flame className="w-6 h-6 fill-[var(--accent)]" />
-                </div>
+            <form
+              onSubmit={handleSaveCheckIn}
+              className="rounded-3xl bg-white p-6 border border-[#004B47]/15 space-y-4"
+            >
+              <div className="flex items-center gap-2.5">
+                <CalendarCheck className="w-5 h-5 text-[#0FA8A3]" aria-hidden="true" />
                 <div>
-                  <span className="font-display font-black text-4xl tabular-nums">
-                    {streakRes.current_streak}
+                  <h2 className="font-bold text-base">Check-In Harian</h2>
+                  <p className="text-[11px] text-[#0A3D3A]/65">{formatIndonesianDate(todayStr)}</p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs font-medium">
+                  <label htmlFor="checkin-mood">Perasaan &amp; Energi (1–5)</label>
+                  <span className="font-mono tabular-nums text-[#004B47] font-semibold">
+                    {moodScore}/5
                   </span>
-                  <p className="text-xs font-mono uppercase text-[var(--ink-muted)] mt-1">Hari Streak Konsisten</p>
                 </div>
-                <p className="text-xs text-[var(--ink-muted)]">
-                  {isActiveToday ? 'Check-in hari ini sudah selesai.' : 'Lakukan check-in pagi hari ini!'}
+                <input
+                  id="checkin-mood"
+                  type="range"
+                  min={1}
+                  max={5}
+                  step={1}
+                  value={moodScore}
+                  onChange={(e) => setMoodScore(Number(e.target.value))}
+                  className="w-full accent-[#0FA8A3]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs font-medium">
+                  <label htmlFor="checkin-sleep">Tidur Semalam</label>
+                  <span className="font-mono tabular-nums text-[#004B47] font-semibold">
+                    {sleepHours} jam
+                  </span>
+                </div>
+                <input
+                  id="checkin-sleep"
+                  type="range"
+                  min={2}
+                  max={12}
+                  step={0.5}
+                  value={sleepHours}
+                  onChange={(e) => setSleepHours(Number(e.target.value))}
+                  className="w-full accent-[#0FA8A3]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="checkin-notes" className="block text-xs font-medium">
+                  Catatan Singkat (Opsional)
+                </label>
+                <textarea
+                  id="checkin-notes"
+                  rows={3}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Mis. lebih tenang setelah napas 4-7-8..."
+                  className="w-full p-3 rounded-xl bg-[#DDEEEC]/45 border border-[#004B47]/20 text-xs text-[#0A3D3A]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full h-11 rounded-full bg-[#004B47] text-white text-sm font-medium hover:bg-[#063936] transition-colors cursor-pointer"
+              >
+                Simpan Check-In Hari Ini
+              </button>
+
+              {checkInSaved && (
+                <p role="status" className="text-xs text-[#0FA8A3] font-medium text-center">
+                  Check-in hari ini tersimpan.
                 </p>
-              </div>
-
-              <div className="md:col-span-2 rounded-2xl border hairline-border bg-[var(--surface)] p-6 sm:p-8 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-base">Check-in Pagi Harian</h3>
-                  <span className="text-xs font-mono text-[var(--ink-muted)]">{todayStr}</span>
-                </div>
-
-                <form onSubmit={handleLogSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono uppercase text-[var(--ink-muted)]">Mood Score (1–5)</label>
-                      <select
-                        value={moodScore}
-                        onChange={(e) => setMoodScore(Number(e.target.value))}
-                        className="w-full min-h-[40px] px-3 rounded-xl border hairline-border bg-[var(--bg)] text-sm"
-                      >
-                        <option value={5}>5 — Sangat Tenang &amp; Segar</option>
-                        <option value={4}>4 — Baik &amp; Terkendali</option>
-                        <option value={3}>3 — Netral / Biasa</option>
-                        <option value={2}>2 — Lelah / Cukup Tegang</option>
-                        <option value={1}>1 — Sangat Stres / Kewalahan</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono uppercase text-[var(--ink-muted)]">Jam Tidur Semalam</label>
-                      <input
-                        type="number"
-                        step="0.5"
-                        min="2"
-                        max="12"
-                        value={sleepHours}
-                        onChange={(e) => setSleepHours(e.target.value)}
-                        className="w-full min-h-[40px] px-3 rounded-xl border hairline-border bg-[var(--bg)] text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase text-[var(--ink-muted)]">Catatan Singkat (Opsional)</label>
-                    <input
-                      type="text"
-                      maxLength={500}
-                      placeholder="Contoh: Tidur nyenyak, minum air putih cukup..."
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      className="w-full min-h-[40px] px-3 rounded-xl border hairline-border bg-[var(--bg)] text-sm"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2">
-                    {logSaved && (
-                      <span className="text-xs text-[var(--primary)] font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-4 h-4" /> Check-in berhasil disimpan!
-                      </span>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={submittingLog}
-                      className="ml-auto min-h-[40px] px-5 rounded-xl bg-[var(--primary)] text-[var(--on-primary)] font-bold text-xs shadow-sm hover:opacity-95 disabled:opacity-50"
-                    >
-                      {submittingLog ? 'Menyimpan...' : 'Simpan Check-in Harian'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </>
-        )}
-      </main>
-
-      <Footer />
-    </div>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
+    </EditorialPageShell>
   );
 }

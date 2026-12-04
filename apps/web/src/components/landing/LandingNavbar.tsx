@@ -1,18 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { CoralFourDots } from './PolpharmaMotifs';
 
 const CHAIN_LINKS = [
-  { href: '/scan', label: 'PulseCam' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/recovery', label: 'Pemulihan' },
+  { href: '/breathe', label: 'Studio Napas' },
 ] as const;
 
 const MORE_LINKS = [
-  { href: '/breathe', label: 'Studio Napas' },
   { href: '/settings', label: 'Privasi & Pengaturan' },
   { href: '/auth', label: 'Masuk / Tamu' },
 ] as const;
@@ -21,6 +19,8 @@ export function LandingNavbar() {
   const [navTheme, setNavTheme] = useState<'dark' | 'light'>('dark');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-theme]'));
@@ -47,25 +47,49 @@ export function LandingNavbar() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!dropdownOpen && !mobileOpen) return;
+
+    const handlePointerDown = (e: MouseEvent) => {
+      if (dropdownOpen && dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+      if (mobileOpen && headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDropdownOpen(false);
+        setMobileOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [dropdownOpen, mobileOpen]);
+
   const isLight = navTheme === 'light';
 
   return (
-    <>
-      <header className="fixed top-0 inset-x-0 z-50 pointer-events-none">
+    <header ref={headerRef} className="fixed top-0 inset-x-0 z-50 pointer-events-none">
         <div className="max-w-[1680px] mx-auto px-5 sm:px-10 h-20 flex items-center justify-between gap-4">
           {/* Logo Top-Left */}
           <Link
             href="/"
-            className={`pointer-events-auto inline-flex items-center gap-3 transition-colors duration-300 ${
-              isLight ? 'text-[#0A3D3A]' : 'text-white'
-            }`}
+            className={`pointer-events-auto inline-flex items-center gap-3 transition-colors duration-300 ${isLight ? 'text-[#0A3D3A]' : 'text-white'
+              }`}
           >
             <span className="relative w-8 h-8 flex items-center justify-center">
               <span
                 aria-hidden="true"
-                className={`absolute inset-0 rounded-[9px] border transition-colors duration-300 ${
-                  isLight ? 'border-[#004B47]/40' : 'border-white/50'
-                }`}
+                className={`absolute inset-0 rounded-[9px] border transition-colors duration-300 ${isLight ? 'border-[#004B47]/40' : 'border-white/50'
+                  }`}
               />
               <span
                 aria-hidden="true"
@@ -83,18 +107,16 @@ export function LandingNavbar() {
                   {idx > 0 && (
                     <span
                       aria-hidden="true"
-                      className={`w-2.5 h-3.5 -mx-1 transition-colors duration-300 ${
-                        isLight ? 'bg-white border-y border-[#004B47]/15' : 'bg-[#004B47]/55 backdrop-blur-md'
-                      }`}
+                      className={`w-2.5 h-3.5 -mx-1 transition-colors duration-300 ${isLight ? 'bg-white border-y border-[#004B47]/15' : 'bg-[#004B47]/55 backdrop-blur-md'
+                        }`}
                     />
                   )}
                   <Link
                     href={item.href}
-                    className={`relative z-10 h-10 px-5 rounded-full text-[14px] font-medium inline-flex items-center transition-all duration-300 ${
-                      isLight
-                        ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15 hover:bg-[#E8F3F1]'
-                        : 'bg-[#004B47]/55 text-white backdrop-blur-md border border-white/15 hover:bg-[#004B47]/80'
-                    }`}
+                    className={`relative z-10 h-10 px-5 rounded-full text-[14px] font-medium inline-flex items-center transition-all duration-300 ${isLight
+                      ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15 hover:bg-[#E8F3F1]'
+                      : 'bg-[#004B47]/55 text-white backdrop-blur-md border border-white/15 hover:bg-[#004B47]/80'
+                      }`}
                   >
                     {item.label}
                   </Link>
@@ -104,24 +126,23 @@ export function LandingNavbar() {
               {/* Connector to dropdown trigger */}
               <span
                 aria-hidden="true"
-                className={`w-2.5 h-3.5 -mx-1 transition-colors duration-300 ${
-                  isLight ? 'bg-white border-y border-[#004B47]/15' : 'bg-[#004B47]/55 backdrop-blur-md'
-                }`}
+                className={`w-2.5 h-3.5 -mx-1 transition-colors duration-300 ${isLight ? 'bg-white border-y border-[#004B47]/15' : 'bg-[#004B47]/55 backdrop-blur-md'
+                  }`}
               />
 
               {/* Dropdown Pill */}
-              <div className="relative z-20">
+              <div ref={dropdownRef} className="relative z-20">
                 <button
                   type="button"
                   onClick={() => setDropdownOpen((p) => !p)}
                   aria-expanded={dropdownOpen}
-                  className={`h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-1.5 transition-all duration-300 cursor-pointer ${
-                    isLight
-                      ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15 hover:bg-[#E8F3F1]'
-                      : 'bg-[#004B47]/55 text-white backdrop-blur-md border border-white/15 hover:bg-[#004B47]/80'
-                  }`}
+                  aria-haspopup="true"
+                  className={`h-10 px-4 rounded-full text-[14px] font-medium inline-flex items-center gap-1.5 transition-all duration-300 cursor-pointer ${isLight
+                    ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15 hover:bg-[#E8F3F1]'
+                    : 'bg-[#004B47]/55 text-white backdrop-blur-md border border-white/15 hover:bg-[#004B47]/80'
+                    }`}
                 >
-                  <span>Modul</span>
+                  <span>Lainnya</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`}
                     aria-hidden="true"
@@ -165,12 +186,12 @@ export function LandingNavbar() {
             <button
               type="button"
               onClick={() => setMobileOpen((p) => !p)}
+              aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-              className={`h-10 w-10 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer ${
-                isLight
-                  ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15'
-                  : 'bg-[#004B47]/65 text-white backdrop-blur-md border border-white/15'
-              }`}
+              className={`h-10 w-10 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer ${isLight
+                ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15'
+                : 'bg-[#004B47]/65 text-white backdrop-blur-md border border-white/15'
+                }`}
             >
               {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -179,7 +200,7 @@ export function LandingNavbar() {
 
         {mobileOpen && (
           <div className="pointer-events-auto lg:hidden mx-5 mt-1 p-3 rounded-2xl bg-white text-[#0A3D3A] border border-[#004B47]/15 shadow-lg flex flex-col gap-1">
-            {[...CHAIN_LINKS, ...MORE_LINKS].map((item) => (
+            {CHAIN_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -189,22 +210,19 @@ export function LandingNavbar() {
                 {item.label}
               </Link>
             ))}
+            <div className="my-1 border-t border-[#004B47]/10" />
+            {MORE_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[44px] px-4 rounded-xl flex items-center text-sm font-medium text-[#0A3D3A]/80 hover:bg-[#E8F3F1] hover:text-[#0A3D3A]"
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
         )}
       </header>
-
-      {/* Fixed Bottom-Right Ghost Pill */}
-      <Link
-        href="/scan"
-        className={`fixed bottom-5 right-5 z-40 h-10 px-4 rounded-full text-[13px] font-medium hidden sm:inline-flex items-center gap-2.5 transition-all duration-300 ${
-          isLight
-            ? 'bg-white/95 text-[#0A3D3A] border border-[#004B47]/20 hover:bg-[#E8F3F1]'
-            : 'bg-[#004B47]/70 text-white backdrop-blur-md border border-white/25 hover:bg-[#004B47]/90'
-        }`}
-      >
-        <CoralFourDots />
-        <span>Simulasi Demo</span>
-      </Link>
-    </>
   );
 }
