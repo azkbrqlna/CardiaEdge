@@ -218,7 +218,7 @@ export function PolpharmaDataSections() {
       </section>
 
       {/* 9. Sticky Lifecycle ("Alur Pemindaian") */}
-      <section data-nav-theme="light" className="bg-white text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
+      <section id="alur" data-nav-theme="light" className="bg-white text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
         <div className="max-w-[1680px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
             <Eyebrow>Alur Pemindaian</Eyebrow>
@@ -251,7 +251,7 @@ export function PolpharmaDataSections() {
       </section>
 
       {/* 10. Data Table Section ("Profil Otonom") */}
-      <section data-nav-theme="light" className="bg-[#DDEEEC] text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
+      <section id="profil-otonom" data-nav-theme="light" className="bg-[#DDEEEC] text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
         <div className="max-w-[1680px] mx-auto space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-4">
@@ -375,7 +375,7 @@ export function PolpharmaDataSections() {
       </section>
 
       {/* 11.5 Audit Ilmiah & Referensi Terverifikasi */}
-      <section data-nav-theme="light" className="bg-[#E8F3F1] text-[#0A3D3A] py-24 sm:py-32 px-5 sm:px-10">
+      <section id="audit-ilmiah" data-nav-theme="light" className="bg-[#E8F3F1] text-[#0A3D3A] py-24 sm:py-32 px-5 sm:px-10">
         <div className="max-w-[1680px] mx-auto space-y-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-4 max-w-2xl">
@@ -503,32 +503,66 @@ export function PolpharmaDataSections() {
                 EKG klinis atau diagnosis dokter.
               </p>
               {PHOTO_CREDITS.length > 0 && (
-                <p className="font-sans text-xs text-white/65 max-w-md leading-relaxed">
-                  <strong>Atribusi Visual:</strong>{' '}
-                  {PHOTO_CREDITS.map((credit) => `${credit.source} — ${credit.photographer}`).join(' · ')}
+                <p className="font-sans text-xs text-white/60 max-w-md leading-relaxed">
+                  Visual &amp; Ilustrasi Eksklusif oleh Tim CardiaEdge.
                 </p>
               )}
             </div>
 
             <div className="md:col-span-6 grid grid-cols-2 gap-6 font-editorial text-xl">
               <div className="flex flex-col gap-3">
-                <Link href="/scan" className="hover:text-[#DDEEEC] transition-colors">
-                  PulseCam Scan
-                </Link>
-                <Link href="/dashboard" className="hover:text-[#DDEEEC] transition-colors">
-                  Dashboard
-                </Link>
-                <Link href="/recovery" className="hover:text-[#DDEEEC] transition-colors">
-                  Pemulihan
-                </Link>
+                <a
+                  href="#teknologi"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('teknologi')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Teknologi rPPG
+                </a>
+                <a
+                  href="#privasi"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('privasi')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Privasi Lokal
+                </a>
+                <a
+                  href="#alur"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('alur')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Cara Kerja
+                </a>
               </div>
               <div className="flex flex-col gap-3">
-                <Link href="/breathe" className="hover:text-[#DDEEEC] transition-colors">
-                  Studio Napas
-                </Link>
-                <Link href="/settings" className="hover:text-[#DDEEEC] transition-colors">
-                  Pengaturan
-                </Link>
+                <a
+                  href="#profil-otonom"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('profil-otonom')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Profil Otonom
+                </a>
+                <a
+                  href="#audit-ilmiah"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('audit-ilmiah')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Audit Ilmiah
+                </a>
                 <Link href="/auth" className="hover:text-[#DDEEEC] transition-colors">
                   Masuk / Daftar
                 </Link>

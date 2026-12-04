@@ -1,21 +1,23 @@
 'use client';
 
 import React, { useId, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  HeartPulse,
-  Lock,
-  Mail,
-  User,
+  AlertCircle,
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  AlertCircle,
   Eye,
   EyeOff,
-  ArrowLeft,
   Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  User,
 } from 'lucide-react';
+import { Eyebrow, HairlineRule } from '@/components/landing/PolpharmaMotifs';
 import {
   AuthRequestError,
   login,
@@ -23,8 +25,8 @@ import {
   safeInternalPath,
   type AuthRequestError as AuthError,
 } from '@/lib/auth';
-import { useSession } from '@/lib/useSession';
 import type { SessionUser } from '@/lib/types';
+import { primeSessionCache, useSession } from '@/lib/useSession';
 
 type Tab = 'login' | 'register';
 
@@ -38,14 +40,14 @@ function Feedback({ tone, children }: { tone: 'error' | 'success'; children: Rea
   return (
     <div
       role={isError ? 'alert' : 'status'}
-      className={`p-3.5 rounded-xl text-xs flex items-start gap-3 border transition-colors ${
+      className={`p-3.5 rounded-2xl text-xs flex items-start gap-3 border transition-colors ${
         isError
-          ? 'bg-[var(--accent)]/10 border-[var(--accent)]/30 text-[var(--ink)]'
-          : 'bg-[var(--primary)]/10 border-[var(--primary)]/30 text-[var(--ink)]'
+          ? 'bg-[#FF5A52]/10 border-[#FF5A52]/30 text-[#991B1B]'
+          : 'bg-[#0FA8A3]/12 border-[#0FA8A3]/35 text-[#0A3D3A]'
       }`}
     >
       <Icon
-        className={`w-4 h-4 shrink-0 mt-0.5 ${isError ? 'text-[var(--accent)]' : 'text-[var(--primary)]'}`}
+        className={`w-4 h-4 shrink-0 mt-0.5 ${isError ? 'text-[#FF5A52]' : 'text-[#0FA8A3]'}`}
         aria-hidden="true"
       />
       <span className="leading-relaxed font-medium">{children}</span>
@@ -82,11 +84,14 @@ function TextField({
 }: TextFieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider text-[var(--ink)] block">
+      <label
+        htmlFor={id}
+        className="text-[11px] font-mono font-semibold uppercase tracking-[0.08em] text-[#0A3D3A]/80 block"
+      >
         {label}
       </label>
       <div className="relative">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] pointer-events-none">
+        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#004B47]/55 pointer-events-none">
           {icon}
         </span>
         <input
@@ -99,12 +104,14 @@ function TextField({
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={`w-full pl-10 ${trailing ? 'pr-11' : 'pr-4'} py-2 sm:py-2.5 rounded-xl border hairline-border bg-[var(--bg)] text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent transition-all disabled:opacity-60`}
+          className={`w-full h-11 pl-10 ${
+            trailing ? 'pr-11' : 'pr-4'
+          } rounded-xl border border-[#004B47]/15 bg-white text-sm text-[#0A3D3A] placeholder:text-[#0A3D3A]/40 focus:outline-none focus:ring-2 focus:ring-[#0FA8A3] focus:border-transparent transition-all disabled:opacity-60`}
         />
-        {trailing && <div className="absolute right-3 top-1/2 -translate-y-1/2">{trailing}</div>}
+        {trailing && <div className="absolute right-2.5 top-1/2 -translate-y-1/2">{trailing}</div>}
       </div>
       {hint && (
-        <p id={`${id}-hint`} className="text-[11px] text-[var(--ink-muted)] leading-tight">
+        <p id={`${id}-hint`} className="text-[11px] text-[#0A3D3A]/65 leading-tight">
           {hint}
         </p>
       )}
@@ -133,6 +140,7 @@ function AuthContent() {
 
   const [tab, setTab] = useState<Tab>('login');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(initialReasonMsg);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -148,12 +156,6 @@ function AuthContent() {
     setSuccessMsg(null);
   };
 
-  const finishRedirect = (message: string) => {
-    setSuccessMsg(message);
-    router.replace(nextPath);
-    router.refresh();
-  };
-
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();
     setErrorMsg(null);
@@ -167,7 +169,12 @@ function AuthContent() {
     setIsLoading(true);
     try {
       const sessionUser = await login({ email: email.trim().toLowerCase(), password });
-      finishRedirect(`Selamat datang kembali, ${sessionUser.full_name}. Mengarahkan…`);
+      primeSessionCache(sessionUser);
+      const target = sessionUser.onboarding_completed === false ? '/onboarding' : nextPath;
+      setSuccessMsg(`Selamat datang kembali, ${sessionUser.full_name}. Mengarahkan…`);
+      window.setTimeout(() => {
+        router.replace(target);
+      }, 280);
     } catch (error) {
       setErrorMsg(toMessage(error, 'Gagal masuk. Periksa kembali email dan kata sandi Anda.'));
       setIsLoading(false);
@@ -201,7 +208,11 @@ function AuthContent() {
         email: email.trim().toLowerCase(),
         password,
       });
-      finishRedirect(`Akun ${sessionUser.full_name} berhasil dibuat. Mengarahkan…`);
+      primeSessionCache(sessionUser);
+      setSuccessMsg(`Akun ${sessionUser.full_name} berhasil dibuat. Menyiapkan kalibrasi awal…`);
+      window.setTimeout(() => {
+        router.replace('/onboarding');
+      }, 280);
     } catch (error) {
       setErrorMsg(toMessage(error, 'Pendaftaran gagal. Silakan coba sesaat lagi.'));
       setIsLoading(false);
@@ -212,7 +223,7 @@ function AuthContent() {
     <button
       type="button"
       onClick={() => setShowPassword((visible) => !visible)}
-      className="text-[var(--ink-muted)] hover:text-[var(--ink)] p-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--primary)] rounded-lg transition-colors"
+      className="text-[#004B47]/60 hover:text-[#004B47] p-1.5 rounded-lg transition-colors cursor-pointer"
       aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
       aria-pressed={showPassword}
       aria-controls={id}
@@ -227,101 +238,176 @@ function AuthContent() {
 
   if (status === 'loading') {
     return (
-      <div className="w-full min-h-screen flex items-center justify-center text-xs font-mono uppercase tracking-wider text-[var(--ink-muted)] gap-2 bg-[var(--surface)]">
-        <Loader2 className="w-4 h-4 animate-spin text-[var(--primary)]" />
+      <div className="w-full min-h-screen flex items-center justify-center text-xs font-mono uppercase tracking-wider text-[#0A3D3A]/70 gap-2 bg-[#E8F3F1]">
+        <Loader2 className="w-4 h-4 animate-spin text-[#0FA8A3]" />
         <span>Menghubungkan sesi…</span>
       </div>
     );
   }
 
   if (status === 'authenticated' && user) {
+    const dest = user.onboarding_completed === false ? '/onboarding' : nextPath;
     return (
-      <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[var(--bg)]">
-        <SignedInCard user={user} nextPath={nextPath} />
+      <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#E8F3F1]">
+        <SignedInCard user={user} nextPath={dest} />
       </div>
     );
   }
 
   return (
-    <div className="w-full h-screen max-h-screen h-dvh grid grid-cols-1 md:grid-cols-12 items-stretch overflow-hidden bg-[var(--surface)]">
-      {/* Kolom Kiri: Visual Brand Panel */}
-      <div className="md:col-span-5 lg:col-span-5 bg-[var(--primary)] text-[var(--on-primary)] p-6 sm:p-8 lg:p-10 flex flex-col justify-between items-center text-center relative overflow-hidden h-full">
-        {/* Tombol kembali mobile */}
-        <div className="w-full flex items-center justify-between z-10 md:justify-center">
-          <Link
-            href="/"
-            className="md:hidden text-xs opacity-90 hover:opacity-100 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/10"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Beranda</span>
+    <div className="h-screen h-dvh w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#E8F3F1] text-[#0A3D3A]">
+      {/* Left Column: Editorial Deep Teal Visual Showcase (fixed, no scroll) */}
+      <aside className="hidden lg:flex lg:col-span-5 relative bg-[#004B47] text-white p-10 lg:p-12 flex-col justify-between overflow-hidden h-full">
+        {/* Background Editorial Photo + Deep Teal Gradient */}
+        <div aria-hidden="true" className="absolute inset-0">
+          <Image
+            src="/hero/rppg-optics.jpg"
+            alt=""
+            fill
+            quality={90}
+            sizes="(max-width: 1024px) 100vw, 45vw"
+            className="object-cover object-center opacity-40"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(0, 95, 90, 0.72) 0%, rgba(0, 75, 71, 0.90) 62%, rgba(0, 58, 55, 0.97) 100%)',
+            }}
+          />
+          <div className="pointer-events-none absolute -top-28 -right-24 w-72 h-72 rounded-full border border-white/15 bg-[#0FA8A3]/10" />
+        </div>
+
+        {/* Top Brand + Back Link */}
+        <div className="relative z-10 flex flex-col items-start gap-3">
+          <Link href="/" className="inline-flex items-center gap-2.5 text-white">
+            <span className="relative w-8 h-8 flex items-center justify-center">
+              <span aria-hidden="true" className="absolute inset-0 rounded-[9px] border border-white/45" />
+              <span aria-hidden="true" className="w-3 h-3 rounded-full bg-[#0FA8A3]" />
+            </span>
+            <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
           </Link>
-          <span className="text-xs uppercase tracking-widest font-mono opacity-85">
-            Selamat Datang di
-          </span>
-          <div className="w-8 md:hidden" />
-        </div>
 
-        {/* Logo Emblem Tengah */}
-        <div className="my-auto py-4 flex flex-col items-center z-10 space-y-4">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[var(--surface)] shadow-2xl flex items-center justify-center border-4 border-white/25 text-[var(--primary)] transition-transform duration-300 hover:scale-105">
-            <HeartPulse className="w-12 h-12 sm:w-14 sm:h-14 stroke-[1.75]" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight block">
-              CardiaEdge
-            </span>
-            <span className="text-xs opacity-90 font-editorial italic lowercase">
-              pulsecam rppg scanner
-            </span>
-          </div>
-        </div>
-
-        {/* Deskripsi & Privasi */}
-        <div className="z-10 max-w-sm space-y-1">
-          <p className="text-xs opacity-85 leading-relaxed font-normal">
-            Pantau denyut jantung dan keseimbangan saraf otonom tanpa smartwatch. Video wajah selalu diproses 100% di perangkatmu.
-          </p>
-          <span className="text-[10px] font-mono opacity-75 block pt-0.5">
-            Techcomfest 2027 · SDG 3
-          </span>
-        </div>
-      </div>
-
-      {/* Kolom Kanan: Form Interaktif */}
-      <div className="md:col-span-7 lg:col-span-7 bg-[var(--surface)] p-6 sm:p-8 lg:p-10 relative flex flex-col justify-between h-full">
-
-        {/* Top Navigation Bar: Tombol Kembali ke Beranda Desktop */}
-        <div className="hidden md:flex items-center justify-end w-full relative z-10 shrink-0">
           <Link
             href="/"
-            className="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border hairline-border hover:bg-[var(--bg)]"
+            className="h-9 px-3.5 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-[#DDEEEC] hover:bg-white/20 hover:text-white inline-flex items-center gap-1.5 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Kembali ke Beranda</span>
           </Link>
         </div>
 
-        <div className="space-y-4 max-w-md mx-auto w-full relative z-10 my-auto py-2">
-          <div>
-            <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-tight text-[var(--ink)]">
-              {tab === 'login' ? 'Masuk ke Akun' : 'Daftar Akun Baru'}
+        {/* Center Editorial Headline */}
+        <div className="relative z-10 my-10 lg:my-auto space-y-5 max-w-md animate-[editorialReveal_600ms_cubic-bezier(0.22,1,0.36,1)_both]">
+          <Eyebrow light>PulseCam rPPG · Zero-Video-Upload</Eyebrow>
+          <h2
+            className="font-editorial font-normal leading-[1.06] tracking-[-0.02em] text-white"
+            style={{ fontSize: 'clamp(2rem, 3.2vw, 3rem)' }}
+          >
+            Kenali ritme jantung &amp;{' '}
+            <span className="italic text-[#DDEEEC]">keseimbangan otonom</span> dalam 20 detik.
+          </h2>
+          <p className="text-sm text-[#DDEEEC]/80 leading-relaxed">
+            Video wajah selalu diproses 100% secara lokal di browser. Hanya angka HRV dan riwayat
+            pemulihan yang tersimpan di akunmu.
+          </p>
+        </div>
+
+        {/* Bottom Metric Strip */}
+        <div className="relative z-10 space-y-4">
+          <HairlineRule dark />
+          <div className="grid grid-cols-3 gap-4 pt-1">
+            <div>
+              <div className="font-editorial text-xl sm:text-2xl text-white">20 dtk</div>
+              <div className="text-[11px] text-[#DDEEEC]/70">Scan Kamera</div>
+            </div>
+            <div>
+              <div className="font-editorial text-xl sm:text-2xl text-white">0 KB</div>
+              <div className="text-[11px] text-[#DDEEEC]/70">Video Diunggah</div>
+            </div>
+            <div>
+              <div className="font-editorial text-xl sm:text-2xl text-white">4 Profil</div>
+              <div className="text-[11px] text-[#DDEEEC]/70">Klaster Otonom</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Right Column: Soft Mint Canvas (only this pane scrolls if needed) */}
+      <main className="lg:col-span-7 h-full overflow-y-auto px-6 sm:px-10 lg:px-14 py-6 sm:py-8 flex flex-col justify-between">
+        {/* Mobile Brand + Back Row */}
+        <div className="flex lg:hidden items-center justify-between gap-3 pb-4 shrink-0">
+          <Link href="/" className="inline-flex items-center gap-2 text-[#004B47]">
+            <span className="relative w-7 h-7 flex items-center justify-center">
+              <span aria-hidden="true" className="absolute inset-0 rounded-[8px] border border-[#004B47]/35" />
+              <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#0FA8A3]" />
+            </span>
+            <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
+          </Link>
+          <Link
+            href="/"
+            className="h-9 px-3.5 rounded-full bg-white/80 border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Beranda</span>
+          </Link>
+        </div>
+
+        {/* Auth Form Container (tanpa card putih & tanpa border) */}
+        <div className="w-full max-w-md mx-auto my-auto py-4 space-y-6 animate-[editorialReveal_650ms_cubic-bezier(0.22,1,0.36,1)_100ms_both]">
+          {/* Segmented Tab Switcher */}
+          <div
+            role="tablist"
+            aria-label="Pilih mode autentikasi"
+            className="grid grid-cols-2 p-1 rounded-full bg-[#D5E7E4]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'login'}
+              onClick={() => switchTab('login')}
+              className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                tab === 'login'
+                  ? 'bg-[#004B47] text-white'
+                  : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
+              }`}
+            >
+              Masuk
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'register'}
+              onClick={() => switchTab('register')}
+              className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                tab === 'register'
+                  ? 'bg-[#004B47] text-white'
+                  : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
+              }`}
+            >
+              Daftar Akun
+            </button>
+          </div>
+
+          <div className="space-y-1.5">
+            <h1 className="font-editorial font-normal text-3xl sm:text-4xl leading-[1.08] tracking-[-0.02em] text-[#0A3D3A]">
+              {tab === 'login' ? 'Masuk ke Workspace' : 'Buat Akun Baru'}
             </h1>
-            <p className="text-xs text-[var(--ink-muted)] leading-relaxed mt-0.5">
+            <p className="text-xs text-[#0A3D3A]/75 leading-relaxed">
               {tab === 'login'
-                ? 'Masuk untuk memantau riwayat denyut jantung, HRV, dan protokol pemulihanmu.'
-                : 'Lengkapi formulir untuk menyimpan riwayat scan biometrik secara aman.'}
+                ? 'Lanjutkan pemantauan denyut jantung, HRV, dan protokol pemulihan harianmu.'
+                : 'Setelah mendaftar, kamu akan mengisi 6 pertanyaan kalibrasi singkat satu kali saja.'}
             </p>
           </div>
 
-          {/* Pesan Sesi atau Status Validasi */}
+          {/* Feedback Banner */}
           <div aria-live="polite" className="space-y-2 empty:hidden">
             {errorMsg && <Feedback tone="error">{errorMsg}</Feedback>}
             {successMsg && <Feedback tone="success">{successMsg}</Feedback>}
           </div>
 
-          {/* Form Masuk */}
           {tab === 'login' ? (
-            <form onSubmit={handleLogin} className="space-y-3.5" noValidate>
+            <form onSubmit={handleLogin} className="space-y-4" noValidate>
               <TextField
                 id={fieldIds.loginEmail}
                 label="Alamat Email"
@@ -339,51 +425,38 @@ function AuthContent() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={setPassword}
-                placeholder="••••••••"
+                placeholder="Masukkan kata sandi"
                 autoComplete="current-password"
                 disabled={isLoading}
                 icon={<Lock className="w-4 h-4" aria-hidden="true" />}
                 trailing={passwordToggle(fieldIds.loginPassword)}
               />
 
-              {/* Tombol Masuk Penuh + Link Daftar di Bawahnya */}
-              <div className="pt-2 text-center space-y-2">
+              <div className="pt-2">
                 <button
                   type="submit"
                   disabled={isLoading}
                   aria-busy={isLoading}
-                  className="w-full py-3 px-6 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-strong)] disabled:opacity-60 text-[var(--on-primary)] font-display font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+                  className="w-full h-12 px-6 rounded-full bg-[#FF5A52] hover:brightness-105 disabled:opacity-60 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
                 >
-                  <span>{isLoading ? 'Memeriksa…' : 'Masuk'}</span>
+                  <span>{isLoading ? 'Memeriksa…' : 'Masuk ke Dashboard'}</span>
                   {isLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   ) : (
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   )}
                 </button>
-
-                <p className="text-xs text-[var(--ink-muted)]">
-                  Belum punya akun?{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchTab('register')}
-                    className="font-bold text-[var(--primary)] hover:underline focus:outline-none"
-                  >
-                    Daftar di sini
-                  </button>
-                </p>
               </div>
             </form>
           ) : (
-            /* Form Daftar */
-            <form onSubmit={handleRegister} className="space-y-3" noValidate>
+            <form onSubmit={handleRegister} className="space-y-3.5" noValidate>
               <TextField
                 id={fieldIds.registerName}
                 label="Nama Lengkap"
                 type="text"
                 value={fullName}
                 onChange={setFullName}
-                placeholder="Nama Anda"
+                placeholder="Nama lengkap Anda"
                 autoComplete="name"
                 disabled={isLoading}
                 icon={<User className="w-4 h-4" aria-hidden="true" />}
@@ -414,78 +487,86 @@ function AuthContent() {
               <TextField
                 id={fieldIds.registerConfirm}
                 label="Konfirmasi Kata Sandi"
-                type={showPassword ? 'text' : 'password'}
+                type={showConfirmPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={setConfirmPassword}
                 placeholder="Ulangi kata sandi"
                 autoComplete="new-password"
                 disabled={isLoading}
                 icon={<Lock className="w-4 h-4" aria-hidden="true" />}
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((visible) => !visible)}
+                    className="text-[#004B47]/60 hover:text-[#004B47] p-1.5 rounded-lg transition-colors cursor-pointer"
+                    aria-label={
+                      showConfirmPassword
+                        ? 'Sembunyikan konfirmasi kata sandi'
+                        : 'Tampilkan konfirmasi kata sandi'
+                    }
+                    aria-pressed={showConfirmPassword}
+                    aria-controls={fieldIds.registerConfirm}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                }
               />
 
-              {/* Tombol Daftar Penuh + Link Masuk di Bawahnya */}
-              <div className="pt-2 text-center space-y-2">
+              <div className="pt-2">
                 <button
                   type="submit"
                   disabled={isLoading}
                   aria-busy={isLoading}
-                  className="w-full py-3 px-6 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-strong)] disabled:opacity-60 text-[var(--on-primary)] font-display font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-[0.98]"
+                  className="w-full h-12 px-6 rounded-full bg-[#FF5A52] hover:brightness-105 disabled:opacity-60 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
                 >
-                  <span>{isLoading ? 'Mendaftarkan…' : 'Daftar Akun'}</span>
+                  <span>{isLoading ? 'Mendaftarkan…' : 'Daftar & Lanjut Kalibrasi'}</span>
                   {isLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   ) : (
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   )}
                 </button>
-
-                <p className="text-xs text-[var(--ink-muted)]">
-                  Sudah punya akun?{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchTab('login')}
-                    className="font-bold text-[var(--primary)] hover:underline focus:outline-none"
-                  >
-                    Masuk di sini
-                  </button>
-                </p>
               </div>
             </form>
           )}
         </div>
 
-        {/* Footer Minimal Fullscreen Fixed */}
-        <div className="w-full text-center sm:text-left text-[11px] text-[var(--ink-muted)] pt-2 shrink-0 relative z-10">
-          <span>
-            © 2026 CardiaEdge — Alat skrining kebugaran berbasis rPPG, bukan diagnosis medis.
+        {/* Footer Disclaimer */}
+        <div className="flex items-center justify-center lg:justify-between gap-3 text-[11px] text-[#0A3D3A]/65 pt-4 shrink-0">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0FA8A3]" aria-hidden="true" />
+            <span>Skrining kebugaran berbasis rPPG, bukan diagnosis medis.</span>
           </span>
+          <span className="hidden sm:inline font-mono">CardiaEdge · 2026</span>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
 
 function SignedInCard({ user, nextPath }: { user: SessionUser; nextPath: string }) {
   return (
-    <div className="max-w-md w-full mx-auto bg-[var(--surface)] border hairline-border rounded-3xl p-8 shadow-2xl space-y-6 text-center">
-      <div className="w-16 h-16 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] flex items-center justify-center mx-auto border border-[var(--primary)]/30">
-        <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
+    <div className="max-w-md w-full mx-auto bg-white border border-[#004B47]/15 rounded-3xl p-8 space-y-6 text-center shadow-xs">
+      <div className="w-14 h-14 rounded-2xl bg-[#E8F3F1] text-[#0FA8A3] flex items-center justify-center mx-auto border border-[#0FA8A3]/30">
+        <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <h1 className="font-display font-extrabold text-2xl tracking-tight text-[var(--ink)] uppercase">
-          Sesi Anda Sudah Aktif
-        </h1>
-        <p className="text-xs text-[var(--ink-muted)] break-words leading-relaxed">
-          Masuk sebagai <strong className="text-[var(--ink)]">{user.full_name}</strong> ({user.email}).
+        <h1 className="font-editorial font-normal text-3xl text-[#0A3D3A]">Sesi Sudah Aktif</h1>
+        <p className="text-xs text-[#0A3D3A]/75 break-words leading-relaxed">
+          Masuk sebagai <strong className="text-[#0A3D3A]">{user.full_name}</strong> ({user.email}).
         </p>
       </div>
-      <a
+      <Link
         href={nextPath}
-        className="inline-flex items-center justify-center gap-2 w-full min-h-12 px-6 py-3.5 rounded-full bg-[var(--primary)] text-[var(--on-primary)] font-display font-bold text-xs uppercase tracking-wider transition-all hover:bg-[var(--primary-strong)] active:scale-[0.98] shadow-sm"
+        className="inline-flex items-center justify-center gap-2 w-full h-12 px-6 rounded-full bg-[#FF5A52] text-white font-semibold text-sm transition-all hover:brightness-105 active:scale-[0.98]"
       >
-        <span>Lanjutkan ke Aplikasi</span>
-        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-      </a>
+        <span>Lanjutkan ke Workspace</span>
+        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+      </Link>
     </div>
   );
 }
@@ -499,11 +580,11 @@ function toMessage(error: unknown, fallback: string): string {
 
 export default function AuthPage() {
   return (
-    <div className="h-screen max-h-screen h-dvh w-full overflow-hidden bg-[var(--surface)] text-[var(--ink)] selection:bg-[var(--primary)] selection:text-[var(--on-primary)] transition-colors">
+    <div className="h-screen h-dvh w-full overflow-hidden bg-[#E8F3F1] text-[#0A3D3A] selection:bg-[#004B47] selection:text-white">
       <React.Suspense
         fallback={
-          <div className="w-full h-screen flex items-center justify-center text-xs font-mono uppercase tracking-wider text-[var(--ink-muted)] gap-2 bg-[var(--surface)]">
-            <Loader2 className="w-4 h-4 animate-spin text-[var(--primary)]" />
+          <div className="w-full min-h-screen flex items-center justify-center text-xs font-mono uppercase tracking-wider text-[#0A3D3A]/70 gap-2 bg-[#E8F3F1]">
+            <Loader2 className="w-4 h-4 animate-spin text-[#0FA8A3]" />
             <span>Memuat autentikasi…</span>
           </div>
         }

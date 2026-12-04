@@ -14,11 +14,31 @@ import {
   UserX,
 } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
-import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
+import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
-import { STORAGE_KEYS } from '@/lib/constants';
+import { ACTIVITY_CONTEXTS, INPUT_RANGES, STORAGE_KEYS } from '@/lib/constants';
 import { remoteStorage } from '@/lib/storage';
-import { useRequireAuth } from '@/lib/useSession';
+import type {
+  ActivityContext,
+  AgeGroup,
+  ExerciseFrequency,
+  PrimaryGoal,
+} from '@/lib/types';
+import { clearSessionCache, useRequireAuth } from '@/lib/useSession';
+
+const AGE_GROUPS: readonly AgeGroup[] = ['18-24', '25-34', '35-44', '45+'];
+const EXERCISE_OPTIONS: readonly ExerciseFrequency[] = [
+  'Jarang',
+  '1-2x/minggu',
+  '3-4x/minggu',
+  '5+x/minggu',
+];
+const GOAL_OPTIONS: readonly PrimaryGoal[] = [
+  'Kelola Stres',
+  'Perbaiki Tidur',
+  'Fokus Kerja/Kuliah',
+  'Kebugaran Jantung',
+];
 
 function SettingsContent() {
   const { status, user, signOut } = useRequireAuth();
@@ -32,6 +52,56 @@ function SettingsContent() {
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Edit profil kalibrasi fisiologis
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>('18-24');
+  const [sleepHours, setSleepHours] = useState(7);
+  const [caffeineCups, setCaffeineCups] = useState(1);
+  const [activityContext, setActivityContext] = useState<ActivityContext>('Kerja/Belajar');
+  const [exerciseFreq, setExerciseFreq] = useState<ExerciseFrequency>('1-2x/minggu');
+  const [primaryGoal, setPrimaryGoal] = useState<PrimaryGoal>('Kelola Stres');
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    if (!user?.profile) return;
+    const p = user.profile;
+    Promise.resolve().then(() => {
+      setAgeGroup(p.age_group);
+      setSleepHours(p.baseline_sleep_hours);
+      setCaffeineCups(p.baseline_caffeine_cups);
+      setActivityContext(p.default_activity_context);
+      setExerciseFreq(p.exercise_frequency);
+      setPrimaryGoal(p.primary_goal);
+    });
+  }, [user]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setSavingProfile(true);
+    try {
+      const res = await fetch('/api/data/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          age_group: ageGroup,
+          baseline_sleep_hours: sleepHours,
+          baseline_caffeine_cups: caffeineCups,
+          default_activity_context: activityContext,
+          exercise_frequency: exerciseFreq,
+          primary_goal: primaryGoal,
+        }),
+      });
+      if (!res.ok) throw new Error('Gagal memperbarui profil kalibrasi.');
+      clearSessionCache();
+      setStatusMessage('Profil kalibrasi scan berhasil diperbarui.');
+      window.setTimeout(() => setStatusMessage(null), 4000);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Gagal menyimpan profil.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   useEffect(() => {
     Promise.all([remoteStorage.listScans(30), remoteStorage.listLogs()]).then(([scans, logs]) => {
@@ -104,12 +174,12 @@ function SettingsContent() {
   };
 
   return (
-    <EditorialPageShell
+    <AppWorkspaceShell
       eyebrow="Privasi & Kontrol Data"
       title={
         <>
           Pengaturan{' '}
-          <span className="font-editorial italic font-normal text-[#DDEEEC]">
+          <span className="font-editorial italic font-normal text-[#004B47]">
             privasi biometrik
           </span>{' '}
           &amp; preferensi.
@@ -117,13 +187,13 @@ function SettingsContent() {
       }
       subtitle="Kendalikan tema tampilan, preferensi pemindai, status akun Anda, serta hapus riwayat data kapan saja."
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Session & Account Card */}
-        <section className="lg:col-span-6 rounded-3xl bg-white p-7 sm:p-9 border border-[#004B47]/12 space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 animate-[editorialReveal_500ms_cubic-bezier(0.22,1,0.36,1)_both]">
+        {/* Open-Canvas Session & Account Column */}
+        <section className="lg:col-span-6 space-y-6">
           <div className="flex items-center gap-3.5">
             <NumberBadge value="01" />
             <div>
-              <h2 className="font-editorial font-normal text-2xl text-[#0A3D3A]">
+              <h2 className="font-editorial font-normal text-2xl sm:text-3xl text-[#0A3D3A]">
                 Status Sesi &amp; Akun
               </h2>
               <p className="text-xs text-[#0A3D3A]/70">
@@ -132,7 +202,7 @@ function SettingsContent() {
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#DDEEEC]/55 border border-[#004B47]/10 flex items-center justify-between gap-4">
+          <div className="py-5 border-y border-[#004B47]/12 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               {status === 'authenticated' ? (
                 <UserCheck className="w-5 h-5 text-[#0FA8A3]" aria-hidden="true" />
@@ -159,7 +229,7 @@ function SettingsContent() {
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="h-10 px-4 rounded-full bg-white border border-[#004B47]/20 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-[#DDEEEC] cursor-pointer"
+                className="h-10 px-4 rounded-full bg-[#004B47]/[0.08] text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-[#004B47]/15 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Keluar</span>
@@ -175,94 +245,232 @@ function SettingsContent() {
           </div>
 
           {/* Privacy Guarantee */}
-          <div className="p-4 rounded-2xl bg-[#004B47] text-white space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#0FA8A3]">
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+          <div className="pl-4 py-1 border-l-2 border-[#0FA8A3] space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#004B47]">
+              <ShieldCheck className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
               <span>Arsitektur Zero-Video-Upload</span>
             </div>
-            <p className="text-xs text-[#DDEEEC]/85 leading-relaxed">
+            <p className="text-xs text-[#0A3D3A]/75 leading-relaxed">
               Video kamera tidak pernah diunggah ke server atau disimpan di database. Hanya angka
               metrik agregat (BPM, HRV, dan konteks) yang diproses.
             </p>
           </div>
+
+          {/* Edit Profil Kalibrasi Fisiologis */}
+          <form
+            onSubmit={handleSaveProfile}
+            className="pt-6 border-t border-[#004B47]/12 space-y-4"
+          >
+            <div>
+              <h3 className="font-editorial font-normal text-xl text-[#0A3D3A]">
+                Edit Profil Kalibrasi Scan
+              </h3>
+              <p className="text-xs text-[#0A3D3A]/70">
+                Perbarui profil fisiologis dasar kapan saja bila rutinitasmu berubah.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="space-y-1">
+                <label htmlFor="set-age" className="text-[11px] font-mono uppercase text-[#0A3D3A]/70">
+                  Rentang Usia
+                </label>
+                <select
+                  id="set-age"
+                  value={ageGroup}
+                  onChange={(e) => setAgeGroup(e.target.value as AgeGroup)}
+                  className="w-full h-10 px-3 rounded-xl bg-transparent border border-[#004B47]/20 text-xs text-[#0A3D3A]"
+                >
+                  {AGE_GROUPS.map((g) => (
+                    <option key={g} value={g}>
+                      {g} thn
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="set-ex" className="text-[11px] font-mono uppercase text-[#0A3D3A]/70">
+                  Olahraga
+                </label>
+                <select
+                  id="set-ex"
+                  value={exerciseFreq}
+                  onChange={(e) => setExerciseFreq(e.target.value as ExerciseFrequency)}
+                  className="w-full h-10 px-3 rounded-xl bg-transparent border border-[#004B47]/20 text-xs text-[#0A3D3A]"
+                >
+                  {EXERCISE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="set-ctx" className="text-[11px] font-mono uppercase text-[#0A3D3A]/70">
+                  Aktivitas Default
+                </label>
+                <select
+                  id="set-ctx"
+                  value={activityContext}
+                  onChange={(e) => setActivityContext(e.target.value as ActivityContext)}
+                  className="w-full h-10 px-3 rounded-xl bg-transparent border border-[#004B47]/20 text-xs text-[#0A3D3A]"
+                >
+                  {ACTIVITY_CONTEXTS.map((ctx) => (
+                    <option key={ctx} value={ctx}>
+                      {ctx}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="set-goal" className="text-[11px] font-mono uppercase text-[#0A3D3A]/70">
+                  Fokus Utama
+                </label>
+                <select
+                  id="set-goal"
+                  value={primaryGoal}
+                  onChange={(e) => setPrimaryGoal(e.target.value as PrimaryGoal)}
+                  className="w-full h-10 px-3 rounded-xl bg-transparent border border-[#004B47]/20 text-xs text-[#0A3D3A]"
+                >
+                  {GOAL_OPTIONS.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="set-sleep">Tidur Dasar</label>
+                  <span className="font-mono font-semibold text-[#004B47]">{sleepHours} jam</span>
+                </div>
+                <input
+                  id="set-sleep"
+                  type="range"
+                  min={INPUT_RANGES.sleep_hours.min}
+                  max={INPUT_RANGES.sleep_hours.max}
+                  step={INPUT_RANGES.sleep_hours.step}
+                  value={sleepHours}
+                  onChange={(e) => setSleepHours(Number(e.target.value))}
+                  className="w-full accent-[#0FA8A3]"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="set-caf">Kafein Dasar</label>
+                  <span className="font-mono font-semibold text-[#004B47]">{caffeineCups} cangkir</span>
+                </div>
+                <input
+                  id="set-caf"
+                  type="range"
+                  min={INPUT_RANGES.caffeine_cups.min}
+                  max={INPUT_RANGES.caffeine_cups.max}
+                  step={INPUT_RANGES.caffeine_cups.step}
+                  value={caffeineCups}
+                  onChange={(e) => setCaffeineCups(Number(e.target.value))}
+                  className="w-full accent-[#0FA8A3]"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className="h-10 px-5 rounded-full bg-[#004B47] text-white text-xs font-semibold hover:bg-[#063936] active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+            >
+              {savingProfile ? 'Menyimpan...' : 'Simpan Perubahan Kalibrasi'}
+            </button>
+          </form>
         </section>
 
-        {/* Scanner Preferences & Data Control */}
-        <section className="lg:col-span-6 rounded-3xl bg-white p-7 sm:p-9 border border-[#004B47]/12 space-y-5">
+        {/* Open-Canvas Preferences & Data Control Column */}
+        <section className="lg:col-span-6 lg:border-l lg:border-[#004B47]/12 lg:pl-10 space-y-6">
           <div className="flex items-center gap-3.5">
             <NumberBadge value="02" />
             <div>
-              <h2 className="font-editorial font-normal text-2xl text-[#0A3D3A]">
+              <h2 className="font-editorial font-normal text-2xl sm:text-3xl text-[#0A3D3A]">
                 Preferensi Tampilan &amp; Data
               </h2>
               <p className="text-xs text-[#0A3D3A]/70">
-                Pengaturan Mode Malam halaman aplikasi, overlay kamera, dan penghapusan data.
+                Pengaturan Mode Malam, overlay kamera, dan kontrol penghapusan data.
               </p>
             </div>
           </div>
 
-          {/* Dark Mode Toggle */}
-          <div className="p-4 rounded-2xl bg-[#DDEEEC]/45 border border-[#004B47]/10 flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <Moon className="w-5 h-5 text-[#004B47] shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <div className="text-sm font-semibold text-[#0A3D3A]">
-                  Mode Malam (Obsidian Deep)
+          <div className="divide-y divide-[#004B47]/12 border-y border-[#004B47]/12">
+            {/* Dark Mode Toggle */}
+            <div className="py-4 flex items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <Moon className="w-5 h-5 text-[#004B47] shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <div className="text-sm font-semibold text-[#0A3D3A]">
+                    Mode Malam (Obsidian Deep)
+                  </div>
+                  <p className="text-xs text-[#0A3D3A]/70">
+                    Aktifkan tema gelap di seluruh Workspace dan Landing Page.
+                  </p>
                 </div>
-                <p className="text-xs text-[#0A3D3A]/70">
-                  Preferensi tema gelap untuk halaman aplikasi yang mendukung variabel tema.
-                </p>
               </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={darkMode}
-              aria-label="Toggle Mode Malam"
-              onClick={handleToggleDarkMode}
-              className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${darkMode ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
+              <button
+                type="button"
+                role="switch"
+                aria-checked={darkMode}
+                aria-label="Toggle Mode Malam"
+                onClick={handleToggleDarkMode}
+                className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${
+                  darkMode ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
                 }`}
-            >
-              <span
-                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${darkMode ? 'translate-x-5' : 'translate-x-0'
+              >
+                <span
+                  className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                    darkMode ? 'translate-x-5' : 'translate-x-0'
                   }`}
-              />
-            </button>
-          </div>
+                />
+              </button>
+            </div>
 
-          {/* ROI Overlay Toggle */}
-          <div className="p-4 rounded-2xl bg-[#DDEEEC]/45 border border-[#004B47]/10 flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <Eye className="w-5 h-5 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <div className="text-sm font-semibold text-[#0A3D3A]">
-                  Tampilkan Panduan ROI Face Mesh
+            {/* ROI Overlay Toggle */}
+            <div className="py-4 flex items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <Eye className="w-5 h-5 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <div className="text-sm font-semibold text-[#0A3D3A]">
+                    Tampilkan Panduan ROI Face Mesh
+                  </div>
+                  <p className="text-xs text-[#0A3D3A]/70">
+                    Menampilkan bingkai area dahi dan pipi saat menggunakan kamera di PulseCam.
+                  </p>
                 </div>
-                <p className="text-xs text-[#0A3D3A]/70">
-                  Menampilkan bingkai area dahi dan pipi saat menggunakan kamera di PulseCam.
-                </p>
               </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={showRoi}
-              aria-label="Toggle Panduan ROI Face Mesh"
-              onClick={handleToggleRoi}
-              className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${showRoi ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showRoi}
+                aria-label="Toggle Panduan ROI Face Mesh"
+                onClick={handleToggleRoi}
+                className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${
+                  showRoi ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
                 }`}
-            >
-              <span
-                className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${showRoi ? 'translate-x-5' : 'translate-x-0'
+              >
+                <span
+                  className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                    showRoi ? 'translate-x-5' : 'translate-x-0'
                   }`}
-              />
-            </button>
+                />
+              </button>
+            </div>
           </div>
 
           {/* Data Summary + Delete Data / Account */}
           <div className="pt-2 border-t border-[#004B47]/10 space-y-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-[#0A3D3A]/75">Data lokal di browser ini:</span>
+              <span className="text-[#0A3D3A]/75">Data tersimpan di akunmu:</span>
               <span className="font-mono font-semibold text-[#004B47] tabular-nums">
                 {scanCount} scan · {logCount} check-in
               </span>
@@ -364,7 +572,7 @@ function SettingsContent() {
           </div>
         </section>
       </div>
-    </EditorialPageShell>
+    </AppWorkspaceShell>
   );
 }
 

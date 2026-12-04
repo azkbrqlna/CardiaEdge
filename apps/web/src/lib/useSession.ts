@@ -13,33 +13,76 @@ export interface SessionState {
   signOut: () => Promise<void>;
 }
 
+// Cache sesi in-memory agar perpindahan tab antar halaman workspace instan tanpa flicker "Memeriksa sesi".
+let cachedStatus: SessionStatus = 'loading';
+let cachedUser: SessionUser | null = null;
+let inflightFetch: Promise<SessionUser | null> | null = null;
+
+export function primeSessionCache(user: SessionUser): void {
+  cachedUser = user;
+  cachedStatus = 'authenticated';
+}
+
+export function clearSessionCache(): void {
+  cachedUser = null;
+  cachedStatus = 'loading';
+  inflightFetch = null;
+}
+
+function fetchSessionDeduplicated(): Promise<SessionUser | null> {
+  if (!inflightFetch) {
+    inflightFetch = fetchSessionUser()
+      .then((sessionUser) => {
+        if (sessionUser) {
+          cachedUser = sessionUser;
+          cachedStatus = 'authenticated';
+        } else {
+          cachedUser = null;
+          cachedStatus = 'unauthenticated';
+        }
+        return sessionUser;
+      })
+      .catch(() => {
+        cachedUser = null;
+        cachedStatus = 'unauthenticated';
+        return null;
+      })
+      .finally(() => {
+        inflightFetch = null;
+      });
+  }
+  return inflightFetch;
+}
+
 /**
  * Satu-satunya sumber kebenaran sesi pengguna di klien.
- * Sesi dibaca dari cookie `ce_session` lewat `/api/auth/me`.
+ * Sesi dibaca dari cookie `ce_session` lewat `/api/auth/me` dengan cache in-memory.
  */
 export function useSession(): SessionState {
-  const [status, setStatus] = useState<SessionStatus>('loading');
-  const [user, setUser] = useState<SessionUser | null>(null);
+  const [status, setStatus] = useState<SessionStatus>(() => cachedStatus);
+  const [user, setUser] = useState<SessionUser | null>(() => cachedUser);
 
   useEffect(() => {
     let isActive = true;
 
-    fetchSessionUser()
-      .then((sessionUser) => {
-        if (!isActive) return;
-        if (sessionUser) {
-          setUser(sessionUser);
-          setStatus('authenticated');
-        } else {
-          setUser(null);
-          setStatus('unauthenticated');
-        }
-      })
-      .catch(() => {
-        if (!isActive) return;
+    // Jika sudah terautentikasi di cache, tetap tampil instan tanpa loading;
+    // hanya fetch ulang jika cache belum terisi.
+    if (cachedStatus === 'authenticated' && cachedUser) {
+      return () => {
+        isActive = false;
+      };
+    }
+
+    fetchSessionDeduplicated().then((sessionUser) => {
+      if (!isActive) return;
+      if (sessionUser) {
+        setUser(sessionUser);
+        setStatus('authenticated');
+      } else {
         setUser(null);
         setStatus('unauthenticated');
-      });
+      }
+    });
 
     return () => {
       isActive = false;
@@ -52,6 +95,9 @@ export function useSession(): SessionState {
     } catch {
       // Cookie tetap dibersihkan pada redirect berikutnya jika server sementara gagal.
     }
+    cachedUser = null;
+    cachedStatus = 'unauthenticated';
+    inflightFetch = null;
     setUser(null);
     setStatus('unauthenticated');
   }, []);

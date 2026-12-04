@@ -17,19 +17,63 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
-import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
+import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { LivePulseChart, type LivePulseChartHandle } from '@/components/scanner/LivePulseChart';
 import { DEMO_PRESETS, type DemoPreset } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
-import { ACTIVITY_CONTEXTS, INPUT_RANGES, STORAGE_KEYS } from '@/lib/constants';
+import {
+  ACTIVITY_CONTEXTS,
+  INPUT_RANGES,
+  NON_DIAGNOSTIC_DISCLAIMER,
+  STORAGE_KEYS,
+} from '@/lib/constants';
 import { mockAnalyze } from '@/lib/mockApi';
 import { sampleSyntheticBvp } from '@/lib/rppg/demoSignals';
 import { FaceMeshRoiExtractor } from '@/lib/rppg/faceMesh';
 import { computeHrvMetrics } from '@/lib/rppg/hrvMetrics';
 import { extractBvpSignal, type RgbSample } from '@/lib/rppg/posSignal';
 import { remoteStorage } from '@/lib/storage';
-import type { ActivityContext, ScanMetricsInput, ScanMode, StoredScan } from '@/lib/types';
+import { useSession } from '@/lib/useSession';
+import type {
+  ActivityContext,
+  ScanMetricsInput,
+  ScanMode,
+  StoredScan,
+  UserBaselineProfile,
+} from '@/lib/types';
+
+function applyOnboardingCalibration(
+  raw: {
+    heart_rate_bpm: number;
+    rmssd_ms: number;
+    sdnn_ms: number;
+    pnn50_pct: number;
+    lf_hf_ratio: number;
+  },
+  profile: UserBaselineProfile | null | undefined,
+) {
+  if (!profile) return raw;
+  const exerciseFactor =
+    profile.exercise_frequency === '5+x/minggu'
+      ? 1.08
+      : profile.exercise_frequency === '3-4x/minggu'
+      ? 1.04
+      : profile.exercise_frequency === 'Jarang'
+      ? 0.94
+      : 1.0;
+  const ageFactor =
+    profile.age_group === '45+' ? 1.06 : profile.age_group === '35-44' ? 1.03 : 1.0;
+
+  const combined = exerciseFactor * ageFactor;
+  return {
+    heart_rate_bpm: raw.heart_rate_bpm,
+    rmssd_ms: Number(Math.max(5, Math.min(150, raw.rmssd_ms * combined)).toFixed(1)),
+    sdnn_ms: Number(Math.max(8, Math.min(180, raw.sdnn_ms * combined)).toFixed(1)),
+    pnn50_pct: raw.pnn50_pct,
+    lf_hf_ratio: Number(Math.max(0.2, Math.min(8.0, raw.lf_hf_ratio / exerciseFactor)).toFixed(2)),
+  };
+}
 
 const SCAN_DURATION_SEC = 20;
 
@@ -41,6 +85,8 @@ const RISK_PILL: Record<string, { label: string; cls: string }> = {
 };
 
 function ScanContent() {
+  const { user } = useSession();
+  const profileAppliedRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chartRef = useRef<LivePulseChartHandle>(null);
@@ -65,7 +111,23 @@ function ScanContent() {
   const [liveSqi, setLiveSqi] = useState<number | null>(null);
   const [faceDetected, setFaceDetected] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
+  const [previousScan, setPreviousScan] = useState<StoredScan | null>(null);
   const [savedScan, setSavedScan] = useState<StoredScan | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    remoteStorage
+      .getLatestScan()
+      .then((prev) => {
+        if (active && prev) setPreviousScan(prev);
+      })
+      .catch(() => {
+        // Abaikan jika belum ada scan sebelumnya
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     Promise.resolve().then(() => {
@@ -75,8 +137,14 @@ function ScanContent() {
       } catch {
         // Abaikan jika localStorage tidak tersedia
       }
+      if (user?.profile && !profileAppliedRef.current) {
+        profileAppliedRef.current = true;
+        setSleepHours(user.profile.baseline_sleep_hours);
+        setCaffeineCups(user.profile.baseline_caffeine_cups);
+        setActivityContext(user.profile.default_activity_context);
+      }
     });
-  }, []);
+  }, [user]);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -226,12 +294,13 @@ function ScanContent() {
               stabilitySumRef.current.sum / cnt,
               stabilitySumRef.current.brightness / cnt,
             );
+            const calibrated = applyOnboardingCalibration(hrv, user?.profile);
             const input: ScanMetricsInput = {
-              heart_rate_bpm: hrv.heart_rate_bpm,
-              rmssd_ms: hrv.rmssd_ms,
-              sdnn_ms: hrv.sdnn_ms,
-              pnn50_pct: hrv.pnn50_pct,
-              lf_hf_ratio: hrv.lf_hf_ratio,
+              heart_rate_bpm: calibrated.heart_rate_bpm,
+              rmssd_ms: calibrated.rmssd_ms,
+              sdnn_ms: calibrated.sdnn_ms,
+              pnn50_pct: calibrated.pnn50_pct,
+              lf_hf_ratio: calibrated.lf_hf_ratio,
               signal_quality: hrv.signal_quality,
               irregular_rhythm_flag: hrv.irregular_rhythm_flag,
               sleep_hours: sleepHours,
@@ -246,7 +315,7 @@ function ScanContent() {
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [scanning, mode, selectedPreset, sleepHours, caffeineCups, activityContext, finishScan]);
+  }, [scanning, mode, selectedPreset, sleepHours, caffeineCups, activityContext, finishScan, user]);
 
   const handleStartScan = () => {
     setSavedScan(null);
@@ -282,12 +351,12 @@ function ScanContent() {
   const progressPct = Math.min(100, Math.round((elapsedSec / SCAN_DURATION_SEC) * 100));
 
   return (
-    <EditorialPageShell
+    <AppWorkspaceShell
       eyebrow="PulseCam rPPG · Pemindai 20 Detik"
       title={
         <>
           Ukur ritme jantung &amp;{' '}
-          <span className="font-editorial italic font-normal text-[#DDEEEC]">
+          <span className="font-editorial italic font-normal text-[#004B47]">
             stres otonom
           </span>{' '}
           tanpa sentuhan.
@@ -295,7 +364,7 @@ function ScanContent() {
       }
       subtitle="Kamera membaca perubahan mikro-warna kulit di dahi dan pipi secara lokal di browser. Tidak ada frame video yang keluar dari perangkatmu."
       headerRight={
-        <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-2 text-xs text-[#DDEEEC]">
+        <div className="inline-flex items-center gap-2 rounded-full bg-[#E8F3F1] border border-[#004B47]/15 px-4 py-2 text-xs text-[#004B47] font-medium">
           <ShieldCheck className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
           <span>Zero-Video-Upload Aktif</span>
         </div>
@@ -493,10 +562,10 @@ function ScanContent() {
           </div>
         </div>
 
-        {/* Right: Context Form + Instant Demo Presets */}
+        {/* Right: Open-Canvas Context Form + Instant Demo Presets (tanpa card putih) */}
         {!projectorMode && (
-          <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-3xl bg-white p-7 sm:p-8 border border-[#004B47]/12 space-y-5">
+          <div className="lg:col-span-5 lg:border-l lg:border-[#004B47]/12 lg:pl-8 space-y-8">
+            <div className="space-y-5">
               <div className="flex items-center gap-3.5">
                 <NumberBadge value="01" />
                 <div>
@@ -508,6 +577,19 @@ function ScanContent() {
                   </p>
                 </div>
               </div>
+
+              {user?.profile && (
+                <div className="pl-4 py-1 border-l-2 border-[#0FA8A3] text-xs text-[#0A3D3A] space-y-1">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#004B47] font-semibold">
+                    Kalibrasi Profil Onboarding Aktif
+                  </div>
+                  <p className="leading-relaxed text-[#0A3D3A]/80">
+                    Usia <strong>{user.profile.age_group} thn</strong> · Olahraga{' '}
+                    <strong>{user.profile.exercise_frequency}</strong> · Fokus{' '}
+                    <strong>{user.profile.primary_goal}</strong>.
+                  </p>
+                </div>
+              )}
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
@@ -556,7 +638,7 @@ function ScanContent() {
                     id="activity-select"
                     value={activityContext}
                     onChange={(e) => setActivityContext(e.target.value as ActivityContext)}
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#DDEEEC]/50 border border-[#004B47]/20 text-sm text-[#0A3D3A]"
+                    className="w-full h-11 px-3 rounded-xl bg-transparent border-b border-[#004B47]/25 text-sm text-[#0A3D3A]"
                   >
                     {ACTIVITY_CONTEXTS.map((ctx) => (
                       <option key={ctx} value={ctx}>
@@ -569,7 +651,7 @@ function ScanContent() {
             </div>
 
             {/* Instant Demo Presets */}
-            <div className="rounded-3xl bg-white p-7 sm:p-8 border border-[#004B47]/12 space-y-4">
+            <div className="pt-6 border-t border-[#004B47]/12 space-y-4">
               <div className="flex items-center gap-3.5">
                 <NumberBadge value="02" />
                 <div>
@@ -582,16 +664,16 @@ function ScanContent() {
                 </div>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[#004B47]/10 border-y border-[#004B47]/10">
                 {DEMO_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
                     onClick={() => void handleInstantPreset(preset)}
-                    className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                    className={`w-full text-left py-3.5 px-2 transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                       mode === 'demo' && selectedPreset.id === preset.id
-                        ? 'bg-[#DDEEEC]/70 border-[#0FA8A3]'
-                        : 'bg-white border-[#004B47]/15 hover:bg-[#DDEEEC]/35'
+                        ? 'bg-[#0FA8A3]/10'
+                        : 'hover:bg-[#004B47]/[0.04]'
                     }`}
                   >
                     <div>
@@ -609,11 +691,11 @@ function ScanContent() {
         )}
       </div>
 
-      {/* Scan Result Summary */}
+      {/* Open-Canvas Scan Result Summary */}
       {savedScan && (
         <section
           aria-live="polite"
-          className="rounded-3xl bg-white p-6 sm:p-8 border border-[#0FA8A3] shadow-sm space-y-6"
+          className="pt-10 border-t border-[#004B47]/15 space-y-6 animate-[editorialReveal_500ms_cubic-bezier(0.22,1,0.36,1)_both]"
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -670,6 +752,61 @@ function ScanContent() {
             </div>
           </div>
 
+          {previousScan && previousScan.id !== savedScan.id && (
+            <div className="py-4 border-y border-[#004B47]/12 space-y-2">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[#004B47] font-semibold">
+                Perbandingan Dengan Scan Sebelumnya (Before vs After)
+              </div>
+              <div className="grid grid-cols-3 gap-4 pt-1">
+                {(() => {
+                  const dStress = Number(
+                    (savedScan.result.stress_score - previousScan.result.stress_score).toFixed(1),
+                  );
+                  const dBpm = Math.round(
+                    savedScan.input.heart_rate_bpm - previousScan.input.heart_rate_bpm,
+                  );
+                  const dRmssd = Number(
+                    (savedScan.input.rmssd_ms - previousScan.input.rmssd_ms).toFixed(1),
+                  );
+                  return (
+                    <>
+                      <div>
+                        <span className="text-[11px] text-[#0A3D3A]/65 block">Perubahan Stres</span>
+                        <span
+                          className={`font-mono text-lg font-bold tabular-nums ${
+                            dStress <= 0 ? 'text-[#0FA8A3]' : 'text-[#FF5A52]'
+                          }`}
+                        >
+                          {dStress > 0 ? `+${dStress}` : dStress} poin
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-[#0A3D3A]/65 block">Perubahan BPM</span>
+                        <span
+                          className={`font-mono text-lg font-bold tabular-nums ${
+                            dBpm <= 0 ? 'text-[#0FA8A3]' : 'text-[#FF5A52]'
+                          }`}
+                        >
+                          {dBpm > 0 ? `+${dBpm}` : dBpm} BPM
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-[#0A3D3A]/65 block">Perubahan RMSSD</span>
+                        <span
+                          className={`font-mono text-lg font-bold tabular-nums ${
+                            dRmssd >= 0 ? 'text-[#0FA8A3]' : 'text-[#FF5A52]'
+                          }`}
+                        >
+                          {dRmssd > 0 ? `+${dRmssd}` : dRmssd} ms
+                        </span>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+          )}
+
           {savedScan.result.show_professional_help && (
             <div className="p-4 rounded-2xl bg-[#FF5A52]/10 border border-[#FF5A52]/30 flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-[#FF5A52] shrink-0 mt-0.5" aria-hidden="true" />
@@ -680,6 +817,11 @@ function ScanContent() {
               </div>
             </div>
           )}
+
+          <div className="p-3.5 rounded-2xl bg-[#F4F8F7] border border-[#004B47]/12 flex items-start gap-2.5 text-xs text-[#0A3D3A]/75">
+            <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{savedScan.result.disclaimer || NON_DIAGNOSTIC_DISCLAIMER}</span>
+          </div>
 
           <div className="flex flex-wrap gap-3">
             <Link
@@ -699,7 +841,7 @@ function ScanContent() {
           </div>
         </section>
       )}
-    </EditorialPageShell>
+    </AppWorkspaceShell>
   );
 }
 

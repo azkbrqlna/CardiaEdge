@@ -37,3 +37,23 @@ Sesuai aturan keamanan peramban modern dan rancangan arsitektur §8.4:
 | `ml/` & `apps/api/` | A1 — ML HRV (Random Forest, K-Means), FastAPI (`/analyze`, `/simulate`, `/generate-plan`), Gemini + fallback. | ✅ Berjalan stateless; diakses Next.js lewat `/ai/*` (Caddy reverse proxy). |
 | `apps/web/src/lib/rppg/` & UI A2 | A2 — MediaPipe Face Mesh, POS DSP, Live Chart.js PPG, Landing, `/scan`, `/breathe`, `/settings`. | ✅ Terproteksi wajib login dan menyimpan hasil ke PostgreSQL via `remoteStorage`. |
 | `apps/web/src/server/` & `/app/api/` | A3 — Skema PostgreSQL, Auth JWT, Repository, Route Handlers Data (`scans`, `plans`, `logs`), Dashboard, Recovery Coach. | ✅ Selesai penuh dengan isolasi data. |
+
+---
+
+## 4. Verifikasi Otomatis & Templat Uji Silang BPM Nyata
+
+### 4.1 Verifikasi Unit DSP rPPG (`apps/web/src/lib/rppg/rppg.test.ts`)
+- Sinyal sintetis **60 BPM (1.0 Hz)** dengan drift pencahayaan 0.15 Hz → lulus (galat < 2 BPM).
+- Sinyal sintetis **72 BPM (1.2 Hz)** dengan drift pencahayaan 0.15 Hz → lulus (galat < 2 BPM).
+- Sinyal sintetis **90 BPM (1.5 Hz)** dengan drift pencahayaan 0.15 Hz → lulus (galat < 2 BPM).
+- Kalkulasi **RMSSD & SDNN** pada deret puncak terkontrol → lulus.
+
+### 4.2 Lembar Uji Silang BPM Nyata (Isi saat Uji 3–5 Penguji)
+> *Catatan: Isi kolom berikut hanya dengan data pengukuran nyata terhadap pulse oximeter / smartwatch agar tetap jujur secara ilmiah.*
+
+| Penguji | Kondisi Cahaya | BPM PulseCam (rPPG) | BPM Pembanding (Oximeter/Watch) | Selisih (\|Δ BPM\|) | SQI (%) | Catatan UX |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| P-01 | *(isi saat uji)* | — | — | — | — | — |
+| P-02 | *(isi saat uji)* | — | — | — | — | — |
+| P-03 | *(isi saat uji)* | — | — | — | — | — |
+

@@ -8,14 +8,16 @@ import {
   CheckCircle2,
   Circle,
   Flame,
+  ShieldCheck,
   Sparkles,
   Wind,
 } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
-import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
+import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { DEMO_PRESETS } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
+import { NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
 import { formatIndonesianDate, getLocalDateString } from '@/lib/date';
 import { mockAnalyze, mockGeneratePlan } from '@/lib/mockApi';
 import { remoteStorage } from '@/lib/storage';
@@ -131,12 +133,12 @@ function RecoveryContent() {
   const completedCount = plan ? plan.days.filter((d) => d.is_completed).length : 0;
 
   return (
-    <EditorialPageShell
+    <AppWorkspaceShell
       eyebrow="AI Recovery Coach · Protokol 7 Hari"
       title={
         <>
           Rencana{' '}
-          <span className="font-editorial italic font-normal text-[#DDEEEC]">
+          <span className="font-editorial italic font-normal text-[#004B47]">
             pemulihan otonom
           </span>{' '}
           yang realistis.
@@ -250,15 +252,21 @@ function RecoveryContent() {
                     <Wind className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
                     <span>Praktikkan di Studio Napas</span>
                   </Link>
+                  <div className="pt-3 border-t border-white/15 flex items-start gap-2.5 text-xs text-[#DDEEEC]/75">
+                    <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      <strong>Disclaimer:</strong> {NON_DIAGNOSTIC_DISCLAIMER}
+                    </span>
+                  </div>
                 </section>
 
-                {/* 7-Day Checklist */}
-                <section className="rounded-3xl bg-white p-7 sm:p-9 border border-[#004B47]/12 space-y-5">
+                {/* Open-Canvas 7-Day Checklist (tanpa card putih) */}
+                <section className="pt-2 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3.5">
                       <NumberBadge value="02" />
                       <div>
-                        <h2 className="font-editorial font-normal text-2xl text-[#0A3D3A]">
+                        <h2 className="font-editorial font-normal text-2xl sm:text-3xl text-[#0A3D3A]">
                           Protokol Regulasi 7 Hari
                         </h2>
                         <p className="text-xs text-[#0A3D3A]/70">
@@ -266,21 +274,21 @@ function RecoveryContent() {
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono text-xs px-3 py-1 rounded-full bg-[#DDEEEC] text-[#004B47] font-semibold tabular-nums">
+                    <span className="font-mono text-xs px-3 py-1 rounded-full bg-[#0FA8A3]/15 text-[#004B47] font-semibold tabular-nums">
                       {Math.round((completedCount / Math.max(1, plan.days.length)) * 100)}%
                     </span>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="divide-y divide-[#004B47]/10 border-y border-[#004B47]/10">
                     {plan.days.map((day) => (
                       <button
                         key={day.id}
                         type="button"
                         onClick={() => void handleToggleDay(day.id, !day.is_completed)}
-                        className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 ${
+                        className={`w-full text-left py-4 px-3 transition-colors active:scale-[0.99] cursor-pointer flex items-start gap-3.5 ${
                           day.is_completed
-                            ? 'bg-[#DDEEEC]/65 border-[#0FA8A3]'
-                            : 'bg-white border-[#004B47]/15 hover:bg-[#DDEEEC]/30'
+                            ? 'bg-[#0FA8A3]/10'
+                            : 'hover:bg-[#004B47]/[0.04]'
                         }`}
                       >
                         {day.is_completed ? (
@@ -310,26 +318,33 @@ function RecoveryContent() {
                       </button>
                     ))}
                   </div>
+                  <div className="flex items-start gap-2.5 text-xs text-[#0A3D3A]/70">
+                    <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      <strong>Disclaimer:</strong> {NON_DIAGNOSTIC_DISCLAIMER} Protokol ini disusun
+                      untuk panduan relaksasi &amp; kebugaran harian, bukan terapi atau resep medis.
+                    </span>
+                  </div>
                 </section>
               </>
             )}
           </div>
 
-          {/* Right: Daily Check-In & Supportive Streak */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="rounded-3xl bg-white p-6 border border-[#004B47]/15 space-y-4">
+          {/* Right: Open-Canvas Daily Check-In & Supportive Streak */}
+          <div className="lg:col-span-4 lg:border-l lg:border-[#004B47]/12 lg:pl-8 space-y-8">
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <Flame className="w-5 h-5 text-[#FF5A52]" aria-hidden="true" />
-                  <h2 className="font-bold text-base">Ritme Check-In</h2>
+                  <h2 className="font-editorial font-normal text-2xl">Ritme Check-In</h2>
                 </div>
                 <span className="font-mono text-xs text-[#0A3D3A]/65">
                   Terpanjang: {streak.longest_streak} hari
                 </span>
               </div>
-              <div className="p-4 rounded-2xl bg-[#DDEEEC]/60 border border-[#004B47]/10 flex items-baseline justify-between">
+              <div className="py-4 border-y border-[#004B47]/12 flex items-baseline justify-between">
                 <span className="text-xs text-[#0A3D3A]/80">Konsistensi Saat Ini</span>
-                <span className="font-mono text-2xl font-bold tabular-nums text-[#004B47]">
+                <span className="font-mono text-3xl font-bold tabular-nums text-[#004B47]">
                   {streak.current_streak} hari
                 </span>
               </div>
@@ -341,7 +356,7 @@ function RecoveryContent() {
 
             <form
               onSubmit={handleSaveCheckIn}
-              className="rounded-3xl bg-white p-6 border border-[#004B47]/15 space-y-4"
+              className="pt-6 border-t border-[#004B47]/12 space-y-5"
             >
               <div className="flex items-center gap-2.5">
                 <CalendarCheck className="w-5 h-5 text-[#0FA8A3]" aria-hidden="true" />
@@ -419,7 +434,7 @@ function RecoveryContent() {
           </div>
         </div>
       )}
-    </EditorialPageShell>
+    </AppWorkspaceShell>
   );
 }
 

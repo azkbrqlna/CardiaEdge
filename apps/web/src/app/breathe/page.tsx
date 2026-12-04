@@ -14,7 +14,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
-import { EditorialPageShell } from '@/components/landing/EditorialPageShell';
+import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { FaceMeshRoiExtractor } from '@/lib/rppg/faceMesh';
 import { computeHrvMetrics } from '@/lib/rppg/hrvMetrics';
@@ -277,12 +277,12 @@ function BreatheContent() {
   ).padStart(2, '0')}`;
 
   return (
-    <EditorialPageShell
+    <AppWorkspaceShell
       eyebrow="Studio Napas · Regulasi Saraf Vagus"
       title={
         <>
           Panduan{' '}
-          <span className="font-editorial italic font-normal text-[#DDEEEC]">
+          <span className="font-editorial italic font-normal text-[#004B47]">
             pernapasan terstruktur
           </span>{' '}
           untuk pemulihan cepat.
@@ -292,7 +292,7 @@ function BreatheContent() {
       headerRight={
         <Link
           href="/recovery"
-          className="h-11 px-5 rounded-full bg-white/10 border border-white/25 text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-white/15 transition-colors"
+          className="h-10 px-5 rounded-full bg-[#004B47] text-white text-xs font-medium inline-flex items-center gap-2 hover:bg-[#063936] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Pemulihan</span>
@@ -426,8 +426,8 @@ function BreatheContent() {
           <video ref={videoRef} autoPlay playsInline muted className="hidden" />
         </div>
 
-        {/* Right: Protocol Selector */}
-        <div className="lg:col-span-5 rounded-3xl bg-white p-7 sm:p-8 border border-[#004B47]/12 space-y-5">
+        {/* Right: Open-Canvas Protocol Selector (tanpa card putih) */}
+        <div className="lg:col-span-5 lg:border-l lg:border-[#004B47]/12 lg:pl-8 space-y-5">
           <div className="flex items-center gap-3.5">
             <NumberBadge value="01" />
             <div>
@@ -440,7 +440,7 @@ function BreatheContent() {
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-[#004B47]/10 border-y border-[#004B47]/10">
             {PROTOCOLS.map((p) => {
               const active = p.id === selectedId;
               return (
@@ -448,10 +448,8 @@ function BreatheContent() {
                   key={p.id}
                   type="button"
                   onClick={() => handleSelectProtocol(p.id)}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-2 ${
-                    active
-                      ? 'bg-[#DDEEEC]/70 border-[#0FA8A3]'
-                      : 'bg-white border-[#004B47]/15 hover:bg-[#DDEEEC]/35'
+                  className={`w-full text-left py-4 px-3 transition-colors cursor-pointer space-y-1.5 ${
+                    active ? 'bg-[#0FA8A3]/10' : 'hover:bg-[#004B47]/[0.04]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -460,14 +458,29 @@ function BreatheContent() {
                       {p.phases.map((ph) => ph.seconds).join('-')}s
                     </span>
                   </div>
-                  <p className="text-xs text-[#0A3D3A]/75 leading-relaxed">{p.subtitle}</p>
+                  <p className="text-xs text-[#0A3D3A]/70 leading-relaxed">{p.subtitle}</p>
                 </button>
               );
             })}
           </div>
+
+          {/* CTA Uji Dampak Napas (Before vs After Biofeedback) */}
+          <div className="pt-4 space-y-2.5">
+            <p className="text-xs text-[#0A3D3A]/70 leading-relaxed">
+              Selesai latihan 1–2 menit? Ukur ulang denyut nadi &amp; HRV untuk melihat dampak
+              langsung latihan napasmu dibanding scan sebelumnya.
+            </p>
+            <Link
+              href="/scan?compare=1"
+              className="w-full h-11 px-5 rounded-full bg-[#FF5A52] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
+            >
+              <Activity className="w-4 h-4" aria-hidden="true" />
+              <span>Uji Dampak Napas (Scan Ulang)</span>
+            </Link>
+          </div>
         </div>
       </div>
-    </EditorialPageShell>
+    </AppWorkspaceShell>
   );
 }
 

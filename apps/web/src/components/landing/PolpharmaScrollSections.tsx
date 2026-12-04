@@ -181,6 +181,7 @@ export function PolpharmaScrollSections() {
 
       {/* 3. Full-Bleed Photo Parallax + Editorial Overlay */}
       <section
+        id="teknologi"
         ref={photoWrapRef}
         data-nav-theme="dark"
         className="relative min-h-[78vh] sm:min-h-[88vh] overflow-hidden bg-[#004B47] flex items-center"
@@ -318,6 +319,7 @@ export function PolpharmaScrollSections() {
 
       {/* 6. Pinned Statement Sequence (Circle Wipe + Word-Fill Paragraph) */}
       <section
+        id="privasi"
         ref={stmtRef}
         data-nav-theme="light"
         className="relative md:h-[180vh] bg-[#B9C6C3]"
