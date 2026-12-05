@@ -7,6 +7,17 @@ export interface RoiBox {
   h: number;
 }
 
+export interface Point2D {
+  x: number;
+  y: number;
+}
+
+export interface FaceRoiPolygons {
+  forehead: Point2D[];
+  leftCheek: Point2D[];
+  rightCheek: Point2D[];
+}
+
 export interface FaceRoiFrame {
   faceDetected: boolean;
   sample: RgbSample;
@@ -17,12 +28,14 @@ export interface FaceRoiFrame {
     leftCheek: RoiBox;
     rightCheek: RoiBox;
   };
+  /** Poligon ternormalisasi (0..1) mengikuti kontur dahi & kedua pipi untuk masking live */
+  polygons: FaceRoiPolygons | null;
 }
 
-// Indeks landmark MediaPipe FaceMesh sesuai rancangan.md §4.2
-const FOREHEAD_IDS = [10, 67, 109, 338, 297, 151] as const;
-const LEFT_CHEEK_IDS = [50, 101, 118, 119, 123, 205] as const;
-const RIGHT_CHEEK_IDS = [280, 330, 347, 348, 352, 425] as const;
+// Poligon landmark MediaPipe FaceMesh berurutan searah jarum jam agar masking rapi & akurat
+const FOREHEAD_IDS = [109, 10, 338, 297, 299, 151, 69, 67] as const;
+const LEFT_CHEEK_IDS = [118, 119, 100, 205, 187, 123, 50] as const;
+const RIGHT_CHEEK_IDS = [347, 348, 329, 425, 411, 352, 280] as const;
 
 interface MinimalLandmarker {
   detectForVideo: (
@@ -30,6 +43,20 @@ interface MinimalLandmarker {
     timestampMs: number,
   ) => { faceLandmarks?: Array<Array<{ x: number; y: number }>> };
   close?: () => void;
+}
+
+function polygonFromLandmarks(
+  landmarks: Array<{ x: number; y: number }>,
+  ids: readonly number[],
+): Point2D[] {
+  const pts: Point2D[] = [];
+  for (const id of ids) {
+    const pt = landmarks[id];
+    if (pt) {
+      pts.push({ x: pt.x, y: pt.y });
+    }
+  }
+  return pts;
 }
 
 function boxFromLandmarks(
@@ -141,7 +168,6 @@ export class FaceMeshRoiExtractor {
       )) as unknown as MinimalLandmarker;
       return true;
     } catch {
-      // Fallback ke ROI tengah jika WASM/CDN tidak dapat diakses (tetap aman untuk demo)
       this.landmarker = null;
       return false;
     }
@@ -162,8 +188,9 @@ export class FaceMeshRoiExtractor {
     const h = this.canvas.height;
     this.ctx.drawImage(video, 0, 0, w, h);
 
-    let faceDetected = true;
-    let stabilityPct = 92;
+    let faceDetected = false;
+    let stabilityPct = 30;
+    let polygons: FaceRoiPolygons | null = null;
     let rois = {
       forehead: { x: Math.round(w * 0.38), y: Math.round(h * 0.18), w: Math.round(w * 0.24), h: Math.round(h * 0.12) },
       leftCheek: { x: Math.round(w * 0.30), y: Math.round(h * 0.48), w: Math.round(w * 0.14), h: Math.round(h * 0.14) },
@@ -178,10 +205,17 @@ export class FaceMeshRoiExtractor {
         const res = runSyncFiltered(() => landmarker.detectForVideo(video, ts));
         const landmarks = res.faceLandmarks?.[0];
         if (landmarks && landmarks.length > 425) {
+          faceDetected = true;
+          stabilityPct = 92;
           rois = {
             forehead: boxFromLandmarks(landmarks, FOREHEAD_IDS, w, h),
             leftCheek: boxFromLandmarks(landmarks, LEFT_CHEEK_IDS, w, h),
             rightCheek: boxFromLandmarks(landmarks, RIGHT_CHEEK_IDS, w, h),
+          };
+          polygons = {
+            forehead: polygonFromLandmarks(landmarks, FOREHEAD_IDS),
+            leftCheek: polygonFromLandmarks(landmarks, LEFT_CHEEK_IDS),
+            rightCheek: polygonFromLandmarks(landmarks, RIGHT_CHEEK_IDS),
           };
           const nose = landmarks[1];
           if (nose && this.lastCenter) {
@@ -193,11 +227,18 @@ export class FaceMeshRoiExtractor {
           if (nose) this.lastCenter = { x: nose.x, y: nose.y };
         } else {
           faceDetected = false;
-          stabilityPct = 30;
+          stabilityPct = 0;
+          polygons = null;
+          this.lastCenter = null;
         }
       } catch {
-        // Pertahankan fallback ROI bila frame tunggal gagal dideteksi
+        faceDetected = false;
+        polygons = null;
       }
+    } else {
+      // Jika FaceLandmarker belum berhasil dimuat (mis. offline), gunakan fallback ROI tengah
+      faceDetected = true;
+      stabilityPct = 85;
     }
 
     const fRgb = sampleBoxRgb(this.ctx, rois.forehead);
@@ -218,6 +259,7 @@ export class FaceMeshRoiExtractor {
       brightnessPct,
       stabilityPct,
       rois,
+      polygons,
     };
   }
 
