@@ -26,6 +26,7 @@ import {
   ACTIVITY_CONTEXTS,
   INPUT_RANGES,
   NON_DIAGNOSTIC_DISCLAIMER,
+  RISK_LEVEL_META,
   STORAGE_KEYS,
 } from '@/lib/constants';
 import { mockAnalyze } from '@/lib/mockApi';
@@ -77,13 +78,6 @@ function applyOnboardingCalibration(
 
 const SCAN_DURATION_SEC = 20;
 
-const RISK_PILL: Record<string, { label: string; cls: string }> = {
-  Low: { label: 'Rendah · Stabil', cls: 'bg-[#0FA8A3]/15 text-[#0A3D3A] border-[#0FA8A3]/40' },
-  Moderate: { label: 'Sedang · Adaptif', cls: 'bg-amber-500/15 text-amber-900 border-amber-500/40' },
-  High: { label: 'Tinggi · Waspada', cls: 'bg-orange-500/15 text-orange-900 border-orange-500/40' },
-  Severe: { label: 'Perlu Perhatian', cls: 'bg-[#FF5A52]/15 text-[#991B1B] border-[#FF5A52]/40' },
-};
-
 function ScanContent() {
   const { user } = useSession();
   const profileAppliedRef = useRef(false);
@@ -111,6 +105,7 @@ function ScanContent() {
   const [liveSqi, setLiveSqi] = useState<number | null>(null);
   const [faceDetected, setFaceDetected] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [previousScan, setPreviousScan] = useState<StoredScan | null>(null);
   const [savedScan, setSavedScan] = useState<StoredScan | null>(null);
 
@@ -158,9 +153,10 @@ function ScanContent() {
     extractorRef.current = null;
   }, []);
 
-  const startCamera = useCallback(async () => {
+  const startCamera = useCallback(async (isCancelled?: () => boolean) => {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       await Promise.resolve();
+      if (isCancelled?.()) return;
       setCameraState('denied');
       setCameraError('Browser tidak mendukung akses kamera. Gunakan Simulasi Sinyal Demo di sebelah kanan.');
       return;
@@ -170,28 +166,43 @@ function ScanContent() {
         video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false,
       });
+      if (isCancelled?.()) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
       }
       const extractor = new FaceMeshRoiExtractor();
       await extractor.init();
+      if (isCancelled?.()) {
+        extractor.dispose();
+        stream.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        return;
+      }
       extractorRef.current = extractor;
       setCameraError(null);
       setCameraState('ready');
     } catch {
+      if (isCancelled?.()) return;
       setCameraState('denied');
       setCameraError('Izin kamera ditolak atau webcam tidak ditemukan. Kamu tetap bisa mencoba Simulasi Sinyal Demo.');
     }
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     if (mode === 'camera') {
-      void Promise.resolve().then(() => startCamera());
+      void Promise.resolve().then(() => {
+        if (!cancelled) void startCamera(() => cancelled);
+      });
     } else {
       stopCamera();
     }
     return () => {
+      cancelled = true;
       stopCamera();
     };
   }, [mode, startCamera, stopCamera]);
@@ -199,6 +210,7 @@ function ScanContent() {
   const finishScan = useCallback(
     async (scanMode: ScanMode, metrics: ScanMetricsInput) => {
       setAnalyzing(true);
+      setScanError(null);
       try {
         let result;
         try {
@@ -208,6 +220,12 @@ function ScanContent() {
         }
         const stored = await remoteStorage.saveScan(scanMode, metrics, result);
         setSavedScan(stored);
+      } catch (err) {
+        setScanError(
+          err instanceof Error
+            ? err.message
+            : 'Gagal menyimpan hasil pemindaian. Silakan coba lagi.',
+        );
       } finally {
         setAnalyzing(false);
         setScanning(false);
@@ -319,6 +337,7 @@ function ScanContent() {
 
   const handleStartScan = () => {
     setSavedScan(null);
+    setScanError(null);
     setElapsedSec(0);
     rgbSamplesRef.current = [];
     stabilitySumRef.current = { sum: 0, brightness: 0, count: 0 };
@@ -691,6 +710,26 @@ function ScanContent() {
         )}
       </div>
 
+      {/* Error Banner */}
+      {scanError && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-[#FF5A52]/10 border border-[#FF5A52]/30 flex items-center justify-between gap-3 text-xs text-[#991B1B]"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 text-[#FF5A52] shrink-0" aria-hidden="true" />
+            <span className="font-medium">{scanError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setScanError(null)}
+            className="text-xs font-semibold underline shrink-0 cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
+
       {/* Open-Canvas Scan Result Summary */}
       {savedScan && (
         <section
@@ -711,10 +750,11 @@ function ScanContent() {
             </div>
             <span
               className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold ${
-                RISK_PILL[savedScan.result.risk_level]?.cls || RISK_PILL.Moderate.cls
+                RISK_LEVEL_META[savedScan.result.risk_level]?.pillClass ||
+                RISK_LEVEL_META.Moderate.pillClass
               }`}
             >
-              {RISK_PILL[savedScan.result.risk_level]?.label || savedScan.result.risk_level}
+              {RISK_LEVEL_META[savedScan.result.risk_level]?.label || savedScan.result.risk_level}
             </span>
           </div>
 

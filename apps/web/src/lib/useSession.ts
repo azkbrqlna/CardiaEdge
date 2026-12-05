@@ -11,40 +11,56 @@ export interface SessionState {
   status: SessionStatus;
   user: SessionUser | null;
   signOut: () => Promise<void>;
+  refresh: () => Promise<SessionUser | null>;
 }
 
-// Cache sesi in-memory agar perpindahan tab antar halaman workspace instan tanpa flicker "Memeriksa sesi".
+// Cache sesi in-memory agar perpindahan tab antar halaman workspace instan tanpa flicker.
 let cachedStatus: SessionStatus = 'loading';
 let cachedUser: SessionUser | null = null;
 let inflightFetch: Promise<SessionUser | null> | null = null;
+let manualSignOut = false;
+const listeners = new Set<() => void>();
+
+function notifyListeners(): void {
+  listeners.forEach((listener) => listener());
+}
 
 export function primeSessionCache(user: SessionUser): void {
+  manualSignOut = false;
   cachedUser = user;
   cachedStatus = 'authenticated';
+  notifyListeners();
 }
 
 export function clearSessionCache(): void {
   cachedUser = null;
   cachedStatus = 'loading';
   inflightFetch = null;
+  notifyListeners();
 }
 
-function fetchSessionDeduplicated(): Promise<SessionUser | null> {
+function fetchSessionDeduplicated(force = false): Promise<SessionUser | null> {
+  if (force) {
+    inflightFetch = null;
+  }
   if (!inflightFetch) {
     inflightFetch = fetchSessionUser()
       .then((sessionUser) => {
         if (sessionUser) {
+          manualSignOut = false;
           cachedUser = sessionUser;
           cachedStatus = 'authenticated';
         } else {
           cachedUser = null;
           cachedStatus = 'unauthenticated';
         }
+        notifyListeners();
         return sessionUser;
       })
       .catch(() => {
         cachedUser = null;
         cachedStatus = 'unauthenticated';
+        notifyListeners();
         return null;
       })
       .finally(() => {
@@ -56,7 +72,7 @@ function fetchSessionDeduplicated(): Promise<SessionUser | null> {
 
 /**
  * Satu-satunya sumber kebenaran sesi pengguna di klien.
- * Sesi dibaca dari cookie `ce_session` lewat `/api/auth/me` dengan cache in-memory.
+ * Sesi dibaca dari cookie `ce_session` lewat `/api/auth/me` dengan cache tersinkron.
  */
 export function useSession(): SessionState {
   const [status, setStatus] = useState<SessionStatus>(() => cachedStatus);
@@ -65,28 +81,31 @@ export function useSession(): SessionState {
   useEffect(() => {
     let isActive = true;
 
-    // Jika sudah terautentikasi di cache, tetap tampil instan tanpa loading;
-    // hanya fetch ulang jika cache belum terisi.
+    const syncFromCache = () => {
+      if (!isActive) return;
+      setStatus(cachedStatus);
+      setUser(cachedUser);
+    };
+
+    listeners.add(syncFromCache);
+
     if (cachedStatus === 'authenticated' && cachedUser) {
       return () => {
         isActive = false;
+        listeners.delete(syncFromCache);
       };
     }
 
-    fetchSessionDeduplicated().then((sessionUser) => {
-      if (!isActive) return;
-      if (sessionUser) {
-        setUser(sessionUser);
-        setStatus('authenticated');
-      } else {
-        setUser(null);
-        setStatus('unauthenticated');
-      }
-    });
+    void fetchSessionDeduplicated();
 
     return () => {
       isActive = false;
+      listeners.delete(syncFromCache);
     };
+  }, []);
+
+  const refresh = useCallback(async () => {
+    return fetchSessionDeduplicated(true);
   }, []);
 
   const signOut = useCallback(async () => {
@@ -95,19 +114,19 @@ export function useSession(): SessionState {
     } catch {
       // Cookie tetap dibersihkan pada redirect berikutnya jika server sementara gagal.
     }
+    manualSignOut = true;
     cachedUser = null;
     cachedStatus = 'unauthenticated';
     inflightFetch = null;
-    setUser(null);
-    setStatus('unauthenticated');
+    notifyListeners();
   }, []);
 
-  return { status, user, signOut };
+  return { status, user, signOut, refresh };
 }
 
 /**
  * Memaksa pengguna login sebelum mengakses halaman aplikasi terproteksi.
- * Mengarahkan ke `/auth?next=...&reason=required` jika belum terautentikasi.
+ * Mengarahkan ke `/auth?next=...&reason=required` (kecuali saat baru saja logout manual).
  */
 export function useRequireAuth(): SessionState {
   const router = useRouter();
@@ -116,6 +135,10 @@ export function useRequireAuth(): SessionState {
 
   useEffect(() => {
     if (session.status !== 'unauthenticated') return;
+    if (manualSignOut) {
+      router.replace('/auth');
+      return;
+    }
     const query = typeof window !== 'undefined' ? window.location.search : '';
     const nextTarget = safeInternalPath(`${pathname}${query}`, '/dashboard');
     router.replace(`/auth?next=${encodeURIComponent(nextTarget)}&reason=required`);

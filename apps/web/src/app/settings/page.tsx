@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import {
   CheckCircle2,
   Eye,
@@ -10,7 +9,6 @@ import {
   ShieldCheck,
   Trash2,
   UserCheck,
-  UserRound,
   UserX,
 } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
@@ -18,13 +16,14 @@ import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { ACTIVITY_CONTEXTS, INPUT_RANGES, STORAGE_KEYS } from '@/lib/constants';
 import { remoteStorage } from '@/lib/storage';
+import { applyDarkTheme, readDarkTheme } from '@/lib/theme';
 import type {
   ActivityContext,
   AgeGroup,
   ExerciseFrequency,
   PrimaryGoal,
 } from '@/lib/types';
-import { clearSessionCache, useRequireAuth } from '@/lib/useSession';
+import { useRequireAuth } from '@/lib/useSession';
 
 const AGE_GROUPS: readonly AgeGroup[] = ['18-24', '25-34', '35-44', '45+'];
 const EXERCISE_OPTIONS: readonly ExerciseFrequency[] = [
@@ -41,7 +40,7 @@ const GOAL_OPTIONS: readonly PrimaryGoal[] = [
 ];
 
 function SettingsContent() {
-  const { status, user, signOut } = useRequireAuth();
+  const { status, user, signOut, refresh } = useRequireAuth();
 
   const [darkMode, setDarkMode] = useState(false);
   const [showRoi, setShowRoi] = useState(true);
@@ -93,7 +92,7 @@ function SettingsContent() {
         }),
       });
       if (!res.ok) throw new Error('Gagal memperbarui profil kalibrasi.');
-      clearSessionCache();
+      await refresh();
       setStatusMessage('Profil kalibrasi scan berhasil diperbarui.');
       window.setTimeout(() => setStatusMessage(null), 4000);
     } catch (err) {
@@ -104,16 +103,20 @@ function SettingsContent() {
   };
 
   useEffect(() => {
-    Promise.all([remoteStorage.listScans(30), remoteStorage.listLogs()]).then(([scans, logs]) => {
-      setScanCount(scans.length);
-      setLogCount(logs.length);
+    Promise.all([remoteStorage.listScans(30), remoteStorage.listLogs()])
+      .then(([scans, logs]) => {
+        setScanCount(scans.length);
+        setLogCount(logs.length);
+      })
+      .catch(() => {
+        // Abaikan jika gagal memuat ringkasan hitungan data
+      });
+
+    void Promise.resolve().then(() => {
       try {
         const roiPref = window.localStorage.getItem(STORAGE_KEYS.showRoi);
         if (roiPref === 'false') setShowRoi(false);
-        const themePref = window.localStorage.getItem(STORAGE_KEYS.theme);
-        if (themePref === 'dark' || document.documentElement.classList.contains('dark')) {
-          setDarkMode(true);
-        }
+        setDarkMode(readDarkTheme());
       } catch {
         // Abaikan
       }
@@ -123,12 +126,7 @@ function SettingsContent() {
   const handleToggleDarkMode = () => {
     const next = !darkMode;
     setDarkMode(next);
-    document.documentElement.classList.toggle('dark', next);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.theme, next ? 'dark' : 'light');
-    } catch {
-      // Abaikan
-    }
+    applyDarkTheme(next);
   };
 
   const handleToggleRoi = () => {
@@ -159,10 +157,7 @@ function SettingsContent() {
     setErrorMessage(null);
     setDeletingAccount(true);
     try {
-      const res = await fetch('/api/data/me', { method: 'DELETE' });
-      if (!res.ok) {
-        throw new Error('Gagal menghapus akun. Silakan coba lagi.');
-      }
+      await remoteStorage.deleteAccount();
       await signOut();
       setConfirmDeleteAccount(false);
       setStatusMessage('Akun beserta seluruh data terkait telah dihapus.');
@@ -204,44 +199,23 @@ function SettingsContent() {
 
           <div className="py-5 border-y border-[#004B47]/12 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              {status === 'authenticated' ? (
-                <UserCheck className="w-5 h-5 text-[#0FA8A3]" aria-hidden="true" />
-              ) : (
-                <UserRound className="w-5 h-5 text-[#004B47]" aria-hidden="true" />
-              )}
+              <UserCheck className="w-5 h-5 text-[#0FA8A3]" aria-hidden="true" />
               <div>
                 <div className="text-sm font-semibold text-[#0A3D3A]">
-                  {status === 'loading'
-                    ? 'Memeriksa sesi...'
-                    : status === 'authenticated'
-                      ? user?.full_name || 'Pengguna Terdaftar'
-                      : 'Belum Masuk'}
+                  {user?.full_name || 'Pengguna Terdaftar'}
                 </div>
-                <div className="text-xs text-[#0A3D3A]/70">
-                  {status === 'authenticated'
-                    ? user?.email
-                    : 'Silakan masuk untuk mengakses data akun Anda.'}
-                </div>
+                <div className="text-xs text-[#0A3D3A]/70">{user?.email}</div>
               </div>
             </div>
 
-            {status === 'authenticated' ? (
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                className="h-10 px-4 rounded-full bg-[#004B47]/[0.08] text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-[#004B47]/15 cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Keluar</span>
-              </button>
-            ) : (
-              <Link
-                href="/auth"
-                className="h-10 px-5 rounded-full bg-[#004B47] text-white text-xs font-medium inline-flex items-center hover:bg-[#063936]"
-              >
-                Masuk / Daftar
-              </Link>
-            )}
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="h-10 px-4 rounded-full bg-[#004B47]/[0.08] text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-[#004B47]/15 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Keluar</span>
+            </button>
           </div>
 
           {/* Privacy Guarantee */}
@@ -423,14 +397,12 @@ function SettingsContent() {
                 aria-checked={darkMode}
                 aria-label="Toggle Mode Malam"
                 onClick={handleToggleDarkMode}
-                className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${
-                  darkMode ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
-                }`}
+                className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${darkMode ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
+                  }`}
               >
                 <span
-                  className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                    darkMode ? 'translate-x-5' : 'translate-x-0'
-                  }`}
+                  className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${darkMode ? 'translate-x-5' : 'translate-x-0'
+                    }`}
                 />
               </button>
             </div>
@@ -454,14 +426,12 @@ function SettingsContent() {
                 aria-checked={showRoi}
                 aria-label="Toggle Panduan ROI Face Mesh"
                 onClick={handleToggleRoi}
-                className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${
-                  showRoi ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
-                }`}
+                className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${showRoi ? 'bg-[#0FA8A3]' : 'bg-[#004B47]/25'
+                  }`}
               >
                 <span
-                  className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                    showRoi ? 'translate-x-5' : 'translate-x-0'
-                  }`}
+                  className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${showRoi ? 'translate-x-5' : 'translate-x-0'
+                    }`}
                 />
               </button>
             </div>

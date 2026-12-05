@@ -149,13 +149,16 @@ body {
 
 :root.dark .workspace-shell .bg-\[\#F4F8F7\],
 :root.dark .workspace-shell .bg-\[\#E8F3F1\],
+:root.dark .workspace-shell .bg-\[\#D5E7E4\],
 :root.dark .workspace-shell .bg-\[\#DDEEEC\],
 :root.dark .workspace-shell .bg-\[\#DDEEEC\]\/45,
 :root.dark .workspace-shell .bg-\[\#DDEEEC\]\/50,
 :root.dark .workspace-shell .bg-\[\#DDEEEC\]\/55,
 :root.dark .workspace-shell .bg-\[\#DDEEEC\]\/60,
 :root.dark .workspace-shell .bg-\[\#DDEEEC\]\/65,
-:root.dark .workspace-shell .bg-\[\#DDEEEC\]\/70 {
+:root.dark .workspace-shell .bg-\[\#DDEEEC\]\/70,
+:root.dark .workspace-shell .bg-\[\#004B47\]\/\[0\.07\],
+:root.dark .workspace-shell .bg-\[\#004B47\]\/\[0\.08\] {
   background-color: #1D222B;
   border-color: rgba(255, 255, 255, 0.08);
 }
@@ -175,24 +178,39 @@ body {
 }
 
 :root.dark .workspace-shell .text-\[\#004B47\],
-:root.dark .workspace-shell .text-\[\#004B47\]\/70 {
+:root.dark .workspace-shell .text-\[\#004B47\]\/70,
+:root.dark .workspace-shell .text-\[\#004B47\]\/60,
+:root.dark .workspace-shell .text-\[\#004B47\]\/55 {
   color: #2DD4BF;
+}
+
+:root.dark .workspace-shell .text-\[\#991B1B\] {
+  color: #FCA5A5;
 }
 
 :root.dark .workspace-shell .border-\[\#004B47\]\/10,
 :root.dark .workspace-shell .border-\[\#004B47\]\/12,
 :root.dark .workspace-shell .border-\[\#004B47\]\/15,
-:root.dark .workspace-shell .border-\[\#004B47\]\/20 {
+:root.dark .workspace-shell .border-\[\#004B47\]\/20,
+:root.dark .workspace-shell .border-\[\#004B47\]\/25,
+:root.dark .workspace-shell .divide-\[\#004B47\]\/10,
+:root.dark .workspace-shell .divide-\[\#004B47\]\/12 {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
 :root.dark .workspace-shell select,
 :root.dark .workspace-shell textarea,
 :root.dark .workspace-shell input[type="text"],
-:root.dark .workspace-shell input[type="email"] {
+:root.dark .workspace-shell input[type="email"],
+:root.dark .workspace-shell input[type="password"] {
   background-color: #1D222B;
   color: #F4F4F5;
   border-color: rgba(255, 255, 255, 0.14);
+}
+
+:root.dark .workspace-shell input::placeholder,
+:root.dark .workspace-shell textarea::placeholder {
+  color: #71717A;
 }
 
 /* Mode Malam (Obsidian Deep) untuk Landing Page */

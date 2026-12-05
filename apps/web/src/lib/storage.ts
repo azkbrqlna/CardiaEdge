@@ -20,6 +20,7 @@ export interface StorageAdapter {
   upsertLog(log: DailyLog): Promise<DailyLog>;
   listLogs(): Promise<DailyLog[]>;
   deleteAllData(): Promise<void>;
+  deleteAccount(): Promise<void>;
 }
 
 export const remoteStorage: StorageAdapter = {
@@ -104,6 +105,11 @@ export const remoteStorage: StorageAdapter = {
   async deleteAllData() {
     const res = await fetch('/api/data/me/data', { method: 'DELETE' });
     if (!res.ok) throw new Error('Gagal menghapus data di server.');
+  },
+
+  async deleteAccount() {
+    const res = await fetch('/api/data/me', { method: 'DELETE' });
+    if (!res.ok) throw new Error('Gagal menghapus akun. Silakan coba lagi.');
   },
 };
 

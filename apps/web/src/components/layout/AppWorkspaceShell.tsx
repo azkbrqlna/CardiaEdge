@@ -16,7 +16,8 @@ import {
   Wind,
   X,
 } from 'lucide-react';
-import { NON_DIAGNOSTIC_DISCLAIMER, STORAGE_KEYS } from '@/lib/constants';
+import { NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
+import { syncDarkTheme } from '@/lib/theme';
 import { useSession } from '@/lib/useSession';
 
 interface AppWorkspaceShellProps {
@@ -49,33 +50,18 @@ export function AppWorkspaceShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const savedTheme = window.localStorage.getItem(STORAGE_KEYS.theme);
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else if (savedTheme === 'light') {
-        document.documentElement.classList.remove('dark');
-      }
-    } catch {
-      // Abaikan
-    }
+    syncDarkTheme();
   }, []);
 
   useEffect(() => {
     if (status === 'loading') return;
-    if (status !== 'authenticated' || !user) {
-      const next = encodeURIComponent(pathname || '/dashboard');
-      router.replace(`/auth?next=${next}`);
-      return;
-    }
-    if (user.onboarding_completed === false) {
+    if (status === 'authenticated' && user?.onboarding_completed === false) {
       router.replace('/onboarding');
     }
-  }, [status, user, pathname, router]);
+  }, [status, user, router]);
 
   const handleSignOut = async () => {
     await signOut();
-    router.replace('/auth');
   };
 
   // Loading / Redirecting Skeleton (matching workspace layout shape)

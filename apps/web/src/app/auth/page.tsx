@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -14,7 +14,9 @@ import {
   Loader2,
   Lock,
   Mail,
+  Moon,
   ShieldCheck,
+  Sun,
   User,
 } from 'lucide-react';
 import { Eyebrow, HairlineRule } from '@/components/landing/PolpharmaMotifs';
@@ -25,6 +27,7 @@ import {
   safeInternalPath,
   type AuthRequestError as AuthError,
 } from '@/lib/auth';
+import { applyDarkTheme, syncDarkTheme } from '@/lib/theme';
 import type { SessionUser } from '@/lib/types';
 import { primeSessionCache, useSession } from '@/lib/useSession';
 
@@ -42,8 +45,8 @@ function Feedback({ tone, children }: { tone: 'error' | 'success'; children: Rea
       role={isError ? 'alert' : 'status'}
       className={`p-3.5 rounded-2xl text-xs flex items-start gap-3 border transition-colors ${
         isError
-          ? 'bg-[#FF5A52]/10 border-[#FF5A52]/30 text-[#991B1B]'
-          : 'bg-[#0FA8A3]/12 border-[#0FA8A3]/35 text-[#0A3D3A]'
+          ? 'bg-[#FF5A52]/10 border-[#FF5A52]/30 text-[#991B1B] dark:text-[#FCA5A5]'
+          : 'bg-[#0FA8A3]/12 border-[#0FA8A3]/35 text-[#0A3D3A] dark:text-[#DDEEEC]'
       }`}
     >
       <Icon
@@ -91,7 +94,7 @@ function TextField({
         {label}
       </label>
       <div className="relative">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#004B47]/55 pointer-events-none">
+        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#004B47]/55 dark:text-[#A1A1AA] pointer-events-none">
           {icon}
         </span>
         <input
@@ -124,6 +127,25 @@ function AuthContent() {
   const searchParams = useSearchParams();
   const nextPath = safeInternalPath(searchParams.get('next') ?? searchParams.get('redirect'));
   const { status, user } = useSession();
+  const redirectTimerRef = useRef<number | null>(null);
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      setDarkMode(syncDarkTheme());
+    });
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
+
+  const toggleDarkMode = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    applyDarkTheme(next);
+  };
 
   const fieldIds = {
     loginEmail: useId(),
@@ -172,7 +194,7 @@ function AuthContent() {
       primeSessionCache(sessionUser);
       const target = sessionUser.onboarding_completed === false ? '/onboarding' : nextPath;
       setSuccessMsg(`Selamat datang kembali, ${sessionUser.full_name}. Mengarahkan…`);
-      window.setTimeout(() => {
+      redirectTimerRef.current = window.setTimeout(() => {
         router.replace(target);
       }, 280);
     } catch (error) {
@@ -210,7 +232,7 @@ function AuthContent() {
       });
       primeSessionCache(sessionUser);
       setSuccessMsg(`Akun ${sessionUser.full_name} berhasil dibuat. Menyiapkan kalibrasi awal…`);
-      window.setTimeout(() => {
+      redirectTimerRef.current = window.setTimeout(() => {
         router.replace('/onboarding');
       }, 280);
     } catch (error) {
@@ -219,16 +241,22 @@ function AuthContent() {
     }
   };
 
-  const passwordToggle = (id: string) => (
+  const renderPasswordToggle = (
+    id: string,
+    visible: boolean,
+    onToggle: () => void,
+    labelShown: string,
+    labelHidden: string,
+  ) => (
     <button
       type="button"
-      onClick={() => setShowPassword((visible) => !visible)}
-      className="text-[#004B47]/60 hover:text-[#004B47] p-1.5 rounded-lg transition-colors cursor-pointer"
-      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-      aria-pressed={showPassword}
+      onClick={onToggle}
+      className="text-[#004B47]/60 hover:text-[#004B47] dark:text-[#A1A1AA] dark:hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer"
+      aria-label={visible ? labelShown : labelHidden}
+      aria-pressed={visible}
       aria-controls={id}
     >
-      {showPassword ? (
+      {visible ? (
         <EyeOff className="w-4 h-4" aria-hidden="true" />
       ) : (
         <Eye className="w-4 h-4" aria-hidden="true" />
@@ -335,22 +363,54 @@ function AuthContent() {
 
       {/* Right Column: Soft Mint Canvas (only this pane scrolls if needed) */}
       <main className="lg:col-span-7 h-full overflow-y-auto px-6 sm:px-10 lg:px-14 py-6 sm:py-8 flex flex-col justify-between">
-        {/* Mobile Brand + Back Row */}
+        {/* Mobile Brand + Theme + Back Row */}
         <div className="flex lg:hidden items-center justify-between gap-3 pb-4 shrink-0">
           <Link href="/" className="inline-flex items-center gap-2 text-[#004B47]">
             <span className="relative w-7 h-7 flex items-center justify-center">
-              <span aria-hidden="true" className="absolute inset-0 rounded-[8px] border border-[#004B47]/35" />
+              <span aria-hidden="true" className="absolute inset-0 rounded-[8px] border border-[#004B47]/35 dark:border-white/25" />
               <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#0FA8A3]" />
             </span>
             <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
           </Link>
-          <Link
-            href="/"
-            className="h-9 px-3.5 rounded-full bg-white/80 border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+              className="h-9 w-9 rounded-full bg-white/80 border border-[#004B47]/15 text-[#0A3D3A] inline-flex items-center justify-center cursor-pointer"
+            >
+              {darkMode ? <Sun className="w-3.5 h-3.5 text-[#2DD4BF]" /> : <Moon className="w-3.5 h-3.5" />}
+            </button>
+            <Link
+              href="/"
+              className="h-9 px-3.5 rounded-full bg-white/80 border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Beranda</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Desktop Theme Toggle Row */}
+        <div className="hidden lg:flex items-center justify-end shrink-0">
+          <button
+            type="button"
+            onClick={toggleDarkMode}
+            aria-label={darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+            className="h-9 px-3.5 rounded-full bg-white/80 border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-white transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Beranda</span>
-          </Link>
+            {darkMode ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-[#2DD4BF]" aria-hidden="true" />
+                <span>Mode Terang</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Mode Malam</span>
+              </>
+            )}
+          </button>
         </div>
 
         {/* Auth Form Container (tanpa card putih & tanpa border) */}
@@ -368,7 +428,7 @@ function AuthContent() {
               onClick={() => switchTab('login')}
               className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                 tab === 'login'
-                  ? 'bg-[#004B47] text-white'
+                  ? 'bg-[#004B47] text-white dark:bg-[#2DD4BF] dark:text-[#0E1013]'
                   : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
               }`}
             >
@@ -381,7 +441,7 @@ function AuthContent() {
               onClick={() => switchTab('register')}
               className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                 tab === 'register'
-                  ? 'bg-[#004B47] text-white'
+                  ? 'bg-[#004B47] text-white dark:bg-[#2DD4BF] dark:text-[#0E1013]'
                   : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
               }`}
             >
@@ -429,7 +489,13 @@ function AuthContent() {
                 autoComplete="current-password"
                 disabled={isLoading}
                 icon={<Lock className="w-4 h-4" aria-hidden="true" />}
-                trailing={passwordToggle(fieldIds.loginPassword)}
+                trailing={renderPasswordToggle(
+                  fieldIds.loginPassword,
+                  showPassword,
+                  () => setShowPassword((visible) => !visible),
+                  'Sembunyikan kata sandi',
+                  'Tampilkan kata sandi',
+                )}
               />
 
               <div className="pt-2">
@@ -482,7 +548,13 @@ function AuthContent() {
                 autoComplete="new-password"
                 disabled={isLoading}
                 icon={<Lock className="w-4 h-4" aria-hidden="true" />}
-                trailing={passwordToggle(fieldIds.registerPassword)}
+                trailing={renderPasswordToggle(
+                  fieldIds.registerPassword,
+                  showPassword,
+                  () => setShowPassword((visible) => !visible),
+                  'Sembunyikan kata sandi',
+                  'Tampilkan kata sandi',
+                )}
               />
               <TextField
                 id={fieldIds.registerConfirm}
@@ -494,26 +566,13 @@ function AuthContent() {
                 autoComplete="new-password"
                 disabled={isLoading}
                 icon={<Lock className="w-4 h-4" aria-hidden="true" />}
-                trailing={
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((visible) => !visible)}
-                    className="text-[#004B47]/60 hover:text-[#004B47] p-1.5 rounded-lg transition-colors cursor-pointer"
-                    aria-label={
-                      showConfirmPassword
-                        ? 'Sembunyikan konfirmasi kata sandi'
-                        : 'Tampilkan konfirmasi kata sandi'
-                    }
-                    aria-pressed={showConfirmPassword}
-                    aria-controls={fieldIds.registerConfirm}
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="w-4 h-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="w-4 h-4" aria-hidden="true" />
-                    )}
-                  </button>
-                }
+                trailing={renderPasswordToggle(
+                  fieldIds.registerConfirm,
+                  showConfirmPassword,
+                  () => setShowConfirmPassword((visible) => !visible),
+                  'Sembunyikan konfirmasi kata sandi',
+                  'Tampilkan konfirmasi kata sandi',
+                )}
               />
 
               <div className="pt-2">
@@ -580,7 +639,7 @@ function toMessage(error: unknown, fallback: string): string {
 
 export default function AuthPage() {
   return (
-    <div className="h-screen h-dvh w-full overflow-hidden bg-[#E8F3F1] text-[#0A3D3A] selection:bg-[#004B47] selection:text-white">
+    <div className="workspace-shell h-screen h-dvh w-full overflow-hidden bg-[#E8F3F1] text-[#0A3D3A] selection:bg-[#004B47] selection:text-white transition-colors duration-300">
       <React.Suspense
         fallback={
           <div className="w-full min-h-screen flex items-center justify-center text-xs font-mono uppercase tracking-wider text-[#0A3D3A]/70 gap-2 bg-[#E8F3F1]">

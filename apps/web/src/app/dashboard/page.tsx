@@ -21,7 +21,12 @@ import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { DEMO_PRESETS } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
-import { INPUT_RANGES, NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
+import {
+  clampNumber,
+  INPUT_RANGES,
+  NON_DIAGNOSTIC_DISCLAIMER,
+  RISK_LEVEL_META,
+} from '@/lib/constants';
 import { mockAnalyze, mockSimulate } from '@/lib/mockApi';
 import { remoteStorage } from '@/lib/storage';
 import type {
@@ -30,33 +35,6 @@ import type {
   SimulateResponse,
   StoredScan,
 } from '@/lib/types';
-
-const RISK_STYLES: Record<string, { label: string; badge: string; stroke: string }> = {
-  Low: {
-    label: 'Rendah · Stabil',
-    badge: 'bg-[#0FA8A3]/20 text-[#DDEEEC] border-[#0FA8A3]/50',
-    stroke: '#0FA8A3',
-  },
-  Moderate: {
-    label: 'Sedang · Adaptif',
-    badge: 'bg-amber-400/20 text-amber-100 border-amber-300/40',
-    stroke: '#F59E0B',
-  },
-  High: {
-    label: 'Tinggi · Waspada',
-    badge: 'bg-orange-400/20 text-orange-100 border-orange-300/40',
-    stroke: '#F97316',
-  },
-  Severe: {
-    label: 'Perlu Perhatian',
-    badge: 'bg-[#FF5A52]/25 text-white border-[#FF5A52]/60',
-    stroke: '#FF5A52',
-  },
-};
-
-function clampVal(val: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, val));
-}
 
 /** 4-Axis SVG Autonomic Radar Visualizer (live morphing with What-If Simulator) */
 function AutonomicRadarSvg({
@@ -71,10 +49,10 @@ function AutonomicRadarSvg({
   const maxR = 72;
 
   const toPoints = (r: AutonomicRadar) => {
-    const top = `${cx},${cy - (clampVal(r.vagal_tone, 5, 100) / 100) * maxR}`;
-    const right = `${cx + (clampVal(r.autonomic_balance, 5, 100) / 100) * maxR},${cy}`;
-    const bottom = `${cx},${cy + (clampVal(r.cardiac_calm, 5, 100) / 100) * maxR}`;
-    const left = `${cx - (clampVal(r.recovery_readiness, 5, 100) / 100) * maxR},${cy}`;
+    const top = `${cx},${cy - (clampNumber(r.vagal_tone, 5, 100) / 100) * maxR}`;
+    const right = `${cx + (clampNumber(r.autonomic_balance, 5, 100) / 100) * maxR},${cy}`;
+    const bottom = `${cx},${cy + (clampNumber(r.cardiac_calm, 5, 100) / 100) * maxR}`;
+    const left = `${cx - (clampNumber(r.recovery_readiness, 5, 100) / 100) * maxR},${cy}`;
     return `${top} ${right} ${bottom} ${left}`;
   };
 
@@ -156,7 +134,7 @@ function TrendAreaChart({ scans }: { scans: StoredScan[] }) {
   const coords = ordered.map((s, idx) => {
     const x =
       ordered.length === 1 ? w / 2 : padX + (idx / (ordered.length - 1)) * innerW;
-    const y = padY + innerH - (clampVal(s.result.stress_score, 0, 100) / 100) * innerH;
+    const y = padY + innerH - (clampNumber(s.result.stress_score, 0, 100) / 100) * innerH;
     return { x, y, scan: s };
   });
 
@@ -236,11 +214,14 @@ function DashboardContent() {
   const [scans, setScans] = useState<StoredScan[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingDemo, setLoadingDemo] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [simInput, setSimInput] = useState<ScanMetricsInput | null>(null);
   const [simResult, setSimResult] = useState<SimulateResponse | null>(null);
 
   const refreshScans = useCallback(async () => {
+    setErrorMsg(null);
     const list = await remoteStorage.listScans(14);
     setScans(list);
     setSelectedIndex(0);
@@ -261,6 +242,9 @@ function DashboardContent() {
         if (list[0]) {
           setSimInput({ ...list[0].input });
         }
+      })
+      .catch(() => {
+        if (active) setErrorMsg('Gagal memuat riwayat pemindaian. Silakan coba lagi.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -297,10 +281,19 @@ function DashboardContent() {
   }, [activeScan, simInput]);
 
   const handleLoadDemoData = async () => {
-    const preset = DEMO_PRESETS[0];
-    const result = mockAnalyze(preset.data);
-    await remoteStorage.saveScan('demo', preset.data, result);
-    await refreshScans();
+    if (loadingDemo) return;
+    setErrorMsg(null);
+    setLoadingDemo(true);
+    try {
+      const preset = DEMO_PRESETS[0];
+      const result = mockAnalyze(preset.data);
+      await remoteStorage.saveScan('demo', preset.data, result);
+      await refreshScans();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal memuat contoh data demo.');
+    } finally {
+      setLoadingDemo(false);
+    }
   };
 
   const handleSelectScan = (idx: number) => {
@@ -321,22 +314,22 @@ function DashboardContent() {
     if (type === 'sleep') {
       setSimInput({
         ...activeScan.input,
-        sleep_hours: clampVal(activeScan.input.sleep_hours + 2, INPUT_RANGES.sleep_hours.min, INPUT_RANGES.sleep_hours.max),
+        sleep_hours: clampNumber(activeScan.input.sleep_hours + 2, INPUT_RANGES.sleep_hours.min, INPUT_RANGES.sleep_hours.max),
         caffeine_cups: 0,
-        rmssd_ms: clampVal(activeScan.input.rmssd_ms + 14, INPUT_RANGES.rmssd_ms.min, INPUT_RANGES.rmssd_ms.max),
+        rmssd_ms: clampNumber(activeScan.input.rmssd_ms + 14, INPUT_RANGES.rmssd_ms.min, INPUT_RANGES.rmssd_ms.max),
       });
       return;
     }
     setSimInput({
       ...activeScan.input,
-      rmssd_ms: clampVal(activeScan.input.rmssd_ms + 18, INPUT_RANGES.rmssd_ms.min, INPUT_RANGES.rmssd_ms.max),
-      heart_rate_bpm: clampVal(activeScan.input.heart_rate_bpm - 10, INPUT_RANGES.heart_rate_bpm.min, INPUT_RANGES.heart_rate_bpm.max),
+      rmssd_ms: clampNumber(activeScan.input.rmssd_ms + 18, INPUT_RANGES.rmssd_ms.min, INPUT_RANGES.rmssd_ms.max),
+      heart_rate_bpm: clampNumber(activeScan.input.heart_rate_bpm - 10, INPUT_RANGES.heart_rate_bpm.min, INPUT_RANGES.heart_rate_bpm.max),
     });
   };
 
   const riskMeta = activeScan
-    ? RISK_STYLES[activeScan.result.risk_level] || RISK_STYLES.Moderate
-    : RISK_STYLES.Low;
+    ? RISK_LEVEL_META[activeScan.result.risk_level] || RISK_LEVEL_META.Moderate
+    : RISK_LEVEL_META.Low;
 
   const gaugeRadius = 52;
   const gaugeCirc = 2 * Math.PI * gaugeRadius;
@@ -376,6 +369,22 @@ function DashboardContent() {
         </div>
       }
     >
+      {errorMsg && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-[#FF5A52]/10 border border-[#FF5A52]/30 flex items-center justify-between gap-3 text-xs text-[#991B1B]"
+        >
+          <span className="font-medium">{errorMsg}</span>
+          <button
+            type="button"
+            onClick={() => void refreshScans()}
+            className="text-xs font-semibold underline shrink-0 cursor-pointer"
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="space-y-6">
           <div className="h-72 rounded-3xl bg-[#004B47]/10 animate-pulse" />
@@ -415,11 +424,12 @@ function DashboardContent() {
               </Link>
               <button
                 type="button"
+                disabled={loadingDemo}
                 onClick={() => void handleLoadDemoData()}
-                className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] active:scale-[0.98] transition-all cursor-pointer"
+                className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-50 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
-                <span>Muat Contoh Data Demo</span>
+                <span>{loadingDemo ? 'Memuat...' : 'Muat Contoh Data Demo'}</span>
               </button>
             </div>
           </div>
@@ -458,7 +468,7 @@ function DashboardContent() {
                     Autonomic Stress Score
                   </span>
                   <span
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold border ${riskMeta.badge}`}
+                    className={`px-3 py-1 rounded-full text-[11px] font-semibold border ${riskMeta.darkHeroBadge}`}
                   >
                     {riskMeta.label}
                   </span>
@@ -496,7 +506,7 @@ function DashboardContent() {
                         strokeDasharray={gaugeCirc}
                         strokeDashoffset={
                           gaugeCirc *
-                          (1 - clampVal(activeScan.result.stress_score, 0, 100) / 100)
+                          (1 - clampNumber(activeScan.result.stress_score, 0, 100) / 100)
                         }
                         className="transition-all duration-700 ease-out"
                       />
@@ -770,7 +780,7 @@ function DashboardContent() {
                         p
                           ? {
                               ...p,
-                              sleep_hours: clampVal(
+                              sleep_hours: clampNumber(
                                 Number(e.target.value),
                                 INPUT_RANGES.sleep_hours.min,
                                 INPUT_RANGES.sleep_hours.max,
@@ -802,7 +812,7 @@ function DashboardContent() {
                         p
                           ? {
                               ...p,
-                              caffeine_cups: clampVal(
+                              caffeine_cups: clampNumber(
                                 Number(e.target.value),
                                 INPUT_RANGES.caffeine_cups.min,
                                 INPUT_RANGES.caffeine_cups.max,
@@ -834,7 +844,7 @@ function DashboardContent() {
                         p
                           ? {
                               ...p,
-                              rmssd_ms: clampVal(
+                              rmssd_ms: clampNumber(
                                 Number(e.target.value),
                                 INPUT_RANGES.rmssd_ms.min,
                                 INPUT_RANGES.rmssd_ms.max,
@@ -866,7 +876,7 @@ function DashboardContent() {
                         p
                           ? {
                               ...p,
-                              heart_rate_bpm: clampVal(
+                              heart_rate_bpm: clampNumber(
                                 Number(e.target.value),
                                 INPUT_RANGES.heart_rate_bpm.min,
                                 INPUT_RANGES.heart_rate_bpm.max,

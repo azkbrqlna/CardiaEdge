@@ -18,13 +18,14 @@ import {
 } from 'lucide-react';
 import { Eyebrow, HairlineRule } from '@/components/landing/PolpharmaMotifs';
 import { ACTIVITY_CONTEXTS, INPUT_RANGES } from '@/lib/constants';
+import { syncDarkTheme } from '@/lib/theme';
 import type {
   ActivityContext,
   AgeGroup,
   ExerciseFrequency,
   PrimaryGoal,
 } from '@/lib/types';
-import { clearSessionCache, useSession } from '@/lib/useSession';
+import { useRequireAuth } from '@/lib/useSession';
 
 const AGE_GROUPS: readonly { value: AgeGroup; label: string; baselineHrv: string; bpmRange: string }[] = [
   { value: '18-24', label: '18 – 24 tahun', baselineHrv: '45–75 ms', bpmRange: '60–82 BPM' },
@@ -51,7 +52,7 @@ const TOTAL_STEPS = 6;
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { status, user } = useSession();
+  const { status, user, refresh } = useRequireAuth();
 
   const [step, setStep] = useState(0);
   const [ageGroup, setAgeGroup] = useState<AgeGroup>('18-24');
@@ -65,12 +66,11 @@ export default function OnboardingPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === 'loading') return;
-    if (status !== 'authenticated' || !user) {
-      router.replace('/auth');
-      return;
-    }
-    if (user.onboarding_completed) {
+    syncDarkTheme();
+  }, []);
+
+  useEffect(() => {
+    if (status === 'authenticated' && user?.onboarding_completed) {
       router.replace('/dashboard');
     }
   }, [status, user, router]);
@@ -95,7 +95,7 @@ export default function OnboardingPage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err?.error?.message || 'Gagal menyimpan profil kalibrasi.');
       }
-      clearSessionCache();
+      await refresh();
       router.replace('/dashboard');
       router.refresh();
     } catch (err) {
@@ -106,7 +106,7 @@ export default function OnboardingPage() {
 
   if (status === 'loading' || status !== 'authenticated' || !user || user.onboarding_completed) {
     return (
-      <div className="h-screen h-dvh w-full flex items-center justify-center bg-[#E8F3F1] text-[#0A3D3A] gap-2 text-xs font-mono">
+      <div className="workspace-shell h-screen h-dvh w-full flex items-center justify-center bg-[#E8F3F1] text-[#0A3D3A] gap-2 text-xs font-mono">
         <Loader2 className="w-4 h-4 animate-spin text-[#0FA8A3]" />
         <span>Memuat kalibrasi profil...</span>
       </div>
@@ -121,7 +121,7 @@ export default function OnboardingPage() {
   const sleepCirc = 2 * Math.PI * sleepRadius;
 
   return (
-    <div className="h-screen h-dvh w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#E8F3F1] text-[#0A3D3A]">
+    <div className="workspace-shell h-screen h-dvh w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#E8F3F1] text-[#0A3D3A] transition-colors duration-300">
       {/* Left Column: Dynamic Animated Visual Stage (fixed, no scroll) */}
       <aside className="hidden lg:flex lg:col-span-5 relative bg-[#004B47] text-white p-10 lg:p-12 flex-col justify-between overflow-hidden h-full">
         <div aria-hidden="true" className="absolute inset-0">

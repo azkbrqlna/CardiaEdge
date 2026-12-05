@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  AlertCircle,
   CalendarCheck,
   Camera,
   CheckCircle2,
@@ -17,7 +18,6 @@ import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { DEMO_PRESETS } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
-import { NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
 import { formatIndonesianDate, getLocalDateString } from '@/lib/date';
 import { mockAnalyze, mockGeneratePlan } from '@/lib/mockApi';
 import { remoteStorage } from '@/lib/storage';
@@ -30,6 +30,8 @@ function RecoveryContent() {
   const [logs, setLogs] = useState<DailyLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [savingCheckIn, setSavingCheckIn] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Daily check-in form state
   const [todayStr, setTodayStr] = useState('');
@@ -59,6 +61,9 @@ function RecoveryContent() {
           if (todayLog.notes) setNotes(todayLog.notes);
         }
       })
+      .catch(() => {
+        if (active) setErrorMsg('Gagal memuat data pemulihan. Silakan muat ulang halaman.');
+      })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -69,8 +74,9 @@ function RecoveryContent() {
 
   const handleGeneratePlan = async (scanToUse?: StoredScan) => {
     const targetScan = scanToUse ?? latestScan;
-    if (!targetScan) return;
+    if (!targetScan || generating) return;
 
+    setErrorMsg(null);
     setGenerating(true);
     try {
       let res;
@@ -81,47 +87,79 @@ function RecoveryContent() {
       }
       const saved = await remoteStorage.savePlan(targetScan.id, res);
       setPlan(saved);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal menyusun protokol pemulihan.');
     } finally {
       setGenerating(false);
     }
   };
 
   const handleCreateDemoAndPlan = async () => {
-    const preset = DEMO_PRESETS[1];
-    const analysis = mockAnalyze(preset.data);
-    const savedScan = await remoteStorage.saveScan('demo', preset.data, analysis);
-    setLatestScan(savedScan);
-    await handleGeneratePlan(savedScan);
+    if (generating) return;
+    setErrorMsg(null);
+    setGenerating(true);
+    try {
+      const preset = DEMO_PRESETS[1];
+      const analysis = mockAnalyze(preset.data);
+      const savedScan = await remoteStorage.saveScan('demo', preset.data, analysis);
+      setLatestScan(savedScan);
+      let res;
+      try {
+        res = await apiClient.generatePlan(savedScan.input, savedScan.result);
+      } catch {
+        res = mockGeneratePlan(savedScan.result.profile_name);
+      }
+      const saved = await remoteStorage.savePlan(savedScan.id, res);
+      setPlan(saved);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal membuat protokol demo.');
+    } finally {
+      setGenerating(false);
+    }
   };
 
   const handleToggleDay = async (dayId: string, done: boolean) => {
-    const updated = await remoteStorage.setMissionCompleted(dayId, done);
-    if (!updated) return;
-    setPlan((prev) =>
-      prev
-        ? {
-            ...prev,
-            days: prev.days.map((d) => (d.id === dayId ? updated : d)),
-          }
-        : prev,
-    );
+    setErrorMsg(null);
+    try {
+      const updated = await remoteStorage.setMissionCompleted(dayId, done);
+      if (!updated) return;
+      setPlan((prev) =>
+        prev
+          ? {
+              ...prev,
+              days: prev.days.map((d) => (d.id === dayId ? updated : d)),
+            }
+          : prev,
+      );
+    } catch {
+      setErrorMsg('Gagal memperbarui status misi harian.');
+    }
   };
 
   const handleSaveCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    const dateToSave = todayStr || getLocalDateString();
-    await remoteStorage.upsertLog({
-      log_date: dateToSave,
-      morning_bpm: latestScan?.input.heart_rate_bpm ?? null,
-      morning_rmssd: latestScan?.input.rmssd_ms ?? null,
-      mood_score: moodScore,
-      sleep_hours: sleepHours,
-      notes: notes.trim() || null,
-    });
-    const updatedLogs = await remoteStorage.listLogs();
-    setLogs(updatedLogs);
-    setCheckInSaved(true);
-    window.setTimeout(() => setCheckInSaved(false), 3000);
+    if (savingCheckIn) return;
+    setErrorMsg(null);
+    setSavingCheckIn(true);
+    try {
+      const dateToSave = todayStr || getLocalDateString();
+      await remoteStorage.upsertLog({
+        log_date: dateToSave,
+        morning_bpm: latestScan?.input.heart_rate_bpm ?? null,
+        morning_rmssd: latestScan?.input.rmssd_ms ?? null,
+        mood_score: moodScore,
+        sleep_hours: sleepHours,
+        notes: notes.trim() || null,
+      });
+      const updatedLogs = await remoteStorage.listLogs();
+      setLogs(updatedLogs);
+      setCheckInSaved(true);
+      window.setTimeout(() => setCheckInSaved(false), 3000);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal menyimpan check-in harian.');
+    } finally {
+      setSavingCheckIn(false);
+    }
   };
 
   const streak = todayStr
@@ -155,6 +193,25 @@ function RecoveryContent() {
         </Link>
       }
     >
+      {errorMsg && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-[#FF5A52]/10 border border-[#FF5A52]/30 flex items-center justify-between gap-3 text-xs text-[#991B1B]"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-[#FF5A52] shrink-0" aria-hidden="true" />
+            <span className="font-medium">{errorMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorMsg(null)}
+            className="text-xs font-semibold underline shrink-0 cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="h-64 rounded-3xl bg-white/70 border border-[#004B47]/10 animate-pulse" />
       ) : !latestScan ? (
@@ -177,11 +234,12 @@ function RecoveryContent() {
             </Link>
             <button
               type="button"
+              disabled={generating}
               onClick={() => void handleCreateDemoAndPlan()}
-              className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] cursor-pointer"
+              className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-50 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>Buat Protokol Demo</span>
+              <span>{generating ? 'Menyusun...' : 'Buat Protokol Demo'}</span>
             </button>
           </div>
         </div>
@@ -252,12 +310,6 @@ function RecoveryContent() {
                     <Wind className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
                     <span>Praktikkan di Studio Napas</span>
                   </Link>
-                  <div className="pt-3 border-t border-white/15 flex items-start gap-2.5 text-xs text-[#DDEEEC]/75">
-                    <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>
-                      <strong>Disclaimer:</strong> {NON_DIAGNOSTIC_DISCLAIMER}
-                    </span>
-                  </div>
                 </section>
 
                 {/* Open-Canvas 7-Day Checklist (tanpa card putih) */}
@@ -321,8 +373,8 @@ function RecoveryContent() {
                   <div className="flex items-start gap-2.5 text-xs text-[#0A3D3A]/70">
                     <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      <strong>Disclaimer:</strong> {NON_DIAGNOSTIC_DISCLAIMER} Protokol ini disusun
-                      untuk panduan relaksasi &amp; kebugaran harian, bukan terapi atau resep medis.
+                      Protokol ini disusun untuk panduan relaksasi &amp; kebugaran harian, bukan
+                      terapi atau resep medis.
                     </span>
                   </div>
                 </section>
@@ -477,9 +529,10 @@ function RecoveryContent() {
 
               <button
                 type="submit"
-                className="w-full h-11 rounded-full bg-[#004B47] text-white text-sm font-medium hover:bg-[#063936] transition-colors cursor-pointer"
+                disabled={savingCheckIn}
+                className="w-full h-11 rounded-full bg-[#004B47] text-white text-sm font-medium hover:bg-[#063936] disabled:opacity-50 transition-colors cursor-pointer"
               >
-                Simpan Check-In Hari Ini
+                {savingCheckIn ? 'Menyimpan...' : 'Simpan Check-In Hari Ini'}
               </button>
 
               {checkInSaved && (

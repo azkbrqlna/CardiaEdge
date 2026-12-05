@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Menu, Moon, Sun, X } from 'lucide-react';
-import { STORAGE_KEYS } from '@/lib/constants';
+import { applyDarkTheme, syncDarkTheme } from '@/lib/theme';
 import { useSession } from '@/lib/useSession';
 
 const SECTION_LINKS = [
@@ -25,32 +25,14 @@ export function LandingNavbar() {
 
   useEffect(() => {
     Promise.resolve().then(() => {
-      try {
-        const saved = window.localStorage.getItem(STORAGE_KEYS.theme);
-        if (saved === 'dark') {
-          document.documentElement.classList.add('dark');
-          setDarkMode(true);
-        } else if (saved === 'light') {
-          document.documentElement.classList.remove('dark');
-          setDarkMode(false);
-        } else {
-          setDarkMode(document.documentElement.classList.contains('dark'));
-        }
-      } catch {
-        // Abaikan
-      }
+      setDarkMode(syncDarkTheme());
     });
   }, []);
 
   const toggleDarkMode = () => {
     const next = !darkMode;
     setDarkMode(next);
-    document.documentElement.classList.toggle('dark', next);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.theme, next ? 'dark' : 'light');
-    } catch {
-      // Abaikan
-    }
+    applyDarkTheme(next);
   };
 
   useEffect(() => {

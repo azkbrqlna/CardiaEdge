@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { HeartPulse, Menu, Moon, Sun, X } from 'lucide-react';
-import { STORAGE_KEYS } from '@/lib/constants';
+import { applyDarkTheme, readDarkTheme } from '@/lib/theme';
 
 const NAV_LINKS = [
   { href: '/scan', label: 'PulseCam Scan' },
@@ -17,13 +17,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const toggleTheme = () => {
-    const nextDark = !document.documentElement.classList.contains('dark');
-    document.documentElement.classList.toggle('dark', nextDark);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.theme, nextDark ? 'dark' : 'light');
-    } catch {
-      // abaikan
-    }
+    applyDarkTheme(!readDarkTheme());
   };
 
   return (
