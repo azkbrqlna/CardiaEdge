@@ -2,11 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ArrowRight, Camera, Cpu, ShieldCheck, Sliders, Sparkles } from 'lucide-react';
+import { Activity, ArrowRight, Camera, Cpu, Sliders, Sparkles } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
-import { NON_DIAGNOSTIC_DISCLAIMER } from '@/lib/constants';
 import { computePowerSpectrum } from '@/lib/rppg/hrvMetrics';
 import { extractBvpSignal, type RgbSample } from '@/lib/rppg/posSignal';
 import { remoteStorage } from '@/lib/storage';
@@ -368,10 +367,6 @@ function InsightsContent() {
                 </div>
               )}
 
-              <div className="flex items-start gap-2.5 text-xs text-[#0A3D3A]/70">
-                <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{NON_DIAGNOSTIC_DISCLAIMER}</span>
-              </div>
             </section>
           </div>
         </div>

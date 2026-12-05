@@ -9,7 +9,6 @@ import {
   Camera,
   Printer,
   RotateCcw,
-  ShieldCheck,
   Sliders,
   Sparkles,
   TrendingDown,
@@ -24,7 +23,6 @@ import { apiClient } from '@/lib/api';
 import {
   clampNumber,
   INPUT_RANGES,
-  NON_DIAGNOSTIC_DISCLAIMER,
   RISK_LEVEL_META,
 } from '@/lib/constants';
 import { mockAnalyze, mockSimulate } from '@/lib/mockApi';
@@ -562,15 +560,6 @@ function DashboardContent() {
               </div>
             </div>
           </section>
-
-          {/* Non-Diagnostic Medical Disclaimer (borderless subtle bar) */}
-          <div className="flex items-start gap-2.5 text-xs text-[#0A3D3A]/70">
-            <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="leading-relaxed">
-              <strong className="text-[#0A3D3A]">Disclaimer Non-Medis:</strong>{' '}
-              {activeScan.result.disclaimer || NON_DIAGNOSTIC_DISCLAIMER}
-            </p>
-          </div>
 
           {/* 2. OPEN-CANVAS 6-METRIC HAIRLINE TELEMETRY STRIP (tanpa kotak putih) */}
           <section

@@ -25,7 +25,6 @@ import { apiClient } from '@/lib/api';
 import {
   ACTIVITY_CONTEXTS,
   INPUT_RANGES,
-  NON_DIAGNOSTIC_DISCLAIMER,
   RISK_LEVEL_META,
   STORAGE_KEYS,
 } from '@/lib/constants';
@@ -857,11 +856,6 @@ function ScanContent() {
               </div>
             </div>
           )}
-
-          <div className="p-3.5 rounded-2xl bg-[#F4F8F7] border border-[#004B47]/12 flex items-start gap-2.5 text-xs text-[#0A3D3A]/75">
-            <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{savedScan.result.disclaimer || NON_DIAGNOSTIC_DISCLAIMER}</span>
-          </div>
 
           <div className="flex flex-wrap gap-3">
             <Link

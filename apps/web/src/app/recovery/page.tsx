@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Circle,
   Flame,
-  ShieldCheck,
   Sparkles,
   Wind,
 } from 'lucide-react';
@@ -369,13 +368,6 @@ function RecoveryContent() {
                         </div>
                       </button>
                     ))}
-                  </div>
-                  <div className="flex items-start gap-2.5 text-xs text-[#0A3D3A]/70">
-                    <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>
-                      Protokol ini disusun untuk panduan relaksasi &amp; kebugaran harian, bukan
-                      terapi atau resep medis.
-                    </span>
                   </div>
                 </section>
               </>
