@@ -218,7 +218,7 @@ export function PolpharmaDataSections() {
       </section>
 
       {/* 9. Sticky Lifecycle ("Alur Pemindaian") */}
-      <section data-nav-theme="light" className="bg-white text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
+      <section id="alur" data-nav-theme="light" className="bg-white text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
         <div className="max-w-[1680px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
             <Eyebrow>Alur Pemindaian</Eyebrow>
@@ -251,7 +251,7 @@ export function PolpharmaDataSections() {
       </section>
 
       {/* 10. Data Table Section ("Profil Otonom") */}
-      <section data-nav-theme="light" className="bg-[#DDEEEC] text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
+      <section id="profil-otonom" data-nav-theme="light" className="bg-[#DDEEEC] text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
         <div className="max-w-[1680px] mx-auto space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-4">
@@ -263,7 +263,7 @@ export function PolpharmaDataSections() {
                 Klasifikasi Kondisi Saraf Otonom
               </h2>
             </div>
-            <MoreCircleBadge href="/scan" label="Uji dengan scan / demo" />
+            <MoreCircleBadge href="/scan" label="Mulai scan 20 detik" />
           </div>
 
           <div className="overflow-x-auto">
@@ -329,9 +329,8 @@ export function PolpharmaDataSections() {
           onPointerMove={onPointerMove}
           onPointerUp={stopDrag}
           onPointerLeave={stopDrag}
-          className={`flex gap-6 pl-5 sm:pl-10 pr-24 overflow-x-auto select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
+          className={`flex gap-6 pl-5 sm:pl-10 pr-24 overflow-x-auto select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
         >
           {MODULE_CARDS.map((card) => {
             const isDark = card.variant === 'dark';
@@ -359,10 +358,11 @@ export function PolpharmaDataSections() {
                 <div className="flex items-end justify-between gap-4">
                   <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border border-current/20">
                     <Image
-                      src="/hero/pb-glass-spheres.jpg"
+                      src="/hero/calm-privacy.jpg"
                       alt=""
                       fill
-                      sizes="96px"
+                      quality={95}
+                      sizes="320px"
                       className="object-cover pointer-events-none"
                     />
                   </div>
@@ -375,7 +375,7 @@ export function PolpharmaDataSections() {
       </section>
 
       {/* 11.5 Audit Ilmiah & Referensi Terverifikasi */}
-      <section data-nav-theme="light" className="bg-[#E8F3F1] text-[#0A3D3A] py-24 sm:py-32 px-5 sm:px-10">
+      <section id="audit-ilmiah" data-nav-theme="light" className="bg-[#E8F3F1] text-[#0A3D3A] py-24 sm:py-32 px-5 sm:px-10">
         <div className="max-w-[1680px] mx-auto space-y-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-4 max-w-2xl">
@@ -449,7 +449,7 @@ export function PolpharmaDataSections() {
             Ukur ritme nadimu dalam 20 detik.
           </h2>
           <p className="font-sans text-base sm:text-lg text-white/80 max-w-xl mx-auto leading-[1.55]">
-            Tersedia langsung dalam Mode Tamu tanpa registrasi, atau masuk untuk menyimpan riwayat tren HRV.
+            Masuk atau daftar akun gratis untuk memindai detak jantung dan menyimpan riwayat tren HRV secara aman.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
@@ -474,9 +474,10 @@ export function PolpharmaDataSections() {
         <div className="relative h-44 sm:h-60 overflow-hidden">
           <div ref={footerPhotoRef} className="absolute inset-0 will-change-transform">
             <Image
-              src="/hero/pb-biotech-lab.jpg"
+              src="/hero/autonomic-recovery.jpg"
               alt=""
               fill
+              quality={95}
               sizes="100vw"
               className="object-cover object-center"
             />
@@ -502,34 +503,68 @@ export function PolpharmaDataSections() {
                 EKG klinis atau diagnosis dokter.
               </p>
               {PHOTO_CREDITS.length > 0 && (
-                <p className="font-sans text-xs text-white/65 max-w-md leading-relaxed">
-                  <strong>Atribusi Visual:</strong>{' '}
-                  {PHOTO_CREDITS.map((credit) => `${credit.source} — ${credit.photographer}`).join(' · ')}
+                <p className="font-sans text-xs text-white/60 max-w-md leading-relaxed">
+                  Visual &amp; Ilustrasi Eksklusif oleh Tim CardiaEdge.
                 </p>
               )}
             </div>
 
             <div className="md:col-span-6 grid grid-cols-2 gap-6 font-editorial text-xl">
               <div className="flex flex-col gap-3">
-                <Link href="/scan" className="hover:text-[#DDEEEC] transition-colors">
-                  PulseCam Scan
-                </Link>
-                <Link href="/dashboard" className="hover:text-[#DDEEEC] transition-colors">
-                  Dashboard
-                </Link>
-                <Link href="/recovery" className="hover:text-[#DDEEEC] transition-colors">
-                  Pemulihan
-                </Link>
+                <a
+                  href="#teknologi"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('teknologi')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Teknologi rPPG
+                </a>
+                <a
+                  href="#privasi"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('privasi')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Privasi Lokal
+                </a>
+                <a
+                  href="#alur"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('alur')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Cara Kerja
+                </a>
               </div>
               <div className="flex flex-col gap-3">
-                <Link href="/breathe" className="hover:text-[#DDEEEC] transition-colors">
-                  Studio Napas
-                </Link>
-                <Link href="/settings" className="hover:text-[#DDEEEC] transition-colors">
-                  Pengaturan
-                </Link>
+                <a
+                  href="#profil-otonom"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('profil-otonom')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Profil Otonom
+                </a>
+                <a
+                  href="#audit-ilmiah"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('audit-ilmiah')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Audit Ilmiah
+                </a>
                 <Link href="/auth" className="hover:text-[#DDEEEC] transition-colors">
-                  Masuk / Tamu
+                  Masuk / Daftar
                 </Link>
               </div>
             </div>

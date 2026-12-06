@@ -16,7 +16,7 @@ export function CoralFourDots({ className = '' }: { className?: string }) {
   );
 }
 
-/** Eyebrow label with 8px coral dot */
+/** Eyebrow label */
 export function Eyebrow({
   children,
   light = false,
@@ -25,8 +25,7 @@ export function Eyebrow({
   light?: boolean;
 }) {
   return (
-    <div className="inline-flex items-center gap-2.5">
-      <span className="w-2 h-2 rounded-full bg-[#FF5A52] shrink-0" aria-hidden="true" />
+    <div className="inline-flex items-center">
       <span
         className={`font-sans text-[11px] sm:text-xs font-medium uppercase tracking-[0.1em] ${light ? 'text-white/85' : 'text-[#0A3D3A]'
           }`}

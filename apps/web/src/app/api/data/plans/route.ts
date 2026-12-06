@@ -1,6 +1,6 @@
 import { assertSameOrigin, jsonOk, parseBody, readJson, withApiErrors } from '@/server/http';
 import { createPlanSchema, uuidSchema } from '@/server/schemas/plan';
-import { upsertPlan, getPlanByScanId } from '@/server/repositories/plans';
+import { upsertPlan, getPlanByScanId, getLatestPlanForUser } from '@/server/repositories/plans';
 import { requireUserId } from '@/server/session';
 import { ApiError } from '@/server/errors';
 
@@ -18,7 +18,12 @@ export const GET = withApiErrors(async (request) => {
   const userId = await requireUserId();
 
   const scanId = new URL(request.url).searchParams.get('scan_id');
-  if (!scanId || !uuidSchema.safeParse(scanId).success) {
+  if (!scanId) {
+    const plan = await getLatestPlanForUser(userId);
+    return jsonOk({ plan });
+  }
+
+  if (!uuidSchema.safeParse(scanId).success) {
     throw new ApiError(422, 'VALIDATION_ERROR', 'Parameter scan_id wajib berupa UUID yang valid.');
   }
 

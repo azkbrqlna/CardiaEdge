@@ -5,23 +5,18 @@
 
 ---
 
-## 1. Ringkasan Pengujian Alur (Guest vs User)
+## 1. Ringkasan Alur Pengguna (Wajib Login)
 
-### A. Alur Tamu (Guest Mode)
-1. **Akses Tanpa Akun:** Pengguna membuka `/` atau langsung ke `/scan` tanpa masuk. Mode Guest aktif secara lokal.
-2. **Pemindaian & Penyimpanan Lokal:** 
-   - Pengguna dapat memilih salah satu dari 3 preset **Simulasi Sinyal Demo** (atau menggunakan kamera perangkat).
-   - Data biometrik, hasil analisis otonom, dan rencana pemulihan disimpan di `localStorage` (`cardiaedge:v1:scans`, `cardiaedge:v1:protocol`, `cardiaedge:v1:logs`).
-3. **Dashboard & Pemulihan:** Halaman `/dashboard` dan `/recovery` membaca data dari `guestStorage` secara real-time, menampilkan grafik tren, Stress Score, dan checklist 7 hari tanpa memerlukan koneksi database server.
-
-### B. Alur Pengguna Terdaftar (User Mode)
-1. **Otentikasi Aman:** 
+1. **Akses Publik & Autentikasi Wajib:**
+   - Halaman `/` dan `/auth` dapat diakses publik.
+   - Seluruh halaman aplikasi (`/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`) diproteksi oleh `proxy.ts` (server-side) dan `<RequireAuth>` / `useRequireAuth()` (client-side), sehingga pengunjung yang belum login otomatis diarahkan ke `/auth?next=...&reason=required`.
+2. **Otentikasi Aman:**
    - Pendaftaran (`POST /api/auth/register`) dan Masuk (`POST /api/auth/login`) menggunakan validasi Zod ketat dan hashing `bcryptjs` (cost 12).
-   - Sesi disimpan dalam cookie `ce_session` (`httpOnly`, `sameSite=lax`, aman di produksi).
-2. **Storage Adapter Transparan (`remoteStorage`):**
-   - Saat `useSession()` mendeteksi status `authenticated`, aplikasi secara otomatis beralih ke `remoteStorage` yang berbicara ke Route Handlers `/api/data/*`.
+   - Sesi disimpan dalam cookie `ce_session` (`httpOnly`, `sameSite=lax`, `secure` di produksi HTTPS).
+3. **Storage Adapter ke PostgreSQL (`remoteStorage`):**
+   - Seluruh data pemindaian (`/scan`), dashboard (`/dashboard`), protokol 7 hari (`/recovery`), dan check-in harian disimpan ke PostgreSQL melalui Route Handlers `/api/data/*`.
    - Setiap query SQL di server menggunakan parameter terproteksi (`$1, $2`) dan **selalu** memfilter `user_id` dari sesi server (menjamin isolasi data ketat antar-akun).
-3. **Privasi Total & Penghapusan Data:**
+4. **Privasi Total & Penghapusan Data:**
    - Pengguna dapat menghapus seluruh riwayat scan/log melalui `DELETE /api/data/me/data` atau menghapus akun beserta seluruh data terkait melalui `DELETE /api/data/me` (dengan `ON DELETE CASCADE` di PostgreSQL).
 
 ---
@@ -40,10 +35,25 @@ Sesuai aturan keamanan peramban modern dan rancangan arsitektur §8.4:
 | Modul / Folder | Tanggung Jawab | Status Integrasi |
 | :--- | :--- | :--- |
 | `ml/` & `apps/api/` | A1 — ML HRV (Random Forest, K-Means), FastAPI (`/analyze`, `/simulate`, `/generate-plan`), Gemini + fallback. | ✅ Berjalan stateless; diakses Next.js lewat `/ai/*` (Caddy reverse proxy). |
-| `apps/web/src/lib/rppg/` & UI A2 | A2 — MediaPipe Face Mesh, POS DSP, Live Chart.js PPG, Landing, `/scan`, `/breathe`, `/settings`. | ✅ Berhasil memanggil `api.analyze()` dan menyimpan hasil via `StorageAdapter`. |
-| `apps/web/src/server/` & `/app/api/` | A3 — Skema PostgreSQL, Auth JWT, Repository, Route Handlers Data (`scans`, `plans`, `logs`), Dashboard, Recovery Coach. | ✅ Selesai penuh dan terverifikasi dengan isolasi data. |
+| `apps/web/src/lib/rppg/` & UI A2 | A2 — MediaPipe Face Mesh, POS DSP, Live Chart.js PPG, Landing, `/scan`, `/breathe`, `/settings`. | ✅ Terproteksi wajib login dan menyimpan hasil ke PostgreSQL via `remoteStorage`. |
+| `apps/web/src/server/` & `/app/api/` | A3 — Skema PostgreSQL, Auth JWT, Repository, Route Handlers Data (`scans`, `plans`, `logs`), Dashboard, Recovery Coach. | ✅ Selesai penuh dengan isolasi data. |
 
 ---
 
-## 4. Kesimpulan Checklist Anggota 3 (A3)
-Seluruh checklist pengerjaan Anggota 3 dari Step 0 hingga Step 3 (termasuk verifikasi alur Guest & User serta privasi data) telah **selesai dan terverifikasi penuh** pada repositori monorepo CardiaEdge.
+## 4. Verifikasi Otomatis & Templat Uji Silang BPM Nyata
+
+### 4.1 Verifikasi Unit DSP rPPG (`apps/web/src/lib/rppg/rppg.test.ts`)
+- Sinyal sintetis **60 BPM (1.0 Hz)** dengan drift pencahayaan 0.15 Hz → lulus (galat < 2 BPM).
+- Sinyal sintetis **72 BPM (1.2 Hz)** dengan drift pencahayaan 0.15 Hz → lulus (galat < 2 BPM).
+- Sinyal sintetis **90 BPM (1.5 Hz)** dengan drift pencahayaan 0.15 Hz → lulus (galat < 2 BPM).
+- Kalkulasi **RMSSD & SDNN** pada deret puncak terkontrol → lulus.
+
+### 4.2 Lembar Uji Silang BPM Nyata (Isi saat Uji 3–5 Penguji)
+> *Catatan: Isi kolom berikut hanya dengan data pengukuran nyata terhadap pulse oximeter / smartwatch agar tetap jujur secara ilmiah.*
+
+| Penguji | Kondisi Cahaya | BPM PulseCam (rPPG) | BPM Pembanding (Oximeter/Watch) | Selisih (\|Δ BPM\|) | SQI (%) | Catatan UX |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| P-01 | *(isi saat uji)* | — | — | — | — | — |
+| P-02 | *(isi saat uji)* | — | — | — | — | — |
+| P-03 | *(isi saat uji)* | — | — | — | — | — |
+

@@ -87,18 +87,240 @@ body {
   outline-offset: 2px;
 }
 
+@layer base {
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
+@keyframes editorialReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulseHalo {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.15;
+  }
+}
+
+@keyframes cardiaPulseTrace {
+  0% {
+    stroke-dashoffset: 42;
+  }
+  100% {
+    stroke-dashoffset: -58;
+  }
+}
+
+@keyframes cardiaCheckRing {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.25;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes cardiaCheckDraw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Mode Malam (Obsidian Deep) untuk seluruh halaman Workspace */
+:root.dark .workspace-shell {
+  background-color: #0E1013;
+  color: #F4F4F5;
+}
+
+:root.dark .workspace-shell aside {
+  background-color: #091817;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+:root.dark .workspace-shell header,
+:root.dark .workspace-shell footer {
+  background-color: #13171D;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root.dark .workspace-shell .bg-white,
+:root.dark .workspace-shell .bg-white\/70,
+:root.dark .workspace-shell .bg-white\/80,
+:root.dark .workspace-shell .bg-white\/85 {
+  background-color: #161920;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .workspace-shell .bg-\[\#F4F8F7\],
+:root.dark .workspace-shell .bg-\[\#E8F3F1\],
+:root.dark .workspace-shell .bg-\[\#D5E7E4\],
+:root.dark .workspace-shell .bg-\[\#DDEEEC\],
+:root.dark .workspace-shell .bg-\[\#DDEEEC\]\/45,
+:root.dark .workspace-shell .bg-\[\#DDEEEC\]\/50,
+:root.dark .workspace-shell .bg-\[\#DDEEEC\]\/55,
+:root.dark .workspace-shell .bg-\[\#DDEEEC\]\/60,
+:root.dark .workspace-shell .bg-\[\#DDEEEC\]\/65,
+:root.dark .workspace-shell .bg-\[\#DDEEEC\]\/70,
+:root.dark .workspace-shell .bg-\[\#004B47\]\/\[0\.07\],
+:root.dark .workspace-shell .bg-\[\#004B47\]\/\[0\.08\] {
+  background-color: #1D222B;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root.dark .workspace-shell .text-\[\#0A3D3A\],
+:root.dark .workspace-shell .text-\[\#0A3D3A\]\/85,
+:root.dark .workspace-shell .text-\[\#0A3D3A\]\/80 {
+  color: #F4F4F5;
+}
+
+:root.dark .workspace-shell .text-\[\#0A3D3A\]\/75,
+:root.dark .workspace-shell .text-\[\#0A3D3A\]\/70,
+:root.dark .workspace-shell .text-\[\#0A3D3A\]\/65,
+:root.dark .workspace-shell .text-\[\#0A3D3A\]\/60,
+:root.dark .workspace-shell .text-\[\#0A3D3A\]\/55 {
+  color: #A1A1AA;
+}
+
+:root.dark .workspace-shell .text-\[\#004B47\],
+:root.dark .workspace-shell .text-\[\#004B47\]\/70,
+:root.dark .workspace-shell .text-\[\#004B47\]\/60,
+:root.dark .workspace-shell .text-\[\#004B47\]\/55 {
+  color: #2DD4BF;
+}
+
+:root.dark .workspace-shell .text-\[\#991B1B\] {
+  color: #FCA5A5;
+}
+
+:root.dark .workspace-shell .border-\[\#004B47\]\/10,
+:root.dark .workspace-shell .border-\[\#004B47\]\/12,
+:root.dark .workspace-shell .border-\[\#004B47\]\/15,
+:root.dark .workspace-shell .border-\[\#004B47\]\/20,
+:root.dark .workspace-shell .border-\[\#004B47\]\/25,
+:root.dark .workspace-shell .divide-\[\#004B47\]\/10,
+:root.dark .workspace-shell .divide-\[\#004B47\]\/12 {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .workspace-shell select,
+:root.dark .workspace-shell textarea,
+:root.dark .workspace-shell input[type="text"],
+:root.dark .workspace-shell input[type="email"],
+:root.dark .workspace-shell input[type="password"] {
+  background-color: #1D222B;
+  color: #F4F4F5;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+:root.dark .workspace-shell input::placeholder,
+:root.dark .workspace-shell textarea::placeholder {
+  color: #71717A;
+}
+
+/* Mode Malam (Obsidian Deep) untuk Landing Page */
+:root.dark .landing-shell {
+  background-color: #0E1013;
+  color: #F4F4F5;
+}
+
+:root.dark .landing-shell .bg-white,
+:root.dark .landing-shell .bg-white\/95 {
+  background-color: #13171D;
+  color: #F4F4F5;
+}
+
+:root.dark .landing-shell .bg-\[\#E8F3F1\],
+:root.dark .landing-shell .bg-\[\#DDEEEC\],
+:root.dark .landing-shell .bg-\[\#9AC8C4\],
+:root.dark .landing-shell .bg-\[\#B9C6C3\] {
+  background-color: #0E1013;
+  color: #F4F4F5;
+}
+
+:root.dark .landing-shell .text-\[\#0A3D3A\],
+:root.dark .landing-shell .text-\[\#0A3D3A\]\/85,
+:root.dark .landing-shell .text-\[\#0A3D3A\]\/80,
+:root.dark .landing-shell .text-\[\#004B47\] {
+  color: #F4F4F5;
+}
+
+:root.dark .landing-shell .text-\[\#0A3D3A\]\/75,
+:root.dark .landing-shell .text-\[\#0A3D3A\]\/70,
+:root.dark .landing-shell .text-\[\#0A3D3A\]\/65,
+:root.dark .landing-shell .text-\[\#0A3D3A\]\/60 {
+  color: #A1A1AA;
+}
+
+:root.dark .landing-shell .border-\[\#004B47\]\/10,
+:root.dark .landing-shell .border-\[\#004B47\]\/15,
+:root.dark .landing-shell .border-\[\#004B47\]\/20,
+:root.dark .landing-shell .border-\[\#004B47\]\/25 {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@media print {
+  .workspace-shell aside,
+  .workspace-shell button,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .workspace-shell {
+    background-color: #FFFFFF !important;
+    color: #0A3D3A !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

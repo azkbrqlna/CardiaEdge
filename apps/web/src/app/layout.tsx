@@ -34,7 +34,7 @@ const jetbrainsMono = JetBrains_Mono({
 const THEME_INIT_SCRIPT = `(function(){try{var k='cardiaedge:v1:theme';var t=localStorage.getItem(k);var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark');}}catch(e){}})();`;
 
 export const metadata: Metadata = {
-  title: 'CardiaEdge — PulseCam rPPG & Autonomic Stress Scanner',
+  title: 'CardiaEdge: PulseCam rPPG & Autonomic Stress Scanner',
   description:
     'Skrining denyut jantung (BPM), variabilitas detak (HRV), dan keseimbangan saraf otonom tanpa alat tambahan menggunakan kamera laptop atau ponsel.',
 };

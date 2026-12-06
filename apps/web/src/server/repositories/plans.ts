@@ -53,6 +53,7 @@ function rowsToStoredPlan(rows: PlanRow[]): StoredPlan {
   return {
     scan_id: first.scan_id,
     source: first.source,
+    created_at: first.created_at.toISOString(),
     immediate_action,
     days,
   };
@@ -149,6 +150,21 @@ export async function getPlanByScanId(
 
   if (rows.length === 0) return null;
   return rowsToStoredPlan(rows);
+}
+
+/** Ambil protokol terbaru milik user (untuk mempertahankan progres 7 hari meski ada scan harian baru). */
+export async function getLatestPlanForUser(userId: string): Promise<StoredPlan | null> {
+  const { rows } = await getPool().query<{ scan_id: string }>(
+    `select scan_id from public.recovery_plans
+     where user_id = $1
+     order by created_at desc
+     limit 1`,
+    [userId],
+  );
+
+  const latestScanId = rows[0]?.scan_id;
+  if (!latestScanId) return null;
+  return getPlanByScanId(userId, latestScanId);
 }
 
 export async function markDayCompleted(

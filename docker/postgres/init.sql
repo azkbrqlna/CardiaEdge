@@ -77,3 +77,17 @@ CREATE TABLE IF NOT EXISTS public.daily_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (user_id, log_date)
 );
+
+-- 5. USER_PROFILES (Onboarding satu kali pasca-register untuk kalibrasi scan)
+CREATE TABLE IF NOT EXISTS public.user_profiles (
+  user_id UUID PRIMARY KEY REFERENCES public.users(id) ON DELETE CASCADE,
+  age_group TEXT NOT NULL CHECK (age_group IN ('18-24', '25-34', '35-44', '45+')),
+  baseline_sleep_hours NUMERIC NOT NULL CHECK (baseline_sleep_hours BETWEEN 2 AND 12),
+  baseline_caffeine_cups INT NOT NULL CHECK (baseline_caffeine_cups BETWEEN 0 AND 8),
+  default_activity_context TEXT NOT NULL
+    CHECK (default_activity_context IN ('Istirahat', 'Kerja/Belajar', 'Setelah Kafein', 'Kurang Tidur', 'Pasca Olahraga')),
+  exercise_frequency TEXT NOT NULL CHECK (exercise_frequency IN ('Jarang', '1-2x/minggu', '3-4x/minggu', '5+x/minggu')),
+  primary_goal TEXT NOT NULL CHECK (primary_goal IN ('Kelola Stres', 'Perbaiki Tidur', 'Fokus Kerja/Kuliah', 'Kebugaran Jantung')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

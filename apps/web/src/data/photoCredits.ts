@@ -7,21 +7,21 @@ export interface PhotoCredit {
 
 export const PHOTO_CREDITS: PhotoCredit[] = [
   {
-    id: 'pb-biotech-lab',
-    photographer: 'Tim CardiaEdge (Visual AI-Generated)',
-    source: 'Aset Lokal (/hero/pb-biotech-lab.jpg)',
+    id: 'rppg-optics',
+    photographer: 'Tim CardiaEdge',
+    source: 'Ilustrasi Optik rPPG',
     url: '',
   },
   {
-    id: 'pb-glass-spheres',
-    photographer: 'Tim CardiaEdge (Visual AI-Generated)',
-    source: 'Aset Lokal (/hero/pb-glass-spheres.jpg)',
+    id: 'calm-privacy',
+    photographer: 'Tim CardiaEdge',
+    source: 'Visual Privasi Lokal',
     url: '',
   },
   {
-    id: 'hero-calm-pulse',
-    photographer: 'Tim CardiaEdge (Visual AI-Generated)',
-    source: 'Aset Lokal (/hero/hero-calm-pulse.jpg)',
+    id: 'autonomic-recovery',
+    photographer: 'Tim CardiaEdge',
+    source: 'Visual Pemulihan Otonom',
     url: '',
   },
 ];

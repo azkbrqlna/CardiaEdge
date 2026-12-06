@@ -27,7 +27,7 @@ const PILLARS = [
     step: '01',
     tab: 'PulseCam Edge',
     title: 'Pemindaian Nadi 20 Detik Tanpa Sentuhan',
-    body: 'Kamera laptop atau ponsel biasa membaca perubahan mikroskopis rona kapiler wajah secara lokal—dilengkapi Signal Quality Index (SQI) dan 3 preset demo bila tanpa webcam.',
+    body: 'Kamera laptop atau ponsel biasa membaca perubahan mikroskopis rona kapiler wajah secara lokal, dilengkapi Signal Quality Index (SQI) untuk memastikan kejernihan sinyal secara real-time.',
   },
   {
     step: '02',
@@ -151,7 +151,6 @@ export function PolpharmaScrollSections() {
   }, []);
 
   const circleRadiusPct = Math.round(18 + stmtProgress * 125);
-  const imgBlurPx = Math.max(0, (1 - stmtProgress * 1.4) * 10);
   const currentPillar = PILLARS[activePillar];
   const arcCircumference = 2 * Math.PI * 140;
   const arcDashOffset = arcCircumference * (1 - (activePillar + 1) / 4);
@@ -172,7 +171,7 @@ export function PolpharmaScrollSections() {
                 className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-white"
                 style={{ fontSize: 'clamp(2rem, 4.4vw, 3.9rem)' }}
               >
-                Kesadaran stres otonom tidak seharusnya bergantung pada perangkat mahal—cukup kamera yang sudah kamu
+                Kesadaran stres otonom tidak seharusnya bergantung pada perangkat mahal. Cukup kamera yang sudah kamu
                 genggam, diproses 100% di browsermu.
               </h2>
             </div>
@@ -182,15 +181,17 @@ export function PolpharmaScrollSections() {
 
       {/* 3. Full-Bleed Photo Parallax + Editorial Overlay */}
       <section
+        id="teknologi"
         ref={photoWrapRef}
         data-nav-theme="dark"
         className="relative min-h-[78vh] sm:min-h-[88vh] overflow-hidden bg-[#004B47] flex items-center"
       >
         <div ref={photoImgRef} className="absolute inset-0 will-change-transform">
           <Image
-            src="/hero/pb-biotech-lab.jpg"
-            alt="Ruang kerja tenang bernuansa deep-teal dengan pencahayaan alami"
+            src="/hero/rppg-optics.jpg"
+            alt="Ilustrasi pemindaian optik rPPG tanpa sentuhan pada area dahi dan pipi"
             fill
+            quality={95}
             sizes="100vw"
             className="object-cover object-center"
           />
@@ -207,7 +208,7 @@ export function PolpharmaScrollSections() {
               className="font-editorial font-normal leading-[1.06] tracking-[-0.02em]"
               style={{ fontSize: 'clamp(2rem, 4.2vw, 3.6rem)' }}
             >
-              Membaca refleksi cahaya kapiler di kulit wajah—tanpa elektroda, tanpa menyentuh tubuh.
+              Membaca refleksi cahaya kapiler di kulit wajah, tanpa elektroda dan tanpa menyentuh tubuh.
             </h2>
           </div>
 
@@ -233,10 +234,6 @@ export function PolpharmaScrollSections() {
             </div>
           </div>
         </div>
-
-        <span className="absolute bottom-4 right-5 z-10 px-2.5 py-1 rounded-full bg-[#004B47]/70 backdrop-blur-sm border border-white/20 text-[10px] font-sans tracking-[0.08em] text-white/80">
-          AI GENERATED
-        </span>
       </section>
 
       {/* 4. Stats Strip (White) */}
@@ -250,7 +247,7 @@ export function PolpharmaScrollSections() {
               },
               {
                 num: '0 KB',
-                label: 'Citra atau video wajah yang dikirim ke server—seluruh DSP berjalan lokal di browser.',
+                label: 'Citra atau video wajah yang dikirim ke server. Seluruh DSP berjalan lokal di browser.',
               },
               {
                 num: '4',
@@ -269,7 +266,7 @@ export function PolpharmaScrollSections() {
         </div>
       </section>
 
-      {/* 5. "What We Do" — Multi-Layer Parallax + Scroll-Linked Text Fill (Pale Mint) */}
+      {/* 5. "What We Do": Multi-Layer Parallax + Scroll-Linked Text Fill (Pale Mint) */}
       <section
         ref={whatRef}
         data-nav-theme="light"
@@ -322,6 +319,7 @@ export function PolpharmaScrollSections() {
 
       {/* 6. Pinned Statement Sequence (Circle Wipe + Word-Fill Paragraph) */}
       <section
+        id="privasi"
         ref={stmtRef}
         data-nav-theme="light"
         className="relative md:h-[180vh] bg-[#B9C6C3]"
@@ -340,16 +338,13 @@ export function PolpharmaScrollSections() {
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-[#004B47]/20">
                 <Image
-                  src="/hero/pb-glass-spheres.jpg"
-                  alt="Visualisasi refraksi cahaya pada kaca frosted teal"
+                  src="/hero/calm-privacy.jpg"
+                  alt="Visualisasi kaca frosted deep-teal dan mint yang melambangkan privasi biometrik lokal"
                   fill
-                  sizes="320px"
+                  quality={95}
+                  sizes="(max-width: 768px) 640px, 640px"
                   className="object-cover"
-                  style={{ filter: `blur(${imgBlurPx.toFixed(1)}px)` }}
                 />
-                <span className="absolute bottom-3 inset-x-0 text-center text-[10px] font-sans tracking-[0.08em] text-white/85">
-                  AI GENERATED
-                </span>
               </div>
             </div>
 
@@ -360,7 +355,7 @@ export function PolpharmaScrollSections() {
                 style={{ fontSize: 'clamp(1.85rem, 3.8vw, 3.35rem)' }}
               >
                 <ScrollFillText
-                  text="Setiap frame webcam diproses langsung di memori browser. Tidak ada rekaman wajah yang disimpan, tidak ada unggahan video ke cloud—hanya angka BPM dan HRV yang kamu kendalikan sepenuhnya."
+                  text="Setiap frame webcam diproses langsung di memori browser. Tidak ada rekaman wajah yang disimpan, tidak ada unggahan video ke cloud. Hanya angka BPM dan HRV yang kamu kendalikan sepenuhnya."
                   progress={stmtProgress}
                   readColor="#0A3D3A"
                   unreadColor="#9AC8C4"
@@ -446,10 +441,11 @@ export function PolpharmaScrollSections() {
                   style={{ transform: `rotate(${45 + activePillar * 12}deg)` }}
                 >
                   <Image
-                    src="/hero/pb-glass-spheres.jpg"
+                    src="/hero/calm-privacy.jpg"
                     alt=""
                     fill
-                    sizes="220px"
+                    quality={95}
+                    sizes="(max-width: 768px) 640px, 640px"
                     className="object-cover"
                     style={{ transform: `rotate(${-(45 + activePillar * 12)}deg) scale(1.35)` }}
                   />

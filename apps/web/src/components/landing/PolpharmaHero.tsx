@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowDown } from 'lucide-react';
 import { apiClient } from '@/lib/api';
-import { STORAGE_KEYS } from '@/lib/constants';
+import { useSession } from '@/lib/useSession';
 import { CoralFourDots, Eyebrow } from './PolpharmaMotifs';
 
 /**
@@ -14,6 +14,8 @@ import { CoralFourDots, Eyebrow } from './PolpharmaMotifs';
  */
 export function PolpharmaHero() {
   const router = useRouter();
+  const { status } = useSession();
+  const isAuthenticated = status === 'authenticated';
   const wrapperRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const topCircleRef = useRef<HTMLDivElement>(null);
@@ -85,13 +87,6 @@ export function PolpharmaHero() {
   }, []);
 
   const handleStartScan = () => {
-    try {
-      if (!window.localStorage.getItem(STORAGE_KEYS.mode)) {
-        window.localStorage.setItem(STORAGE_KEYS.mode, 'guest');
-      }
-    } catch {
-      // abaikan
-    }
     router.push('/scan');
   };
 
@@ -142,24 +137,24 @@ export function PolpharmaHero() {
 
             <p className="font-sans text-base sm:text-lg text-white/85 max-w-2xl leading-[1.55]">
               Dalam 20 detik, CardiaEdge mengekstrak BPM, HRV (RMSSD, SDNN, pNN50, LF/HF), dan Autonomic Stress Score
-              langsung di browser—tanpa smartwatch dan tanpa mengunggah satu frame video pun.
+              langsung di browser tanpa smartwatch dan tanpa mengunggah satu frame video pun.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
                 type="button"
                 onClick={handleStartScan}
-                className="h-12 px-7 rounded-full bg-[#FF5A52] text-white text-sm font-medium inline-flex items-center hover:brightness-105 transition-all cursor-pointer"
+                className="h-12 px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center hover:brightness-105 transition-all cursor-pointer"
               >
                 Mulai scan 20 detik
               </button>
 
               <Link
-                href="/auth"
+                href={isAuthenticated ? '/dashboard' : '/auth'}
                 className="h-12 px-6 rounded-full border border-white/35 bg-white/10 backdrop-blur-sm text-white text-sm font-medium inline-flex items-center gap-2.5 hover:bg-white/20 transition-colors"
               >
                 <CoralFourDots />
-                <span>Masuk atau mode tamu</span>
+                <span>{isAuthenticated ? 'Buka Dashboard' : 'Masuk atau daftar'}</span>
               </Link>
             </div>
           </div>
@@ -169,6 +164,14 @@ export function PolpharmaHero() {
         <div className="relative z-10 max-w-[1680px] w-full mx-auto px-5 sm:px-10 pb-8 flex items-center justify-between">
           <a
             href="#intro-statement"
+            onClick={(e) => {
+              e.preventDefault();
+              const el = document.getElementById('intro-statement');
+              if (el) {
+                const top = el.getBoundingClientRect().top + window.scrollY;
+                window.scrollTo({ top, behavior: 'smooth' });
+              }
+            }}
             className="inline-flex items-center gap-3 text-xs font-sans uppercase tracking-[0.1em] text-white/90 hover:text-white transition-colors"
           >
             <span className="w-10 h-10 rounded-full border border-white/40 flex items-center justify-center">

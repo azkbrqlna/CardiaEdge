@@ -48,7 +48,7 @@ flowchart LR
 ### 2.2 Tanggung Jawab Tiap Layanan
 | Layanan | Tugas | Menyentuh DB? | Menerima Video? |
 | :--- | :--- | :--- | :--- |
-| `Browser` (Edge) | Face Mesh ROI, rPPG POS DSP, Live Chart.js PPG, `localStorage` Guest | Tidak | Ya (lokal saja, tidak disimpan) |
+| `Browser` (Edge) | Face Mesh ROI, rPPG POS DSP, Live Chart.js PPG, tema & preferensi ROI lokal | Tidak | Ya (lokal saja, tidak disimpan) |
 | `api` (FastAPI) | `/analyze`, `/simulate`, `/generate-plan`, `/health` | Tidak | Tidak (stateless) |
 | `web` (Next.js) | Halaman UI + `/api/auth/*` + `/api/data/*` | Ya (`pg`) | Tidak |
 | `db` (PostgreSQL) | Penyimpanan `users, scans, recovery_plans, daily_logs` | — | — |
@@ -59,13 +59,12 @@ flowchart LR
 - **API/ML:** Python 3.11, FastAPI, Pydantic v2, scikit-learn, joblib, numpy, `google-genai`.
 - **Infra:** Docker Compose, PostgreSQL 16, Caddy 2, VPS Linux.
 
-### 2.4 Mode Pengguna
+### 2.4 Autentikasi & Penyimpanan Pengguna (Wajib Login)
 | Mode | Penyimpanan | Fitur |
 | :--- | :--- | :--- |
-| **Guest** | `localStorage` (`cardiaedge:v1:*`) | Scan rPPG/Demo, Dashboard, Simulator, Protokol Pemulihan, hanya di browser ini |
-| **User** (login) | PostgreSQL via `/api/data/*` | Semua fitur + riwayat scan & tren HRV lintas perangkat |
+| **User** (wajib login) | PostgreSQL via `/api/data/*` | Seluruh fitur aplikasi (`/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`) + riwayat scan & tren HRV tersimpan di akun pengguna |
 
-`StorageAdapter` (di `lib/storage.ts`) memiliki dua implementasi identik (`guestStorage` ↔ `remoteStorage`).
+Seluruh halaman aplikasi dilindungi oleh autentikasi cookie sesi `ce_session` (proxy server + guard klien). Tidak ada mode Tamu (*Guest*); `StorageAdapter` (`lib/storage.ts`) memakai `remoteStorage` ke PostgreSQL, sedangkan `localStorage` hanya menyimpan preferensi UI (`theme` & `show-roi`).
 
 ---
 
@@ -75,13 +74,13 @@ flowchart LR
 
 **F1. Landing Page (`/`)** *(A2)*
 - Pinned hero gradien Deep Teal + Venn circles + `LandingNavbar` adaptif sesuai `DESIGN.md` §1; sekuens Cara Kerja, Privasi Tanpa Kompromi, 4 Pilar Utama, Tabel **4 Profil Otonom**, **Audit Ilmiah** (`CARDIA_SOURCES`), CTA **"Mulai scan 20 detik"**.
-- ✅ CTA mengaktifkan mode Guest bila belum login dan membuka `/scan`.
+- ✅ CTA mengarahkan ke `/scan` (otomatis diarahkan ke `/auth?next=/scan` bila belum login).
 - ✅ Warm-up `GET /health` berjalan di latar belakang; tidak memblokir render.
 - ✅ Footer memuat disclaimer non-diagnosis, jaminan *Zero-Video-Upload*, kredit aset visual (`PHOTO_CREDITS`), dan catatan kompetisi.
 - ✅ Hero & seluruh animasi scroll-linked/Lenis lolos kontras dan statis saat `prefers-reduced-motion`.
 
-**F2. Auth & Mode Guest (`/auth`)** *(A3)*
-- Daftar (email, kata sandi ≥ 8 karakter, nama), Masuk, Keluar, "Lanjut sebagai Tamu".
+**F2. Auth Wajib (`/auth`)** *(A3)*
+- Daftar (email, kata sandi ≥ 8 karakter, nama), Masuk, Keluar. Seluruh halaman aplikasi (`/scan`, `/dashboard`, `/recovery`, `/breathe`, `/settings`) mewajibkan login terlebih dahulu.
 - ✅ Email dinormalisasi huruf kecil; email ganda → `409 EMAIL_TAKEN`.
 - ✅ Gagal login → pesan generik "Email atau kata sandi salah" (`401`).
 - ✅ Parameter `?next=` hanya menerima path internal (cegah *open redirect*).
@@ -116,7 +115,7 @@ flowchart LR
 - ✅ Satu log per hari (upsert). Streak tanpa *shaming*.
 
 **F8. Pengaturan & Privasi (`/settings`)** *(A2 UI, A3 endpoint)*
-- ✅ Toggle Mode Malam, toggle tampilkan overlay ROI Face Mesh saat scan, info status Guest/akun, tombol "Hapus semua data saya" & "Hapus akun" dengan dialog konfirmasi.
+- ✅ Toggle Mode Malam, toggle tampilkan overlay ROI Face Mesh saat scan, info akun & tombol Keluar, tombol "Hapus semua data saya" & "Hapus akun" dengan dialog konfirmasi.
 
 ### B. Nilai Plus
 **F9. What-If Recovery Simulator** *(A3)* — slider: target `sleep_hours`, `caffeine_cups`, peningkatan `rmssd_ms`, perubahan `heart_rate_bpm`.
@@ -141,11 +140,11 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | `/` | Publik | A2 | — | Loading hero, reduced-motion |
 | `/auth` | Publik | A3 | — | Error form, loading submit |
-| `/scan` | Guest / User | A2 | Konteks prefill terakhir | Izin kamera ditolak, SQI rendah, loading analyze |
-| `/dashboard` | Guest / User dengan scan | A3 | Scan terbaru, logs | Skeleton, **empty**, error |
-| `/recovery` | Guest / User dengan scan | A3 | Plan, logs | Skeleton, **empty**, error |
-| `/breathe` | Publik | A2 | — | Reduced-motion, kamera opsional |
-| `/settings` | Guest / User | A2 | Mode, tema, preferensi ROI | Dialog konfirmasi |
+| `/scan` | User (wajib login) | A2 | Konteks prefill terakhir | Redirect `/auth` jika belum login, izin kamera ditolak, SQI rendah |
+| `/dashboard` | User (wajib login) | A3 | Scan terbaru, logs | Redirect `/auth`, skeleton, **empty**, error |
+| `/recovery` | User (wajib login) | A3 | Plan, logs | Redirect `/auth`, skeleton, **empty**, error |
+| `/breathe` | User (wajib login) | A2 | — | Redirect `/auth`, reduced-motion, kamera opsional |
+| `/settings` | User (wajib login) | A2 | Akun, tema, preferensi ROI | Redirect `/auth`, dialog konfirmasi |
 
 ### 4.2 Spesifikasi Teknis Pipeline rPPG (`apps/web/src/lib/rppg/` — milik A2)
 Alur matematis yang ringkas dan dapat dijelaskan ke juri dalam 2 menit:
@@ -179,21 +178,17 @@ sequenceDiagram
   B->>B: MediaPipe Face Mesh + POS rPPG -> BPM, HRV, SQI
   B->>A: POST /ai/api/v1/analyze (hanya angka biometrik)
   A-->>B: profile, stress_score, sym/para %, risk, triggers
-  alt Mode User
-    B->>W: POST /api/data/scans (user_id dari cookie sesi)
-    W->>D: Simpan ke tabel scans
-  else Mode Guest
-    B->>B: Simpan ke localStorage
-  end
+  B->>W: POST /api/data/scans (user_id dari cookie sesi)
+  W->>D: Simpan ke tabel scans
   B-->>U: Redirect ke /dashboard
 ```
 
 ### 4.4 Alur Terperinci per Skenario & Jalur Error
 
-**Skenario 1 — Juri/Tamu Tanpa Kamera (target < 30 detik)**
-1. Buka `/` → klik **Mulai Scan 20 Detik** (mode Guest aktif otomatis bila belum login).
+**Skenario 1 — Juri Tanpa Kamera (target < 30 detik)**
+1. Buka `/` → klik **Mulai Scan 20 Detik** → diarahkan ke `/auth?next=/scan` (bila belum masuk) → masuk / daftar akun.
 2. Di `/scan`, klik salah satu preset **Simulasi Sinyal Demo** (mis. *Mahasiswa Begadang — Fight-or-Flight*).
-3. Monitor `Chart.js` mengalirkan gelombang BVP sintetis secara live selama beberapa detik → otomatis memanggil `POST /ai/api/v1/analyze` → hasil disimpan ke `localStorage` → redirect ke `/dashboard`.
+3. Monitor `Chart.js` mengalirkan gelombang BVP sintetis secara live selama beberapa detik → otomatis memanggil `POST /ai/api/v1/analyze` → hasil disimpan ke PostgreSQL via `/api/data/scans` → redirect ke `/dashboard`.
 4. Di `/dashboard`, geser slider What-If *"tidur +2 jam, RMSSD +15 ms"* → skor & keseimbangan Simpatetik/Parasimpatetik berubah real-time.
 5. Buka `/recovery` → **Aksi Seketika (3 menit)** & rencana 7 hari tampil → klik ke `/breathe`.
 
@@ -212,7 +207,7 @@ sequenceDiagram
 2. Klik **Scan Ulang** → `/scan` (prefill konteks tidur/kafein terakhir) → scan baru → `/recovery` membuat rencana baru (rencana lama tetap tersimpan sebagai riwayat).
 
 **Skenario 5 — Hapus Data & Privasi**
-`/settings` → "Hapus semua data saya" → dialog konfirmasi → (User) hapus `scans` (cascade `recovery_plans`) & `daily_logs`; (Guest) bersihkan kunci `cardiaedge:v1:*` → kembali ke `/` dengan toast konfirmasi.
+`/settings` → "Hapus semua data saya" → dialog konfirmasi → hapus `scans` (cascade `recovery_plans`) & `daily_logs` di PostgreSQL via `DELETE /api/data/me/data` → kembali ke `/` dengan toast konfirmasi.
 
 **Skenario 6 — Penanganan Error & Edge-Case**
 | Kejadian | Perilaku UI |
@@ -223,8 +218,8 @@ sequenceDiagram
 | Gemini gagal / limit kuota | Tetap tampilkan protokol fallback (HTTP 200), lencana "Protokol standar" (bukan error) |
 | `422` validasi | Pesan di dekat field terkait |
 | `429` rate limit | "Terlalu banyak percobaan, coba lagi sebentar" |
-| Sesi kedaluwarsa (`401`) | Arahkan ke `/auth?next=...` dengan pesan sesi berakhir |
-| `localStorage` ditolak | Banner "penyimpanan lokal tidak tersedia", fitur Guest tetap bisa melihat hasil sesi aktif tanpa simpan permanen |
+| Belum login / Sesi kedaluwarsa (`401`) | Arahkan ke `/auth?next=...` dengan pesan wajib masuk / sesi berakhir |
+| `localStorage` ditolak | Banner "penyimpanan lokal tidak tersedia"; tema kembali ke default sistem tanpa mengganggu autentikasi/scan |
 
 ### 4.5 Preset Sinyal Demo (`data/demoPresets.ts`, untuk tanpa webcam / uji cepat)
 | Preset | BPM | RMSSD (ms) | SDNN (ms) | pNN50 (%) | LF/HF | Tidur | Kafein | Konteks | Harapan |
@@ -497,7 +492,7 @@ Cookie sesi: `ce_session` (`httpOnly`, `sameSite=lax`, `secure` di prod). `user_
 export type RiskLevel = "Low" | "Moderate" | "High" | "Severe";
 export type ActivityContext = "Istirahat" | "Kerja/Belajar" | "Setelah Kafein" | "Kurang Tidur" | "Pasca Olahraga";
 export type ScanMode = "camera" | "demo";
-export type UserMode = "guest" | "user";
+export type UserMode = "user";
 
 export interface ScanMetricsInput {
   heart_rate_bpm: number; rmssd_ms: number; sdnn_ms: number; pnn50_pct: number;
@@ -763,7 +758,7 @@ flowchart TB
 
 #### B. Checklist Anggota 2 — *UI/UX, Edge rPPG Engine & Studio Biofeedback*
 - **Folder milik A2:** `DESIGN.md`, `apps/web/src/lib/rppg/**`, `apps/web/src/app/{page.tsx,scan,breathe,settings}`, `components/{layout,ui,scanner,export}/**`, `src/data/**`, `app/globals.css`, `tailwind.config.*`, `public/**`.
-- **Cara kerja paralel:** Di Step 1–2, A2 memakai `NEXT_PUBLIC_USE_MOCK_API=true` (`mockApi.ts`) dan `guestStorage`, sehingga halaman `/scan` sudah bisa dites penuh end-to-end tanpa menunggu FastAPI A1!
+- **Cara kerja paralel:** Di Step 1–2, A2 memakai `NEXT_PUBLIC_USE_MOCK_API=true` (`mockApi.ts`) saat pengembangan, dan setelah login tersambung langsung menyimpan via `remoteStorage` (`/api/data/scans`).
 
 **Step 0 — Design Tokens & Dependensi rPPG (25 Nov)**
 - [x] Terapkan token warna `DESIGN.md` §2.5 di `globals.css` (Kertas Udang + Obsidian Deep, kunci tema `cardiaedge:v1:theme`, skrip anti-FOUC).
@@ -789,7 +784,7 @@ flowchart TB
 - [ ] Hubungkan selesai scan → `api.analyze()` → `storage.saveScan()` → redirect `/dashboard`.
 
 **Step 3 — Settings & Audit Responsif (5–8 Des)**
-- [ ] Bangun `/settings` (toggle Mode Malam, toggle tampilkan overlay ROI Face Mesh, info Guest/Akun, dialog konfirmasi "Hapus semua data saya" & "Hapus akun").
+- [ ] Bangun `/settings` (toggle Mode Malam, toggle tampilkan overlay ROI Face Mesh, info Akun & Keluar, dialog konfirmasi "Hapus semua data saya" & "Hapus akun").
 - [ ] Audit responsif di viewport `360px` & `1280px` untuk `/`, `/scan`, `/settings` dan tes izin kamera langsung di staging HTTPS (HP & laptop).
 
 **Step 4–6 — Studio Napas, Export Kartu & Video Demo (9–18 Des)**
@@ -814,19 +809,19 @@ flowchart TB
 - [x] Bangun `server/db.ts` (`pg` Pool tunggal), `server/session.ts` (JWT HS256 `jose`, cookie `ce_session`), dan `server/ratelimit.ts`.
 - [x] Bangun repository (`users.ts` sudah ada; lengkapi `scans`, `plans`, `logs`) dengan **SQL terparameter `$1, $2`** dan selalu memfilter `userId` dari sesi server.
 - [x] Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, `bcryptjs` cost 12, cek `Origin` & `Content-Type`, rate limit login, pesan error generik).
-- [x] Bangun halaman `/auth` (tab Masuk/Daftar + tombol "Mode Tamu (Privat)", validasi `?next=` path internal saja).
-- [x] Bangun `lib/storage.ts` (`guestStorage` kunci `cardiaedge:v1:*` sudah ada; lengkapi `remoteStorage`), `useSession()`, dan `lib/api.ts` (`NEXT_PUBLIC_USE_MOCK_API`, `AbortController`).
+- [x] Bangun halaman `/auth` (tab Masuk/Daftar wajib login tanpa mode Tamu, validasi `?next=` path internal saja).
+- [x] Bangun `lib/storage.ts` (`remoteStorage` via `/api/data/*`), `useSession()` (`useRequireAuth` guard), dan `lib/api.ts` (`NEXT_PUBLIC_USE_MOCK_API`, `AbortController`).
 
 **Step 2 — Route Data, Dashboard & Recovery Coach (30 Nov–4 Des)**
 - [x] Bangun Route Handlers `/api/data/scans`, `/api/data/scans/latest`, `/api/data/plans`, `/api/data/plans/{id}`, `/api/data/logs`, `/api/data/logs/{log_date}`.
 - [x] Bangun `/dashboard`: Kartu Profil Otonom, pasang `StressGauge`, `AutonomicBalanceBar`, `RiskBadge`, `DisclaimerBanner`, `ProfessionalHelpCard` (dari A2), Grid Metrik HRV (`BPM`, `RMSSD`, `SDNN`, `pNN50`, `LF/HF`, `SQI`, badge ritme tidak biasa), Radar Otonom & Grafik Tren 14 Hari (`Chart.js` + tabel `sr-only`), tombol "Scan Ulang", dan skeleton/empty/error state.
 - [x] Bangun `/recovery`: panggil `api.generatePlan()` **sekali** bila plan belum ada, tampilkan **Kartu Aksi Seketika** (tombol ke `/breathe`), lencana sumber (`AI` / `Protokol standar`), checklist 7 hari persisten, form check-in harian tanggal lokal, dan streak tanpa shaming.
-- [x] Di **Sync 2**, ubah `NEXT_PUBLIC_USE_MOCK_API=false` dan uji alur penuh lokal (Guest & User).
+- [x] Di **Sync 2**, ubah `NEXT_PUBLIC_USE_MOCK_API=false` dan uji alur penuh lokal (User login).
 
 **Step 3 — Privasi Hapus Data & Tes Isolasi (5–8 Des)**
 - [x] Implementasikan `DELETE /api/data/me/data` & `DELETE /api/data/me`.
 - [x] Tulis dan jalankan tes isolasi data lintas akun (user A tidak bisa membaca/mengubah/menghapus scan, plan, atau log milik user B).
-- [x] Uji seluruh alur Guest & User di URL staging **HTTPS** dan catat bug lintas folder sebagai handoff (dokumentasi lengkap di `docs/user_testing.md`).
+- [x] Uji seluruh alur User login di URL staging **HTTPS** dan catat bug lintas folder sebagai handoff (dokumentasi di `docs/user_testing.md`).
 
 **Step 4–6 — What-If Simulator, Validasi Silang & Final (9–18 Des)**
 - [x] Bangun What-If Recovery Simulator di `/dashboard` (slider `sleep_hours`, `caffeine_cups`, target `rmssd_ms`, target `heart_rate_bpm` dari `INPUT_RANGES`, debounce 250 ms + `AbortController`, pengumuman `aria-live`, tombol Reset).
@@ -887,7 +882,7 @@ flowchart TB
 - **Prompt 1E `[A3 — PostgreSQL & Data Layer]`:**
   > "Baca `rancangan.md` §6–7 dan `AGENTS.md` §5.2. Buat `docker/postgres/init.sql` persis §6 (idempoten). Di `apps/web/src/server`: `db.ts` (pg Pool), `session.ts` (JWT HS256 `jose`, cookie `ce_session` httpOnly/sameSite lax/secure di prod), `ratelimit.ts`, dan repository `users`, `scans`, `plans`, `logs` — **semua query SQL terparameter dan memfilter `userId` dari sesi server**. Tulis tes isolasi yang membuktikan user A tidak bisa membaca/mengubah data user B. Verifikasi dengan `docker compose up db`."
 - **Prompt 1F `[A3 — Auth, Storage & API Client]`:**
-  > "Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, bcryptjs cost 12, error generik saat login gagal, cek `Origin` & `Content-Type`, rate limit). Bangun `/auth` (tab Masuk/Daftar + 'Lanjut sebagai Tamu', `?next=` path internal saja), `lib/storage.ts` (`StorageAdapter` §7.4 dengan `guestStorage` kunci `cardiaedge:v1:*` dan `remoteStorage`), `useSession()`, dan `lib/api.ts` (memanggil FastAPI, mendukung `NEXT_PUBLIC_USE_MOCK_API`, `AbortController`). Verifikasi alur daftar→masuk→keluar & Guest."
+  > "Bangun Route Handlers `/api/auth/{register,login,logout,me}` (zod, bcryptjs cost 12, error generik saat login gagal, cek `Origin` & `Content-Type`, rate limit). Bangun `/auth` (tab Masuk/Daftar wajib login tanpa Mode Tamu, `?next=` path internal saja), `lib/storage.ts` (`StorageAdapter` §7.4 dengan `remoteStorage`), `useSession()` (`useRequireAuth`), proxy proteksi rute, dan `lib/api.ts` (memanggil FastAPI, mendukung `NEXT_PUBLIC_USE_MOCK_API`, `AbortController`). Verifikasi alur daftar→masuk→keluar & redirect halaman terproteksi."
 
 ### Step 2 — MVP Inti (30 Nov–4 Des)
 - **Prompt 2A `[A1 — FastAPI ML HRV & Gemini]`:**
@@ -903,9 +898,9 @@ flowchart TB
 - **Prompt 3A `[A1 — Compose Penuh, Caddy HTTPS & Deploy VPS]`:**
   > "Baca `rancangan.md` §8. Lengkapi `apps/web/Dockerfile`, `docker-compose.yml` 4 layanan (`db`, `api`, `web`, `caddy`), `Caddyfile`, `scripts/backup_db.sh`, dan `scripts/deploy.sh`. Uji lokal `docker compose up --build`. Deploy ke VPS dengan domain **HTTPS** aktif (wajib untuk kamera!), verifikasi `/ai/health`, header `X-Forwarded-For`, backup DB, dan restart VPS."
 - **Prompt 3B `[A2 — Settings & Audit Responsif]`:**
-  > "Bangun `/settings`: toggle Mode Malam, preferensi tampilkan/sembunyikan overlay ROI Face Mesh, info Guest/akun, tombol 'Hapus semua data saya' + dialog konfirmasi (`storage.deleteAllData()`), 'Hapus akun' untuk User. Audit responsif 360px & 1280px untuk `/`, `/scan`, `/settings`, pastikan tanpa scroll horizontal & kamera bersih saat navigasi."
+  > "Bangun `/settings`: toggle Mode Malam, preferensi tampilkan/sembunyikan overlay ROI Face Mesh, info akun & tombol Keluar, tombol 'Hapus semua data saya' + dialog konfirmasi (`storage.deleteAllData()`), 'Hapus akun' untuk User. Audit responsif 360px & 1280px untuk `/`, `/scan`, `/settings`, pastikan tanpa scroll horizontal & kamera bersih saat navigasi."
 - **Prompt 3C `[A3 — Isolasi Data, Hapus Akun & Integrasi Staging]`:**
-  > "Implementasikan `DELETE /api/data/me/data` & `/api/data/me`, lengkapi tes isolasi lintas user untuk semua endpoint data (`scans`, `plans`, `logs`), dan uji seluruh alur (Guest & User) di URL staging HTTPS. Catat temuan lintas folder sebagai handoff."
+  > "Implementasikan `DELETE /api/data/me/data` & `/api/data/me`, lengkapi tes isolasi lintas user untuk semua endpoint data (`scans`, `plans`, `logs`), dan uji seluruh alur User login di URL staging HTTPS. Catat temuan lintas folder sebagai handoff."
 
 ### Step 4 — Nilai Plus & Model Card (9–12 Des)
 - **Prompt 4A `[A1 — Model Card & Edge-Case API]`:**

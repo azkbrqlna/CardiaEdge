@@ -7,7 +7,7 @@ import { PolpharmaDataSections } from '@/components/landing/PolpharmaDataSection
 export default function HomePage() {
   return (
     <SmoothScrollProvider>
-      <div className="min-h-screen flex flex-col bg-[#004B47] text-[#0A3D3A] overflow-x-clip">
+      <div className="landing-shell min-h-screen flex flex-col bg-[#004B47] text-[#0A3D3A] overflow-x-clip">
         <LandingNavbar />
         <main className="flex-1">
           <PolpharmaHero />

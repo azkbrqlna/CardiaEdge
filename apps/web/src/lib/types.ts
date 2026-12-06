@@ -14,7 +14,7 @@ export type ActivityContext =
 
 export type ScanMode = 'camera' | 'demo';
 
-export type UserMode = 'guest' | 'user';
+export type UserMode = 'user';
 
 export interface ScanMetricsInput {
   heart_rate_bpm: number;
@@ -112,6 +112,7 @@ export interface StoredPlanDay extends PlanDay {
 export interface StoredPlan {
   scan_id: string;
   source: 'gemini' | 'fallback';
+  created_at?: string;
   immediate_action: ImmediateAction;
   days: StoredPlanDay[];
 }
@@ -125,11 +126,32 @@ export interface DailyLog {
   notes: string | null;
 }
 
+export type AgeGroup = '18-24' | '25-34' | '35-44' | '45+';
+
+export type ExerciseFrequency = 'Jarang' | '1-2x/minggu' | '3-4x/minggu' | '5+x/minggu';
+
+export type PrimaryGoal =
+  | 'Kelola Stres'
+  | 'Perbaiki Tidur'
+  | 'Fokus Kerja/Kuliah'
+  | 'Kebugaran Jantung';
+
+export interface UserBaselineProfile {
+  age_group: AgeGroup;
+  baseline_sleep_hours: number;
+  baseline_caffeine_cups: number;
+  default_activity_context: ActivityContext;
+  exercise_frequency: ExerciseFrequency;
+  primary_goal: PrimaryGoal;
+}
+
 export interface SessionUser {
   id: string;
   email: string;
   full_name: string;
   created_at: string;
+  onboarding_completed?: boolean;
+  profile?: UserBaselineProfile | null;
 }
 
 export interface ApiError {

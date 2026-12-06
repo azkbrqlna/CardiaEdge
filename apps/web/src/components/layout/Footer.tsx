@@ -15,7 +15,7 @@ export function Footer() {
           </p>
         </div>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>© 2026 CardiaEdge (PulseCam Engine) — Techcomfest 2027 · SDG 3</span>
+          <span>© 2026 CardiaEdge (PulseCam Engine) · Techcomfest 2027 · SDG 3</span>
           <span>Contactless rPPG &amp; Autonomic Stress Screening</span>
         </div>
         {PHOTO_CREDITS.length > 0 && (

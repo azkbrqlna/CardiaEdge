@@ -1,65 +1,148 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { fetchSessionUser, forgetGuestMode, hasGuestMode, logout } from './auth';
+import { usePathname, useRouter } from 'next/navigation';
+import { fetchSessionUser, logout, safeInternalPath } from './auth';
 import type { SessionUser } from './types';
 
-/**
- * `anonymous` = belum masuk dan belum memilih Mode Tamu → halaman terproteksi
- * wajib mengarahkan ke `/auth`.
- */
-export type SessionStatus = 'loading' | 'authenticated' | 'guest' | 'anonymous';
+export type SessionStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
 export interface SessionState {
   status: SessionStatus;
   user: SessionUser | null;
   signOut: () => Promise<void>;
+  refresh: () => Promise<SessionUser | null>;
+}
+
+// Cache sesi in-memory agar perpindahan tab antar halaman workspace instan tanpa flicker.
+let cachedStatus: SessionStatus = 'loading';
+let cachedUser: SessionUser | null = null;
+let inflightFetch: Promise<SessionUser | null> | null = null;
+let manualSignOut = false;
+const listeners = new Set<() => void>();
+
+function notifyListeners(): void {
+  listeners.forEach((listener) => listener());
+}
+
+export function primeSessionCache(user: SessionUser): void {
+  manualSignOut = false;
+  cachedUser = user;
+  cachedStatus = 'authenticated';
+  notifyListeners();
+}
+
+export function clearSessionCache(): void {
+  cachedUser = null;
+  cachedStatus = 'loading';
+  inflightFetch = null;
+  notifyListeners();
+}
+
+function fetchSessionDeduplicated(force = false): Promise<SessionUser | null> {
+  if (force) {
+    inflightFetch = null;
+  }
+  if (!inflightFetch) {
+    inflightFetch = fetchSessionUser()
+      .then((sessionUser) => {
+        if (sessionUser) {
+          manualSignOut = false;
+          cachedUser = sessionUser;
+          cachedStatus = 'authenticated';
+        } else {
+          cachedUser = null;
+          cachedStatus = 'unauthenticated';
+        }
+        notifyListeners();
+        return sessionUser;
+      })
+      .catch(() => {
+        cachedUser = null;
+        cachedStatus = 'unauthenticated';
+        notifyListeners();
+        return null;
+      })
+      .finally(() => {
+        inflightFetch = null;
+      });
+  }
+  return inflightFetch;
 }
 
 /**
- * Satu-satunya sumber kebenaran mode pengguna di klien.
- * Sesi login dibaca dari cookie `ce_session` lewat `/api/auth/me`; Mode Tamu
- * hanya penanda lokal sehingga tidak pernah dikirim ke server.
+ * Satu-satunya sumber kebenaran sesi pengguna di klien.
+ * Sesi dibaca dari cookie `ce_session` lewat `/api/auth/me` dengan cache tersinkron.
  */
 export function useSession(): SessionState {
-  const [status, setStatus] = useState<SessionStatus>('loading');
-  const [user, setUser] = useState<SessionUser | null>(null);
+  const [status, setStatus] = useState<SessionStatus>(() => cachedStatus);
+  const [user, setUser] = useState<SessionUser | null>(() => cachedUser);
 
   useEffect(() => {
     let isActive = true;
 
-    fetchSessionUser()
-      .then((sessionUser) => {
-        if (!isActive) return;
-        if (sessionUser) {
-          setUser(sessionUser);
-          setStatus('authenticated');
-        } else {
-          setUser(null);
-          setStatus(hasGuestMode() ? 'guest' : 'anonymous');
-        }
-      })
-      .catch(() => {
-        // Gagal jaringan: jangan menendang pengguna yang sudah memilih Mode Tamu.
-        if (!isActive) return;
-        setStatus(hasGuestMode() ? 'guest' : 'anonymous');
-      });
+    const syncFromCache = () => {
+      if (!isActive) return;
+      setStatus(cachedStatus);
+      setUser(cachedUser);
+    };
+
+    listeners.add(syncFromCache);
+
+    if (cachedStatus === 'authenticated' && cachedUser) {
+      return () => {
+        isActive = false;
+        listeners.delete(syncFromCache);
+      };
+    }
+
+    void fetchSessionDeduplicated();
 
     return () => {
       isActive = false;
+      listeners.delete(syncFromCache);
     };
+  }, []);
+
+  const refresh = useCallback(async () => {
+    return fetchSessionDeduplicated(true);
   }, []);
 
   const signOut = useCallback(async () => {
     try {
       await logout();
     } catch {
-      // Cookie akan tetap dihapus saat kedaluwarsa; pengalaman keluar tetap mulus.
+      // Cookie tetap dibersihkan pada redirect berikutnya jika server sementara gagal.
     }
-    forgetGuestMode();
-    setUser(null);
-    setStatus('anonymous');
+    manualSignOut = true;
+    cachedUser = null;
+    cachedStatus = 'unauthenticated';
+    inflightFetch = null;
+    notifyListeners();
   }, []);
 
-  return { status, user, signOut };
+  return { status, user, signOut, refresh };
+}
+
+/**
+ * Memaksa pengguna login sebelum mengakses halaman aplikasi terproteksi.
+ * Mengarahkan ke `/auth?next=...&reason=required` (kecuali saat baru saja logout manual).
+ */
+export function useRequireAuth(): SessionState {
+  const router = useRouter();
+  const pathname = usePathname();
+  const session = useSession();
+
+  useEffect(() => {
+    if (session.status !== 'unauthenticated') return;
+    if (manualSignOut) {
+      router.replace('/auth');
+      return;
+    }
+    const query = typeof window !== 'undefined' ? window.location.search : '';
+    const nextTarget = safeInternalPath(`${pathname}${query}`, '/dashboard');
+    router.replace(`/auth?next=${encodeURIComponent(nextTarget)}&reason=required`);
+  }, [session.status, pathname, router]);
+
+  return session;
 }
