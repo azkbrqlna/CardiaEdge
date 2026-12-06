@@ -6,6 +6,8 @@ import {
   Activity,
   AlertCircle,
   Camera,
+  ChevronLeft,
+  ChevronRight,
   Printer,
   RotateCcw,
   Sliders,
@@ -16,6 +18,7 @@ import {
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 import { apiClient } from '@/lib/api';
 import {
   clampNumber,
@@ -31,6 +34,25 @@ import type {
   StoredScan,
 } from '@/lib/types';
 
+function formatDecimal(val: number, maxDecimals = 1): string {
+  if (!Number.isFinite(val)) return '0';
+  return Number(val.toFixed(maxDecimals)).toString();
+}
+
+function recommendBreatheProtocol(scan: StoredScan): string {
+  const name = scan.result.profile_name.toLowerCase();
+  if (name.includes('fight') || scan.result.risk_level === 'Severe' || scan.result.risk_level === 'High') {
+    return 'cyclic-sighing';
+  }
+  if (name.includes('stimulated') || name.includes('tense')) {
+    return 'box-4444';
+  }
+  if (name.includes('exhausted') || name.includes('depleted')) {
+    return '4-7-8';
+  }
+  return 'coherent-55';
+}
+
 /** 4-Axis SVG Autonomic Radar Visualizer (live morphing with What-If Simulator) */
 function AutonomicRadarSvg({
   baseline,
@@ -39,9 +61,9 @@ function AutonomicRadarSvg({
   baseline: AutonomicRadar;
   projected?: AutonomicRadar | null;
 }) {
-  const cx = 120;
-  const cy = 112;
-  const maxR = 72;
+  const cx = 136;
+  const cy = 114;
+  const maxR = 68;
 
   const toPoints = (r: AutonomicRadar) => {
     const top = `${cx},${cy - (clampNumber(r.vagal_tone, 5, 100) / 100) * maxR}`;
@@ -53,7 +75,7 @@ function AutonomicRadarSvg({
 
   return (
     <div className="relative flex flex-col items-center">
-      <svg viewBox="0 0 240 224" className="w-full max-w-[260px] h-auto" role="img" aria-label="Radar Kesiapan Otonom 4 Sumbu">
+      <svg viewBox="0 0 272 228" className="w-full max-w-[276px] h-auto" role="img" aria-label="Radar Kesiapan Otonom 4 Sumbu">
         {/* Concentric diamond grid rings */}
         {[0.33, 0.66, 1].map((scale) => {
           const d = maxR * scale;
@@ -75,7 +97,7 @@ function AutonomicRadarSvg({
         <polygon
           points={toPoints(baseline)}
           fill="rgba(15, 168, 163, 0.28)"
-          stroke="#0FA8A3"
+          stroke="#5EEAD4"
           strokeWidth="2"
           className="transition-all duration-500 ease-out"
         />
@@ -84,7 +106,7 @@ function AutonomicRadarSvg({
         {projected && (
           <polygon
             points={toPoints(projected)}
-            fill="rgba(255, 90, 82, 0.14)"
+            fill="rgba(255, 90, 82, 0.16)"
             stroke="#FF5A52"
             strokeWidth="2"
             strokeDasharray="4 3"
@@ -92,45 +114,55 @@ function AutonomicRadarSvg({
           />
         )}
 
-        {/* Axis labels */}
+        {/* Axis labels (Bahasa Indonesia) */}
         <text x={cx} y={24} textAnchor="middle" fill="#DDEEEC" fontSize="9.5" fontFamily="monospace">
-          VAGAL {baseline.vagal_tone}%
+          TONUS VAGAL {Math.round(baseline.vagal_tone)}%
         </text>
-        <text x={234} y={cy + 3} textAnchor="end" fill="#DDEEEC" fontSize="9.5" fontFamily="monospace">
-          BAL {baseline.autonomic_balance}%
+        <text x={268} y={cy + 3} textAnchor="end" fill="#DDEEEC" fontSize="9" fontFamily="monospace">
+          SEIMBANG {Math.round(baseline.autonomic_balance)}%
         </text>
-        <text x={cx} y={208} textAnchor="middle" fill="#DDEEEC" fontSize="9.5" fontFamily="monospace">
-          CALM {baseline.cardiac_calm}%
+        <text x={cx} y={210} textAnchor="middle" fill="#DDEEEC" fontSize="9.5" fontFamily="monospace">
+          TENANG {Math.round(baseline.cardiac_calm)}%
         </text>
-        <text x={6} y={cy + 3} textAnchor="start" fill="#DDEEEC" fontSize="9.5" fontFamily="monospace">
-          REC {baseline.recovery_readiness}%
+        <text x={4} y={cy + 3} textAnchor="start" fill="#DDEEEC" fontSize="9" fontFamily="monospace">
+          PULIH {Math.round(baseline.recovery_readiness)}%
         </text>
       </svg>
       <p className="sr-only">
-        Vagal Tone {baseline.vagal_tone}%, Keseimbangan {baseline.autonomic_balance}%, Ketenangan
-        Jantung {baseline.cardiac_calm}%, Kesiapan Pulih {baseline.recovery_readiness}%.
+        Tonus Vagal {Math.round(baseline.vagal_tone)}%, Keseimbangan {Math.round(baseline.autonomic_balance)}%,
+        Ketenangan Jantung {Math.round(baseline.cardiac_calm)}%, Kesiapan Pulih {Math.round(baseline.recovery_readiness)}%.
       </p>
     </div>
   );
 }
 
-/** 14-Scan Trend Chart (Smooth SVG Area & Points) */
-function TrendAreaChart({ scans }: { scans: StoredScan[] }) {
-  const ordered = [...scans].reverse();
+/** 14-Scan Trend Chart (Smooth SVG Area & Interactive Points, Light + Dark Mode) */
+function TrendAreaChart({
+  scans,
+  selectedIndex,
+  onSelectScan,
+}: {
+  scans: StoredScan[];
+  selectedIndex: number;
+  onSelectScan: (idx: number) => void;
+}) {
+  const ordered = scans
+    .map((scan, originalIndex) => ({ scan, originalIndex }))
+    .reverse();
   if (ordered.length === 0) return null;
 
   const w = 520;
-  const h = 150;
-  const padX = 24;
-  const padY = 18;
+  const h = 156;
+  const padX = 28;
+  const padY = 22;
   const innerW = w - padX * 2;
   const innerH = h - padY * 2;
 
-  const coords = ordered.map((s, idx) => {
+  const coords = ordered.map((item, idx) => {
     const x =
       ordered.length === 1 ? w / 2 : padX + (idx / (ordered.length - 1)) * innerW;
-    const y = padY + innerH - (clampNumber(s.result.stress_score, 0, 100) / 100) * innerH;
-    return { x, y, scan: s };
+    const y = padY + innerH - (clampNumber(item.scan.result.stress_score, 0, 100) / 100) * innerH;
+    return { x, y, scan: item.scan, originalIndex: item.originalIndex };
   });
 
   const linePath = coords
@@ -159,10 +191,16 @@ function TrendAreaChart({ scans }: { scans: StoredScan[] }) {
                 y1={y}
                 x2={w - padX}
                 y2={y}
-                stroke="rgba(0,75,71,0.10)"
+                className="stroke-[#004B47]/15 dark:stroke-white/12"
                 strokeDasharray="3 4"
               />
-              <text x={0} y={y + 3} fill="rgba(10,61,58,0.55)" fontSize="9" fontFamily="monospace">
+              <text
+                x={0}
+                y={y + 3}
+                className="fill-[#0A3D3A]/60 dark:fill-[#A1A1AA]"
+                fontSize="9"
+                fontFamily="monospace"
+              >
                 {v}
               </text>
             </g>
@@ -173,32 +211,70 @@ function TrendAreaChart({ scans }: { scans: StoredScan[] }) {
           <path
             d={linePath}
             fill="none"
-            stroke="#004B47"
+            className="stroke-[#004B47] dark:stroke-[#5EEAD4]"
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
         )}
-        {coords.map((c) => (
-          <g key={c.scan.id}>
-            <circle cx={c.x} cy={c.y} r="5" fill="#FFFFFF" stroke="#0FA8A3" strokeWidth="2.5" />
-            <text
-              x={c.x}
-              y={c.y - 10}
-              textAnchor="middle"
-              fill="#004B47"
-              fontSize="9.5"
-              fontFamily="monospace"
-              fontWeight="600"
+        {coords.map((c) => {
+          const isSelected = c.originalIndex === selectedIndex;
+          const dateLabel = new Date(c.scan.created_at).toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          return (
+            <g
+              key={c.scan.id}
+              onClick={() => onSelectScan(c.originalIndex)}
+              className="cursor-pointer"
             >
-              {c.scan.result.stress_score}
-            </text>
-          </g>
-        ))}
+              <title>
+                {`${dateLabel} · Skor ${formatDecimal(c.scan.result.stress_score)}/100 (${c.scan.result.profile_name})`}
+              </title>
+              {isSelected && (
+                <circle
+                  cx={c.x}
+                  cy={c.y}
+                  r="9.5"
+                  className="fill-[#0FA8A3]/20 dark:fill-[#5EEAD4]/20"
+                />
+              )}
+              <circle
+                cx={c.x}
+                cy={c.y}
+                r={isSelected ? '5.5' : '4.5'}
+                className={
+                  isSelected
+                    ? 'fill-[#C9382E] stroke-white dark:fill-[#5EEAD4] dark:stroke-[#0E1013]'
+                    : 'fill-white stroke-[#0FA8A3] dark:fill-[#161920] dark:stroke-[#2DD4BF]'
+                }
+                strokeWidth="2.5"
+              />
+              <text
+                x={c.x}
+                y={c.y - 11}
+                textAnchor="middle"
+                className={
+                  isSelected
+                    ? 'fill-[#C9382E] dark:fill-[#5EEAD4]'
+                    : 'fill-[#004B47] dark:fill-[#E4E4E7]'
+                }
+                fontSize="9.5"
+                fontFamily="monospace"
+                fontWeight="700"
+              >
+                {formatDecimal(c.scan.result.stress_score)}
+              </text>
+            </g>
+          );
+        })}
       </svg>
       <div className="flex items-center justify-between text-[11px] font-mono text-[#0A3D3A]/60">
         <span>Scan Terawal</span>
-        <span>{ordered.length} rekaman terakhir</span>
+        <span>{ordered.length} rekaman terakhir · klik titik untuk melihat detail</span>
         <span>Terbaru</span>
       </div>
     </div>
@@ -250,9 +326,18 @@ function DashboardContent() {
 
   const activeScan = scans[selectedIndex] ?? scans[0] ?? null;
 
-  // Debounced What-If Simulator (250ms + AbortController)
+  const isSimModified = Boolean(
+    activeScan &&
+      simInput &&
+      (simInput.sleep_hours !== activeScan.input.sleep_hours ||
+        simInput.caffeine_cups !== activeScan.input.caffeine_cups ||
+        simInput.rmssd_ms !== activeScan.input.rmssd_ms ||
+        simInput.heart_rate_bpm !== activeScan.input.heart_rate_bpm),
+  );
+
+  // Debounced What-If Simulator (250ms + AbortController, hanya jalan saat slider/skenario diubah)
   useEffect(() => {
-    if (!activeScan || !simInput) return;
+    if (!activeScan || !simInput || !isSimModified) return;
 
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
@@ -264,7 +349,28 @@ function DashboardContent() {
         setSimResult(res);
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
-        setSimResult(mockSimulate({ baseline: activeScan.input, modified: simInput }));
+        const fallback = mockSimulate({ baseline: activeScan.input, modified: simInput });
+        const anchoredScore = Number(
+          clampNumber(activeScan.result.stress_score + fallback.delta_score, 0, 100).toFixed(1),
+        );
+        const anchoredDelta = Number(
+          (anchoredScore - activeScan.result.stress_score).toFixed(1),
+        );
+        setSimResult({
+          ...fallback,
+          baseline: {
+            ...fallback.baseline,
+            stress_score: activeScan.result.stress_score,
+            risk_level: activeScan.result.risk_level,
+            profile_name: activeScan.result.profile_name,
+            sympathetic_pct: activeScan.result.sympathetic_pct,
+          },
+          modified: {
+            ...fallback.modified,
+            stress_score: anchoredScore,
+          },
+          delta_score: anchoredDelta,
+        });
       }
     }, 250);
 
@@ -272,7 +378,9 @@ function DashboardContent() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [activeScan, simInput]);
+  }, [activeScan, simInput, isSimModified]);
+
+  const activeSimResult = isSimModified ? simResult : null;
 
   const handleSelectScan = (idx: number) => {
     setSelectedIndex(idx);
@@ -423,7 +531,7 @@ function DashboardContent() {
           )}
 
           {/* 1. HERO TELEMETRY CENTERPIECE (Deep Teal, Animated Dual Gauge + 4-Axis Radar) */}
-          <section className="relative rounded-3xl bg-[#004B47] text-white p-7 sm:p-10 overflow-hidden">
+          <section className="relative rounded-3xl bg-[#004B47] text-white p-7 sm:p-10 overflow-hidden print:[print-color-adjust:exact]">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-32 -right-24 w-80 h-80 rounded-full border border-white/10 bg-[#0FA8A3]/10"
@@ -432,7 +540,7 @@ function DashboardContent() {
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               {/* Left: Stress Dial + Profile */}
               <div className="lg:col-span-7 space-y-6">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#DDEEEC]/70">
                     Autonomic Stress Score
                   </span>
@@ -441,7 +549,16 @@ function DashboardContent() {
                   >
                     {riskMeta.label}
                   </span>
-                  <span className="text-[11px] font-mono text-[#DDEEEC]/60 ml-auto">
+                  {selectedIndex > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectScan(0)}
+                      className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-mono text-[#5EEAD4] hover:bg-white/15 cursor-pointer print:hidden"
+                    >
+                      Riwayat · Kembali ke terbaru
+                    </button>
+                  )}
+                  <span className="text-[11px] font-mono text-[#DDEEEC]/65 ml-auto">
                     {new Date(activeScan.created_at).toLocaleString('id-ID', {
                       day: '2-digit',
                       month: 'short',
@@ -482,7 +599,7 @@ function DashboardContent() {
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
                       <span className="font-mono text-3xl font-bold tabular-nums text-white">
-                        {activeScan.result.stress_score}
+                        {formatDecimal(activeScan.result.stress_score)}
                       </span>
                       <span className="font-mono text-[10px] text-[#DDEEEC]/65">/100</span>
                     </div>
@@ -515,16 +632,29 @@ function DashboardContent() {
                     />
                   </div>
                 </div>
+
+                {/* Konteks Scan Saat Pengukuran */}
+                <div className="pt-3 border-t border-white/12 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-mono text-[#DDEEEC]/80">
+                  <span>
+                    TIDUR <strong className="text-white">{formatDecimal(activeScan.input.sleep_hours)} jam</strong>
+                  </span>
+                  <span>
+                    KAFEIN <strong className="text-white">{activeScan.input.caffeine_cups} cangkir</strong>
+                  </span>
+                  <span>
+                    AKTIVITAS <strong className="text-[#5EEAD4]">{activeScan.input.activity_context}</strong>
+                  </span>
+                </div>
               </div>
 
               {/* Right: Live 4-Axis SVG Radar */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center border-t lg:border-t-0 lg:border-l border-white/12 pt-6 lg:pt-0 lg:pl-8">
                 <AutonomicRadarSvg
                   baseline={activeScan.result.radar_metrics}
-                  projected={simResult && simResult.delta_score !== 0 ? simResult.modified.radar_metrics : null}
+                  projected={activeSimResult ? activeSimResult.modified.radar_metrics : null}
                 />
-                {simResult && simResult.delta_score !== 0 && (
-                  <span className="text-[10px] font-mono text-[#DDEEEC]/75 mt-1">
+                {activeSimResult && (
+                  <span className="text-[10px] font-mono text-[#DDEEEC]/80 mt-1">
                     Garis putus-putus coral = proyeksi What-If Simulator
                   </span>
                 )}
@@ -538,12 +668,12 @@ function DashboardContent() {
             className="border-y border-[#004B47]/12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[#004B47]/10"
           >
             {[
-              { label: 'Heart Rate', val: `${activeScan.input.heart_rate_bpm}`, unit: 'BPM', note: 'Detak per menit' },
-              { label: 'RMSSD', val: `${activeScan.input.rmssd_ms}`, unit: 'ms', note: 'Kecepatan tubuh rileks' },
-              { label: 'SDNN', val: `${activeScan.input.sdnn_ms}`, unit: 'ms', note: 'Daya tahan stres' },
-              { label: 'pNN50', val: `${activeScan.input.pnn50_pct}`, unit: '%', note: 'Kelenturan ritme jantung' },
-              { label: 'LF / HF', val: `${activeScan.input.lf_hf_ratio}`, unit: 'rasio', note: 'Rasio tegang vs tenang' },
-              { label: 'Sinyal SQI', val: `${activeScan.input.signal_quality}`, unit: '%', note: 'Kejernihan kamera' },
+              { label: 'Heart Rate', val: `${Math.round(activeScan.input.heart_rate_bpm)}`, unit: 'BPM', note: 'Detak per menit' },
+              { label: 'RMSSD', val: formatDecimal(activeScan.input.rmssd_ms), unit: 'ms', note: 'Kecepatan tubuh rileks' },
+              { label: 'SDNN', val: formatDecimal(activeScan.input.sdnn_ms), unit: 'ms', note: 'Daya tahan stres' },
+              { label: 'pNN50', val: formatDecimal(activeScan.input.pnn50_pct), unit: '%', note: 'Kelenturan ritme jantung' },
+              { label: 'LF / HF', val: activeScan.input.lf_hf_ratio.toFixed(2), unit: 'rasio', note: 'Rasio tegang vs tenang' },
+              { label: 'Sinyal SQI', val: `${Math.round(activeScan.input.signal_quality)}`, unit: '%', note: 'Kejernihan kamera' },
             ].map((m) => (
               <div key={m.label} className="py-6 px-4 sm:px-5 space-y-1">
                 <div className="text-[11px] font-mono uppercase tracking-wider text-[#0A3D3A]/60">
@@ -574,28 +704,64 @@ function DashboardContent() {
                 </div>
               </div>
 
-              <TrendAreaChart scans={scans} />
+              <TrendAreaChart
+                scans={scans}
+                selectedIndex={selectedIndex}
+                onSelectScan={handleSelectScan}
+              />
 
               {scans.length > 1 && (
-                <div className="pt-2 flex flex-wrap gap-2">
-                  {scans.slice(0, 6).map((s, idx) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => handleSelectScan(idx)}
-                      className={`min-h-[44px] px-3.5 rounded-full text-xs font-mono tabular-nums transition-colors cursor-pointer ${
-                        idx === selectedIndex
-                          ? 'bg-[#004B47] text-white'
-                          : 'bg-[#004B47]/[0.07] text-[#0A3D3A] hover:bg-[#004B47]/15'
-                      }`}
-                    >
-                      {new Date(s.created_at).toLocaleDateString('id-ID', {
-                        day: '2-digit',
-                        month: 'short',
-                      })}{' '}
-                      · {s.result.stress_score}
-                    </button>
-                  ))}
+                <div className="pt-2 flex items-center gap-2 print:hidden">
+                  <button
+                    type="button"
+                    aria-label="Scan lebih lama"
+                    title="Scan lebih lama"
+                    disabled={selectedIndex >= scans.length - 1}
+                    onClick={() => handleSelectScan(Math.min(scans.length - 1, selectedIndex + 1))}
+                    className="h-11 w-11 shrink-0 rounded-xl border flex items-center justify-center transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed bg-[#FFFFFF] border-[#004B47]/22 text-[#083532] hover:border-[#0FA8A3]/70 hover:bg-[#F5FAF9] dark:bg-[#1A1F28] dark:border-white/14 dark:text-[#F4F4F5] dark:hover:border-[#5EEAD4]/45 dark:hover:bg-[#202632]"
+                  >
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  </button>
+
+                  <div className="flex-1 min-w-0">
+                    <label id="dashboard-scan-select-label" htmlFor="dashboard-scan-select" className="sr-only">
+                      Pilih rekaman scan
+                    </label>
+                    <ThemedSelect
+                      id="dashboard-scan-select"
+                      labelId="dashboard-scan-select-label"
+                      size="sm"
+                      value={activeScan.id}
+                      onChange={(id) => {
+                        const idx = scans.findIndex((s) => s.id === id);
+                        if (idx >= 0) handleSelectScan(idx);
+                      }}
+                      options={scans.map((s, idx) => {
+                        const dt = new Date(s.created_at).toLocaleString('id-ID', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        });
+                        const tag = idx === 0 ? ' · Terbaru' : '';
+                        return {
+                          value: s.id,
+                          label: `${dt} · Skor ${formatDecimal(s.result.stress_score)}/100${tag}`,
+                        };
+                      })}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Scan lebih baru"
+                    title="Scan lebih baru"
+                    disabled={selectedIndex <= 0}
+                    onClick={() => handleSelectScan(Math.max(0, selectedIndex - 1))}
+                    className="h-11 w-11 shrink-0 rounded-xl border flex items-center justify-center transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed bg-[#FFFFFF] border-[#004B47]/22 text-[#083532] hover:border-[#0FA8A3]/70 hover:bg-[#F5FAF9] dark:bg-[#1A1F28] dark:border-white/14 dark:text-[#F4F4F5] dark:hover:border-[#5EEAD4]/45 dark:hover:bg-[#202632]"
+                  >
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
                 </div>
               )}
             </section>
@@ -633,13 +799,13 @@ function DashboardContent() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/recovery"
-                  className="flex-1 h-11 px-5 rounded-full bg-[#004B47] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#063936] active:scale-[0.98] transition-all"
+                  className="flex-1 min-h-[44px] px-5 rounded-full bg-[#004B47] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#063936] dark:bg-[#0D3B38] dark:text-[#5EEAD4] dark:border dark:border-[#5EEAD4]/35 dark:hover:bg-[#134E4A] active:scale-[0.98] transition-all"
                 >
                   <span>Protokol 7 Hari</span>
                 </Link>
                 <Link
-                  href="/breathe"
-                  className="h-11 px-5 rounded-full bg-[#004B47]/[0.08] text-[#004B47] text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#004B47]/15 active:scale-[0.98] transition-all"
+                  href={`/breathe?protocol=${recommendBreatheProtocol(activeScan)}`}
+                  className="min-h-[44px] px-5 rounded-full bg-[#004B47]/[0.08] text-[#004B47] text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#004B47]/15 active:scale-[0.98] transition-all"
                 >
                   <Wind className="w-3.5 h-3.5 text-[#0FA8A3]" aria-hidden="true" />
                   <span>Studio Napas</span>
@@ -660,34 +826,128 @@ function DashboardContent() {
                       <span>What-If Recovery Simulator</span>
                     </h2>
                     <p className="text-xs text-[#0A3D3A]/70">
-                      Geser parameter atau pilih skenario cepat, lalu lihat proyeksi skor &amp; radar
-                      otonom berubah secara real-time.
+                      Geser parameter atau pilih skenario cepat untuk melihat proyeksi skor stres,
+                      profil otonom, dan 4 sumbu radar secara langsung.
                     </p>
                   </div>
                 </div>
 
-                {/* Live Delta Readout */}
-                {simResult && (
+                {/* Live Delta Readout (muncul hanya saat user mengubah parameter) */}
+                {activeSimResult ? (
                   <div
                     aria-live="polite"
-                    className={`inline-flex items-center gap-3 px-4 py-2.5 rounded-full ${
-                      simResult.delta_score <= 0
-                        ? 'bg-[#0FA8A3]/15 text-[#004B47]'
-                        : 'bg-[#FF5A52]/15 text-[#991B1B]'
+                    className={`inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border ${
+                      activeSimResult.delta_score <= 0
+                        ? 'bg-[#0FA8A3]/15 text-[#004B47] border-[#0FA8A3]/30 dark:bg-[#0D3B38] dark:text-[#5EEAD4] dark:border-[#5EEAD4]/30'
+                        : 'bg-[#FF5A52]/15 text-[#991B1B] border-[#FF5A52]/30 dark:text-[#FCA5A5]'
                     }`}
                   >
-                    {simResult.delta_score <= 0 ? (
-                      <TrendingDown className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
+                    {activeSimResult.delta_score <= 0 ? (
+                      <TrendingDown className="w-4 h-4 text-[#0FA8A3] dark:text-[#5EEAD4]" aria-hidden="true" />
                     ) : (
                       <TrendingUp className="w-4 h-4 text-[#FF5A52]" aria-hidden="true" />
                     )}
                     <span className="font-mono font-bold text-sm tabular-nums">
-                      Proyeksi: {simResult.modified.stress_score}/100 (
-                      {simResult.delta_score > 0 ? `+${simResult.delta_score}` : simResult.delta_score})
+                      Proyeksi: {formatDecimal(activeSimResult.modified.stress_score)}/100 (
+                      {activeSimResult.delta_score > 0
+                        ? `+${formatDecimal(activeSimResult.delta_score)}`
+                        : formatDecimal(activeSimResult.delta_score)}
+                      )
                     </span>
                   </div>
+                ) : (
+                  <span className="text-xs font-mono text-[#0A3D3A]/60">
+                    Geser slider atau pilih skenario untuk simulasi
+                  </span>
                 )}
               </div>
+
+              {/* Ringkasan Proyeksi Lengkap (tampil langsung di samping simulator saat aktif) */}
+              {activeSimResult && (
+                <div
+                  aria-live="polite"
+                  className="p-5 rounded-2xl border border-[#004B47]/15 bg-[#DDEEEC]/45 space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#004B47]">
+                        Proyeksi Profil &amp; Risiko
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-sm text-[#0A3D3A]">
+                          {activeSimResult.modified.profile_name}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            (RISK_LEVEL_META[activeSimResult.modified.risk_level] || RISK_LEVEL_META.Moderate).pillClass
+                          }`}
+                        >
+                          {(RISK_LEVEL_META[activeSimResult.modified.risk_level] || RISK_LEVEL_META.Moderate).label}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="text-xs font-mono text-[#0A3D3A]/80 tabular-nums">
+                      Simpatetik: {activeScan.result.sympathetic_pct}% →{' '}
+                      <strong className="text-[#004B47]">
+                        {activeSimResult.modified.sympathetic_pct}%
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[#004B47]/10">
+                    {(
+                      [
+                        {
+                          label: 'Tonus Vagal',
+                          base: activeScan.result.radar_metrics.vagal_tone,
+                          next: activeSimResult.modified.radar_metrics.vagal_tone,
+                        },
+                        {
+                          label: 'Keseimbangan',
+                          base: activeScan.result.radar_metrics.autonomic_balance,
+                          next: activeSimResult.modified.radar_metrics.autonomic_balance,
+                        },
+                        {
+                          label: 'Ketenangan',
+                          base: activeScan.result.radar_metrics.cardiac_calm,
+                          next: activeSimResult.modified.radar_metrics.cardiac_calm,
+                        },
+                        {
+                          label: 'Kesiapan Pulih',
+                          base: activeScan.result.radar_metrics.recovery_readiness,
+                          next: activeSimResult.modified.radar_metrics.recovery_readiness,
+                        },
+                      ] as const
+                    ).map((axis) => {
+                      const diff = Math.round(axis.next) - Math.round(axis.base);
+                      return (
+                        <div key={axis.label} className="space-y-0.5">
+                          <div className="text-[10px] font-mono uppercase text-[#0A3D3A]/65">
+                            {axis.label}
+                          </div>
+                          <div className="font-mono text-xs tabular-nums text-[#0A3D3A] flex items-center gap-1.5">
+                            <span className="text-[#0A3D3A]/60">{Math.round(axis.base)}%</span>
+                            <span aria-hidden="true">→</span>
+                            <strong className="text-[#004B47]">{Math.round(axis.next)}%</strong>
+                            {diff !== 0 && (
+                              <span
+                                className={
+                                  diff > 0
+                                    ? 'text-[10px] font-semibold text-[#0FA8A3]'
+                                    : 'text-[10px] font-semibold text-[#FF5A52]'
+                                }
+                              >
+                                ({diff > 0 ? `+${diff}` : diff})
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* 1-Click Scenario Pills */}
               <div className="flex flex-wrap items-center gap-2">
@@ -710,8 +970,9 @@ function DashboardContent() {
                 </button>
                 <button
                   type="button"
+                  disabled={!isSimModified}
                   onClick={() => applyQuickScenario('reset')}
-                  className="min-h-[44px] px-4 rounded-full text-xs font-medium text-[#0A3D3A]/70 hover:text-[#0A3D3A] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-medium text-[#0A3D3A]/70 hover:text-[#0A3D3A] disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   <span>Reset</span>
@@ -724,7 +985,7 @@ function DashboardContent() {
                   <div className="flex justify-between text-xs font-medium">
                     <label htmlFor="sim-sleep">Durasi Tidur</label>
                     <span className="font-mono tabular-nums text-[#004B47] font-bold">
-                      {simInput.sleep_hours} jam
+                      {formatDecimal(simInput.sleep_hours)} jam
                     </span>
                   </div>
                   <input
@@ -788,7 +1049,7 @@ function DashboardContent() {
                   <div className="flex justify-between text-xs font-medium">
                     <label htmlFor="sim-rmssd">Target RMSSD</label>
                     <span className="font-mono tabular-nums text-[#004B47] font-bold">
-                      {simInput.rmssd_ms} ms
+                      {formatDecimal(simInput.rmssd_ms)} ms
                     </span>
                   </div>
                   <input
@@ -820,7 +1081,7 @@ function DashboardContent() {
                   <div className="flex justify-between text-xs font-medium">
                     <label htmlFor="sim-bpm">Denyut Jantung</label>
                     <span className="font-mono tabular-nums text-[#004B47] font-bold">
-                      {simInput.heart_rate_bpm} BPM
+                      {Math.round(simInput.heart_rate_bpm)} BPM
                     </span>
                   </div>
                   <input
