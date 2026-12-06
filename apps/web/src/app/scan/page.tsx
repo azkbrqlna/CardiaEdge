@@ -268,6 +268,10 @@ function ScanContent() {
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    if (overlayCanvasRef.current) {
+      const ctx = overlayCanvasRef.current.getContext('2d');
+      ctx?.clearRect(0, 0, overlayCanvasRef.current.width, overlayCanvasRef.current.height);
+    }
     extractorRef.current?.dispose();
     extractorRef.current = null;
   }, []);
@@ -440,7 +444,7 @@ function ScanContent() {
     setLiveBpm(null);
     setLiveSqi(null);
 
-    if (cameraState !== 'ready') {
+    if (cameraState !== 'ready' || !streamRef.current) {
       await startCamera();
     }
     setScanning(true);
@@ -527,15 +531,79 @@ function ScanContent() {
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 w-full h-full"
                     />
+
+                    {/* Scan Complete Checkmark Overlay */}
+                    {savedScan && !scanning && !analyzing && (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="absolute inset-0 z-10 bg-[#062E2B]/95 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center space-y-4 animate-[editorialReveal_420ms_cubic-bezier(0.22,1,0.36,1)_both]"
+                      >
+                        <div className="w-20 h-20 flex items-center justify-center">
+                          <svg
+                            viewBox="0 0 80 80"
+                            className="w-full h-full"
+                            aria-hidden="true"
+                          >
+                            <circle
+                              cx="40"
+                              cy="40"
+                              r="34"
+                              fill="rgba(15, 168, 163, 0.14)"
+                              stroke="#5EEAD4"
+                              strokeWidth="3"
+                              pathLength={100}
+                              strokeDasharray="100"
+                              style={{
+                                animation:
+                                  'cardiaCheckRing 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                              }}
+                            />
+                            <path
+                              d="M 25 41 L 35 51 L 56 30"
+                              fill="none"
+                              stroke="#5EEAD4"
+                              strokeWidth="4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              pathLength={100}
+                              strokeDasharray="100"
+                              strokeDashoffset={100}
+                              style={{
+                                animation:
+                                  'cardiaCheckDraw 420ms cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards',
+                              }}
+                            />
+                          </svg>
+                        </div>
+
+                        <div className="space-y-1">
+                          <p className="font-editorial text-2xl sm:text-3xl text-white">
+                            Pemindaian Selesai
+                          </p>
+                          <p className="text-xs font-mono text-[#5EEAD4] tabular-nums">
+                            {savedScan.result.profile_name} · {savedScan.input.heart_rate_bpm} BPM ·
+                            RMSSD {savedScan.input.rmssd_ms} ms
+                          </p>
+                        </div>
+
+                        <p className="text-xs text-[#DDEEEC]/75 max-w-xs leading-relaxed">
+                          Kamera dimatikan otomatis demi privasi. Lihat detail hasil di bawah atau
+                          lanjut ke Dashboard.
+                        </p>
+                      </div>
+                    )}
                   </>
                 )}
 
                 {/* Live Overlay HUD */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
                   <span
                     className={`px-3 py-1 rounded-full backdrop-blur-md border text-[11px] font-mono tabular-nums inline-flex items-center gap-1.5 ${
                       isAutoPaused
-                        ? 'bg-[#FF5A52]/90 border-[#FF5A52] text-white'
+                        ? 'bg-[#C9382E]/95 border-[#C9382E] text-white'
+                        : savedScan && !scanning && !analyzing
+                        ? 'bg-[#0FA8A3]/25 border-[#5EEAD4]/50 text-[#5EEAD4]'
                         : 'bg-[#004B47]/85 border-white/15 text-white'
                     }`}
                   >
@@ -548,6 +616,11 @@ function ScanContent() {
                       <span>MEMINDAI · {elapsedSec}/{SCAN_DURATION_SEC}s</span>
                     ) : analyzing ? (
                       <span>MENGANALISIS ML...</span>
+                    ) : savedScan ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>PEMINDAIAN SELESAI</span>
+                      </>
                     ) : faceDetected ? (
                       <span>WAJAH TERKUNCI · SIAP</span>
                     ) : (
@@ -571,7 +644,7 @@ function ScanContent() {
                 </div>
 
                 {/* Auto-Pause / No-Face Banner */}
-                {cameraState === 'ready' && !faceDetected && (
+                {cameraState === 'ready' && !faceDetected && !savedScan && (
                   <div
                     role="status"
                     className="absolute bottom-3 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 px-4 py-2 rounded-full bg-[#C9382E]/95 text-white text-xs font-medium text-center shadow-sm"
@@ -597,7 +670,11 @@ function ScanContent() {
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-mono text-[#DDEEEC]/75">
                 <span>
-                  {isAutoPaused ? 'TERJEDA (MENUNGGU WAJAH)' : 'PROGRES PEMINDAIAN'}
+                  {isAutoPaused
+                    ? 'TERJEDA (MENUNGGU WAJAH)'
+                    : savedScan && !scanning
+                    ? 'PEMINDAIAN SELESAI'
+                    : 'PROGRES PEMINDAIAN'}
                 </span>
                 <span className="tabular-nums">{progressPct}%</span>
               </div>
@@ -625,6 +702,8 @@ function ScanContent() {
                     ? 'Terjeda (Menunggu Wajah)...'
                     : scanning
                     ? 'Sedang Memindai...'
+                    : savedScan
+                    ? 'Scan Ulang 20 Detik'
                     : 'Mulai Scan 20 Detik'}
                 </span>
               </button>
@@ -638,7 +717,7 @@ function ScanContent() {
                     setSavedScan(null);
                     rgbSamplesRef.current = [];
                     chartRef.current?.reset();
-                    if (cameraState !== 'ready') {
+                    if (cameraState !== 'ready' || !streamRef.current) {
                       void startCamera();
                     }
                   }}

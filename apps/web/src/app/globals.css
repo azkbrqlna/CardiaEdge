@@ -154,6 +154,26 @@ body {
   }
 }
 
+@keyframes cardiaCheckRing {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.25;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes cardiaCheckDraw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Mode Malam (Obsidian Deep) untuk seluruh halaman Workspace */
 :root.dark .workspace-shell {
   background-color: #0E1013;
