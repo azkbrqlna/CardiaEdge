@@ -112,6 +112,7 @@ export interface StoredPlanDay extends PlanDay {
 export interface StoredPlan {
   scan_id: string;
   source: 'gemini' | 'fallback';
+  created_at?: string;
   immediate_action: ImmediateAction;
   days: StoredPlanDay[];
 }

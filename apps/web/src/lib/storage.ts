@@ -15,6 +15,7 @@ export interface StorageAdapter {
   getLatestScan(): Promise<StoredScan | null>;
   listScans(limit?: number): Promise<StoredScan[]>;
   getPlan(scanId: string): Promise<StoredPlan | null>;
+  getLatestPlan(): Promise<StoredPlan | null>;
   savePlan(scanId: string, res: RecoveryPlanResponse): Promise<StoredPlan>;
   setMissionCompleted(planDayId: string, done: boolean): Promise<StoredPlanDay | null>;
   upsertLog(log: DailyLog): Promise<DailyLog>;
@@ -51,6 +52,13 @@ export const remoteStorage: StorageAdapter = {
 
   async getPlan(scanId) {
     const res = await fetch(`/api/data/plans?scan_id=${scanId}`, { headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.plan;
+  },
+
+  async getLatestPlan() {
+    const res = await fetch('/api/data/plans', { headers: { Accept: 'application/json' } });
     if (!res.ok) return null;
     const data = await res.json();
     return data.plan;
