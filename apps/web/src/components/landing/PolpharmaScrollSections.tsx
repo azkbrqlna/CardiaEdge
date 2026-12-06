@@ -22,33 +22,6 @@ const WHAT_WE_DO_ITEMS = [
   },
 ] as const;
 
-const PILLARS = [
-  {
-    step: '01',
-    tab: 'PulseCam Edge',
-    title: 'Pemindaian Nadi 20 Detik Tanpa Sentuhan',
-    body: 'Kamera laptop atau ponsel biasa membaca perubahan mikroskopis rona kapiler wajah secara lokal, dilengkapi Signal Quality Index (SQI) untuk memastikan kejernihan sinyal secara real-time.',
-  },
-  {
-    step: '02',
-    tab: 'ML Autonomic',
-    title: 'Klastering & Skor Stres Terkalibrasi',
-    body: 'Model K-Means & Random Forest menganalisis angka HRV dan konteks tidur/kafein untuk memetakan keseimbangan Simpatetik (Fight-or-Flight) vs Parasimpatetik (Rest-and-Digest).',
-  },
-  {
-    step: '03',
-    tab: 'What-If Simulator',
-    title: 'Simulasi Dampak Pemulihan Secara Instan',
-    body: 'Uji skenario perubahan jam tidur, asupan kafein, atau peningkatan RMSSD terhadap Autonomic Stress Score sebelum membuat keputusan harian.',
-  },
-  {
-    step: '04',
-    tab: 'Recovery Coach',
-    title: 'Panduan Napas & Protokol 7 Hari',
-    body: 'Gemini AI (dengan fallback protokol standar) menyusun aksi penenang 3–5 menit dan rencana regulasi 7 hari yang tersinkron dengan Studio Napas.',
-  },
-] as const;
-
 export function PolpharmaScrollSections() {
   // Section 3: Full-bleed photo parallax
   const photoWrapRef = useRef<HTMLDivElement>(null);
@@ -64,10 +37,6 @@ export function PolpharmaScrollSections() {
   // Section 6: Pinned statement (circle wipe + word fill)
   const stmtRef = useRef<HTMLDivElement>(null);
   const [stmtProgress, setStmtProgress] = useState(0);
-
-  // Section 7: Pinned 4-step pillars
-  const pillarsRef = useRef<HTMLDivElement>(null);
-  const [activePillar, setActivePillar] = useState(0);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -122,14 +91,6 @@ export function PolpharmaScrollSections() {
           setStmtProgress(prog);
         }
       }
-
-      // Section 7 Pinned Pillars
-      if (pillarsRef.current && isDesktop) {
-        const rect = pillarsRef.current.getBoundingClientRect();
-        const scrollable = Math.max(1, pillarsRef.current.offsetHeight - vh);
-        const prog = Math.max(0, Math.min(0.999, -rect.top / scrollable));
-        setActivePillar(Math.min(3, Math.floor(prog * 4)));
-      }
     };
 
     const onScroll = () => {
@@ -151,9 +112,6 @@ export function PolpharmaScrollSections() {
   }, []);
 
   const circleRadiusPct = Math.round(18 + stmtProgress * 125);
-  const currentPillar = PILLARS[activePillar];
-  const arcCircumference = 2 * Math.PI * 140;
-  const arcDashOffset = arcCircumference * (1 - (activePillar + 1) / 4);
 
   return (
     <>
@@ -361,114 +319,6 @@ export function PolpharmaScrollSections() {
                   unreadColor="#9AC8C4"
                 />
               </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Pinned 4-Step Pillars (Deep Teal) */}
-      <section
-        ref={pillarsRef}
-        data-nav-theme="dark"
-        className="relative md:h-[240vh] bg-[#004B47] text-white"
-      >
-        <div className="md:sticky md:top-0 min-h-[100svh] md:h-[100svh] flex items-center py-20 px-5 sm:px-10">
-          <div className="max-w-[1680px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left: Tab List + Crossfading Heading/Body */}
-            <div className="lg:col-span-5 space-y-8">
-              <Eyebrow light>Pilar Utama</Eyebrow>
-
-              <div className="flex flex-wrap gap-2">
-                {PILLARS.map((p, idx) => (
-                  <button
-                    key={p.step}
-                    type="button"
-                    onClick={() => setActivePillar(idx)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans transition-all cursor-pointer ${idx === activePillar
-                      ? 'bg-white text-[#0A3D3A] font-semibold'
-                      : 'border border-white/20 text-white/70 hover:text-white'
-                      }`}
-                  >
-                    {p.step} · {p.tab}
-                  </button>
-                ))}
-              </div>
-
-              <div className="space-y-4 min-h-[190px]">
-                <h2
-                  className="font-editorial font-normal leading-[1.06] tracking-[-0.02em] text-white"
-                  style={{ fontSize: 'clamp(2rem, 3.8vw, 3.25rem)' }}
-                >
-                  {currentPillar.title}
-                </h2>
-                <p className="font-sans text-base sm:text-lg text-white/80 leading-[1.55]">
-                  {currentPillar.body}
-                </p>
-              </div>
-            </div>
-
-            {/* Center: Diamond Visual + Clockwise Teal Progress Arc */}
-            <div className="lg:col-span-5 flex items-center justify-center">
-              <div className="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
-                <svg
-                  className="absolute inset-0 w-full h-full -rotate-90"
-                  viewBox="0 0 320 320"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="160"
-                    cy="160"
-                    r="140"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.14)"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    cx="160"
-                    cy="160"
-                    r="140"
-                    fill="none"
-                    stroke="#0FA8A3"
-                    strokeWidth="3"
-                    strokeDasharray={arcCircumference}
-                    strokeDashoffset={arcDashOffset}
-                    style={{ transition: 'stroke-dashoffset 450ms ease-out' }}
-                  />
-                </svg>
-
-                <div
-                  className="relative w-44 h-44 sm:w-52 sm:h-52 overflow-hidden rounded-[22px] border border-white/30 transition-transform duration-500"
-                  style={{ transform: `rotate(${45 + activePillar * 12}deg)` }}
-                >
-                  <Image
-                    src="/hero/calm-privacy.jpg"
-                    alt=""
-                    fill
-                    quality={95}
-                    sizes="(max-width: 768px) 640px, 640px"
-                    className="object-cover"
-                    style={{ transform: `rotate(${-(45 + activePillar * 12)}deg) scale(1.35)` }}
-                  />
-                </div>
-
-                <span className="absolute bottom-3 font-sans text-xs font-medium tracking-[0.12em] text-[#DDEEEC]">
-                  {currentPillar.step} / 04
-                </span>
-              </div>
-            </div>
-
-            {/* Right: Pagination Dots */}
-            <div className="lg:col-span-2 flex lg:flex-col items-center justify-center gap-3">
-              {PILLARS.map((p, idx) => (
-                <button
-                  key={p.step}
-                  type="button"
-                  aria-label={`Pilar ${p.step}`}
-                  onClick={() => setActivePillar(idx)}
-                  className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${idx === activePillar ? 'bg-[#0FA8A3] scale-125' : 'bg-white/30 hover:bg-white/60'
-                    }`}
-                />
-              ))}
             </div>
           </div>
         </div>
