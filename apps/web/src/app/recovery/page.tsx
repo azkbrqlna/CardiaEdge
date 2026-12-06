@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -25,6 +25,9 @@ import type { DailyLog, StoredPlan, StoredScan } from '@/lib/types';
 
 function resolveBreatheProtocol(technique: string): string {
   const lower = technique.toLowerCase();
+  if (lower.includes('coherent') || lower.includes('5-5') || lower.includes('reson')) {
+    return 'coherent-55';
+  }
   if (lower.includes('box') || lower.includes('4-4-4-4')) return 'box-4444';
   if (lower.includes('4-7-8')) return '4-7-8';
   return 'cyclic-sighing';
@@ -39,6 +42,7 @@ function RecoveryContent() {
   const [togglingDayId, setTogglingDayId] = useState<string | null>(null);
   const [savingCheckIn, setSavingCheckIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const autoGenPromiseRef = useRef<{ scanId: string; promise: Promise<StoredPlan> } | null>(null);
 
   // Daily check-in form state
   const [todayStr, setTodayStr] = useState('');
@@ -46,6 +50,16 @@ function RecoveryContent() {
   const [sleepHours, setSleepHours] = useState(7);
   const [notes, setNotes] = useState('');
   const [checkInSaved, setCheckInSaved] = useState(false);
+
+  const generateAndSavePlan = useCallback(async (targetScan: StoredScan): Promise<StoredPlan> => {
+    let res;
+    try {
+      res = await apiClient.generatePlan(targetScan.input, targetScan.result);
+    } catch {
+      res = mockGeneratePlan(targetScan.result.profile_name);
+    }
+    return remoteStorage.savePlan(targetScan.id, res);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -55,11 +69,6 @@ function RecoveryContent() {
         if (!active) return;
         setTodayStr(localToday);
         setLatestScan(scan);
-        if (scan) {
-          const existingPlan = await remoteStorage.getPlan(scan.id);
-          if (active) setPlan(existingPlan);
-        }
-        if (!active) return;
         setLogs(allLogs);
         const todayLog = allLogs.find((l) => l.log_date === localToday);
         if (todayLog) {
@@ -67,17 +76,60 @@ function RecoveryContent() {
           if (todayLog.sleep_hours !== null) setSleepHours(todayLog.sleep_hours);
           if (todayLog.notes) setNotes(todayLog.notes);
         }
+
+        if (!scan) {
+          setLoading(false);
+          return;
+        }
+
+        const existingPlan = await remoteStorage.getPlan(scan.id);
+        if (!active) return;
+
+        if (existingPlan) {
+          setPlan(existingPlan);
+          setLoading(false);
+          return;
+        }
+
+        // Otomatis susun protokol 7 hari begitu halaman dibuka jika scan terbaru belum punya protokol
+        setLoading(false);
+        setGenerating(true);
+
+        if (autoGenPromiseRef.current?.scanId !== scan.id) {
+          autoGenPromiseRef.current = {
+            scanId: scan.id,
+            promise: generateAndSavePlan(scan),
+          };
+        }
+
+        try {
+          const saved = await autoGenPromiseRef.current.promise;
+          if (active) {
+            setPlan(saved);
+          }
+        } catch (err) {
+          if (autoGenPromiseRef.current?.scanId === scan.id) {
+            autoGenPromiseRef.current = null;
+          }
+          if (active) {
+            setErrorMsg(
+              err instanceof Error ? err.message : 'Gagal menyusun protokol pemulihan otomatis.',
+            );
+          }
+        } finally {
+          if (active) setGenerating(false);
+        }
       })
       .catch(() => {
-        if (active) setErrorMsg('Gagal memuat data pemulihan. Silakan muat ulang halaman.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setErrorMsg('Gagal memuat data pemulihan. Silakan muat ulang halaman.');
+          setLoading(false);
+        }
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [generateAndSavePlan]);
 
   const handleGeneratePlan = async (scanToUse?: StoredScan) => {
     const targetScan = scanToUse ?? latestScan;
@@ -86,13 +138,11 @@ function RecoveryContent() {
     setErrorMsg(null);
     setGenerating(true);
     try {
-      let res;
-      try {
-        res = await apiClient.generatePlan(targetScan.input, targetScan.result);
-      } catch {
-        res = mockGeneratePlan(targetScan.result.profile_name);
-      }
-      const saved = await remoteStorage.savePlan(targetScan.id, res);
+      const saved = await generateAndSavePlan(targetScan);
+      autoGenPromiseRef.current = {
+        scanId: targetScan.id,
+        promise: Promise.resolve(saved),
+      };
       setPlan(saved);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal menyusun protokol pemulihan.');
@@ -226,32 +276,56 @@ function RecoveryContent() {
           {/* Left: Immediate Action + 7-Day Plan */}
           <div className="lg:col-span-8 space-y-6">
             {!plan ? (
-              <div className="rounded-3xl bg-white p-8 border border-[#004B47]/15 space-y-4">
-                <div className="flex items-center gap-3">
-                  <NumberBadge value="01" />
-                  <div>
-                    <h2 className="font-bold text-xl">
-                      Siap Menyusun Protokol untuk &ldquo;{latestScan.result.profile_name}&rdquo;
-                    </h2>
-                    <p className="text-xs text-[#0A3D3A]/70">
-                      Skor stres terakhir: {latestScan.result.stress_score}/100
-                    </p>
+              generating ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-3xl bg-white p-7 sm:p-8 border border-[#004B47]/15 space-y-6"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <Loader2 className="w-5 h-5 text-[#0FA8A3] animate-spin shrink-0" aria-hidden="true" />
+                    <div>
+                      <h2 className="font-bold text-xl text-[#0A3D3A]">
+                        Menyusun Protokol 7 Hari untuk &ldquo;{latestScan.result.profile_name}&rdquo;...
+                      </h2>
+                      <p className="text-xs text-[#0A3D3A]/70 mt-0.5">
+                        Menyesuaikan aksi seketika dan jadwal regulasi dengan skor stres{' '}
+                        {latestScan.result.stress_score}/100.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-3 animate-pulse">
+                    <div className="h-28 rounded-2xl bg-[#DDEEEC]/65" />
+                    <div className="h-12 rounded-xl bg-[#DDEEEC]/50" />
+                    <div className="h-12 rounded-xl bg-[#DDEEEC]/50" />
+                    <div className="h-12 rounded-xl bg-[#DDEEEC]/45" />
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={generating}
-                  onClick={() => void handleGeneratePlan()}
-                  className="min-h-[44px] px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-60 cursor-pointer"
-                >
-                  {generating ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  ) : (
+              ) : (
+                <div className="rounded-3xl bg-white p-8 border border-[#004B47]/15 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <NumberBadge value="01" />
+                    <div>
+                      <h2 className="font-bold text-xl">
+                        Protokol untuk &ldquo;{latestScan.result.profile_name}&rdquo; Belum Tersusun
+                      </h2>
+                      <p className="text-xs text-[#0A3D3A]/70">
+                        Skor stres terakhir: {latestScan.result.stress_score}/100. Klik tombol di
+                        bawah untuk mencoba menyusun ulang.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={generating}
+                    onClick={() => void handleGeneratePlan()}
+                    className="min-h-[44px] px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-60 cursor-pointer"
+                  >
                     <CalendarCheck className="w-4 h-4" aria-hidden="true" />
-                  )}
-                  <span>{generating ? 'Menyusun Protokol...' : 'Susun Protokol 7 Hari'}</span>
-                </button>
-              </div>
+                    <span>Coba Susun Protokol</span>
+                  </button>
+                </div>
+              )
             ) : (
               <>
                 {/* Immediate Action Card */}

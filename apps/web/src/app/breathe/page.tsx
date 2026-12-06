@@ -151,6 +151,31 @@ const PROTOCOLS: BreathingProtocol[] = [
       },
     ],
   },
+  {
+    id: 'coherent-55',
+    name: 'Coherent Breathing 5-5',
+    subtitle: 'Ritme 6 napas/menit tanpa tahan napas untuk menyelaraskan detak jantung dan HRV.',
+    phases: [
+      {
+        label: 'Tarik Napas',
+        shortLabel: 'TARIK',
+        hint: 'Hirup perlahan lewat hidung hingga perut mengembang lembut',
+        seconds: 5,
+        kind: 'inhale',
+        fromScale: 0.56,
+        toScale: 0.96,
+      },
+      {
+        label: 'Hembuskan',
+        shortLabel: 'HEMBUS',
+        hint: 'Keluarkan napas stabil dan halus tanpa dipaksakan',
+        seconds: 5,
+        kind: 'exhale',
+        fromScale: 0.96,
+        toScale: 0.56,
+      },
+    ],
+  },
 ];
 
 function playGentleChime(enabled: boolean, volume: number) {

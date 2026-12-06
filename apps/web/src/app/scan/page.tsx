@@ -18,6 +18,7 @@ import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
 import { LivePulseChart, type LivePulseChartHandle } from '@/components/scanner/LivePulseChart';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 import { apiClient } from '@/lib/api';
 import {
   ACTIVITY_CONTEXTS,
@@ -800,21 +801,20 @@ function ScanContent() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="activity-select" className="block text-xs font-medium">
+                  <label
+                    id="activity-select-label"
+                    htmlFor="activity-select"
+                    className="block text-xs font-medium"
+                  >
                     Aktivitas Terakhir
                   </label>
-                  <select
+                  <ThemedSelect<ActivityContext>
                     id="activity-select"
+                    labelId="activity-select-label"
                     value={activityContext}
-                    onChange={(e) => setActivityContext(e.target.value as ActivityContext)}
-                    className="w-full h-11 px-3 rounded-xl bg-transparent border-b border-[#004B47]/25 text-sm text-[#0A3D3A]"
-                  >
-                    {ACTIVITY_CONTEXTS.map((ctx) => (
-                      <option key={ctx} value={ctx}>
-                        {ctx}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setActivityContext}
+                    options={ACTIVITY_CONTEXTS.map((ctx) => ({ value: ctx, label: ctx }))}
+                  />
                 </div>
               </div>
             </div>

@@ -14,6 +14,7 @@ import {
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 import { ACTIVITY_CONTEXTS, INPUT_RANGES, STORAGE_KEYS } from '@/lib/constants';
 import { remoteStorage } from '@/lib/storage';
 import { applyDarkTheme, readDarkTheme } from '@/lib/theme';
@@ -245,76 +246,76 @@ function SettingsContent() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="space-y-1">
-                <label htmlFor="set-age" className="text-[11px] font-mono uppercase text-[#0A3D3A]/70">
+              <div className="space-y-1.5">
+                <label
+                  id="set-age-label"
+                  htmlFor="set-age"
+                  className="block text-[11px] font-mono uppercase text-[#0A3D3A]/70"
+                >
                   Rentang Usia
                 </label>
-                <select
+                <ThemedSelect<AgeGroup>
                   id="set-age"
+                  labelId="set-age-label"
+                  size="sm"
                   value={ageGroup}
-                  onChange={(e) => setAgeGroup(e.target.value as AgeGroup)}
-                  className="w-full h-10 px-3 rounded-xl bg-transparent border border-[#004B47]/20 text-xs text-[#0A3D3A]"
-                >
-                  {AGE_GROUPS.map((g) => (
-                    <option key={g} value={g}>
-                      {g} thn
-                    </option>
-                  ))}
-                </select>
+                  onChange={setAgeGroup}
+                  options={AGE_GROUPS.map((g) => ({ value: g, label: `${g} thn` }))}
+                />
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="set-ex" className="text-[11px] font-mono uppercase text-[#0A3D3A]/70">
+              <div className="space-y-1.5">
+                <label
+                  id="set-ex-label"
+                  htmlFor="set-ex"
+                  className="block text-[11px] font-mono uppercase text-[#0A3D3A]/70"
+                >
                   Olahraga
                 </label>
-                <select
+                <ThemedSelect<ExerciseFrequency>
                   id="set-ex"
+                  labelId="set-ex-label"
+                  size="sm"
                   value={exerciseFreq}
-                  onChange={(e) => setExerciseFreq(e.target.value as ExerciseFrequency)}
-                  className="w-full h-10 px-3 rounded-xl bg-transparent border border-[#004B47]/20 text-xs text-[#0A3D3A]"
-                >
-                  {EXERCISE_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setExerciseFreq}
+                  options={EXERCISE_OPTIONS.map((opt) => ({ value: opt, label: opt }))}
+                />
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="set-ctx" className="text-[11px] font-mono uppercase text-[#0A3D3A]/70">
+              <div className="space-y-1.5">
+                <label
+                  id="set-ctx-label"
+                  htmlFor="set-ctx"
+                  className="block text-[11px] font-mono uppercase text-[#0A3D3A]/70"
+                >
                   Aktivitas Default
                 </label>
-                <select
+                <ThemedSelect<ActivityContext>
                   id="set-ctx"
+                  labelId="set-ctx-label"
+                  size="sm"
                   value={activityContext}
-                  onChange={(e) => setActivityContext(e.target.value as ActivityContext)}
-                  className="w-full h-10 px-3 rounded-xl bg-transparent border border-[#004B47]/20 text-xs text-[#0A3D3A]"
-                >
-                  {ACTIVITY_CONTEXTS.map((ctx) => (
-                    <option key={ctx} value={ctx}>
-                      {ctx}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setActivityContext}
+                  options={ACTIVITY_CONTEXTS.map((ctx) => ({ value: ctx, label: ctx }))}
+                />
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="set-goal" className="text-[11px] font-mono uppercase text-[#0A3D3A]/70">
+              <div className="space-y-1.5">
+                <label
+                  id="set-goal-label"
+                  htmlFor="set-goal"
+                  className="block text-[11px] font-mono uppercase text-[#0A3D3A]/70"
+                >
                   Fokus Utama
                 </label>
-                <select
+                <ThemedSelect<PrimaryGoal>
                   id="set-goal"
+                  labelId="set-goal-label"
+                  size="sm"
                   value={primaryGoal}
-                  onChange={(e) => setPrimaryGoal(e.target.value as PrimaryGoal)}
-                  className="w-full h-10 px-3 rounded-xl bg-transparent border border-[#004B47]/20 text-xs text-[#0A3D3A]"
-                >
-                  {GOAL_OPTIONS.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setPrimaryGoal}
+                  options={GOAL_OPTIONS.map((g) => ({ value: g, label: g }))}
+                />
               </div>
             </div>
 
