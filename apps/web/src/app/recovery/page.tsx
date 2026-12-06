@@ -9,16 +9,15 @@ import {
   CheckCircle2,
   Circle,
   Flame,
-  Sparkles,
+  HeartPulse,
   Wind,
 } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
-import { DEMO_PRESETS } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
 import { formatIndonesianDate, getLocalDateString } from '@/lib/date';
-import { mockAnalyze, mockGeneratePlan } from '@/lib/mockApi';
+import { mockGeneratePlan } from '@/lib/mockApi';
 import { remoteStorage } from '@/lib/storage';
 import { calculateStreakFromLogs } from '@/lib/streak';
 import type { DailyLog, StoredPlan, StoredScan } from '@/lib/types';
@@ -93,30 +92,6 @@ function RecoveryContent() {
     }
   };
 
-  const handleCreateDemoAndPlan = async () => {
-    if (generating) return;
-    setErrorMsg(null);
-    setGenerating(true);
-    try {
-      const preset = DEMO_PRESETS[1];
-      const analysis = mockAnalyze(preset.data);
-      const savedScan = await remoteStorage.saveScan('demo', preset.data, analysis);
-      setLatestScan(savedScan);
-      let res;
-      try {
-        res = await apiClient.generatePlan(savedScan.input, savedScan.result);
-      } catch {
-        res = mockGeneratePlan(savedScan.result.profile_name);
-      }
-      const saved = await remoteStorage.savePlan(savedScan.id, res);
-      setPlan(saved);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal membuat protokol demo.');
-    } finally {
-      setGenerating(false);
-    }
-  };
-
   const handleToggleDay = async (dayId: string, done: boolean) => {
     setErrorMsg(null);
     try {
@@ -185,7 +160,7 @@ function RecoveryContent() {
       headerRight={
         <Link
           href="/breathe"
-          className="h-11 px-6 rounded-full bg-[#FF5A52] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 transition-all"
+          className="h-11 px-6 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 transition-all"
         >
           <Wind className="w-4 h-4" aria-hidden="true" />
           <span>Buka Studio Napas</span>
@@ -216,30 +191,21 @@ function RecoveryContent() {
       ) : !latestScan ? (
         <div className="rounded-3xl bg-white p-8 sm:p-12 border border-[#004B47]/15 text-center max-w-2xl mx-auto space-y-5">
           <div className="w-14 h-14 rounded-2xl bg-[#DDEEEC] mx-auto flex items-center justify-center">
-            <Sparkles className="w-7 h-7 text-[#004B47]" aria-hidden="true" />
+            <HeartPulse className="w-7 h-7 text-[#004B47]" aria-hidden="true" />
           </div>
           <h2 className="font-bold text-2xl">Belum Ada Hasil Scan untuk Protokol</h2>
           <p className="text-sm text-[#0A3D3A]/75 leading-relaxed">
             Protokol pemulihan disesuaikan dengan profil otonom dari hasil scan terakhirmu. Mulai
-            scan 20 detik atau buat protokol dari data contoh.
+            scan 20 detik untuk menyusun rencana pemulihan personalmu.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               href="/scan"
-              className="h-11 px-6 rounded-full bg-[#FF5A52] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105"
+              className="h-11 px-6 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105"
             >
               <Camera className="w-4 h-4" aria-hidden="true" />
               <span>Mulai Scan 20 Detik</span>
             </Link>
-            <button
-              type="button"
-              disabled={generating}
-              onClick={() => void handleCreateDemoAndPlan()}
-              className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-50 cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>{generating ? 'Menyusun...' : 'Buat Protokol Demo'}</span>
-            </button>
           </div>
         </div>
       ) : (
@@ -265,7 +231,7 @@ function RecoveryContent() {
                   onClick={() => void handleGeneratePlan()}
                   className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-50 cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <CalendarCheck className="w-4 h-4" aria-hidden="true" />
                   <span>{generating ? 'Menyusun Protokol...' : 'Susun Protokol 7 Hari'}</span>
                 </button>
               </div>
@@ -274,7 +240,7 @@ function RecoveryContent() {
                 {/* Immediate Action Card */}
                 <section className="rounded-3xl bg-[#004B47] text-white p-6 sm:p-8 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="px-3 py-1 rounded-full bg-[#FF5A52] text-white text-xs font-semibold">
+                    <span className="px-3 py-1 rounded-full bg-[#C9382E] text-white text-xs font-semibold">
                       Aksi Seketika · {plan.immediate_action.duration_minutes} Menit
                     </span>
                     <span className="text-xs font-mono text-[#DDEEEC]/75">
@@ -393,7 +359,7 @@ function RecoveryContent() {
                 </span>
               </div>
               <p className="text-[11px] text-[#0A3D3A]/65 leading-relaxed">
-                Tidak masalah jika terlewat satu hari — fokus kita adalah kesadaran diri, bukan
+                Tidak masalah jika terlewat satu hari. Fokus kita adalah kesadaran diri, bukan
                 kesempurnaan angka.
               </p>
 

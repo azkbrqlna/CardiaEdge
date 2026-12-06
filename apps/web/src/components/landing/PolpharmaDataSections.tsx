@@ -263,7 +263,7 @@ export function PolpharmaDataSections() {
                 Klasifikasi Kondisi Saraf Otonom
               </h2>
             </div>
-            <MoreCircleBadge href="/scan" label="Uji dengan scan / demo" />
+            <MoreCircleBadge href="/scan" label="Mulai scan 20 detik" />
           </div>
 
           <div className="overflow-x-auto">

@@ -12,7 +12,7 @@ export function ExportCard({ scan }: { scan: StoredScan }) {
           RINGKASAN SKRINING · {new Date(scan.created_at).toLocaleDateString('id-ID')}
         </div>
         <div className="font-bold text-base">
-          {scan.result.profile_name} — Skor {scan.result.stress_score}/100 ({scan.input.heart_rate_bpm} BPM)
+          {scan.result.profile_name} · Skor {scan.result.stress_score}/100 ({scan.input.heart_rate_bpm} BPM)
         </div>
       </div>
       <button

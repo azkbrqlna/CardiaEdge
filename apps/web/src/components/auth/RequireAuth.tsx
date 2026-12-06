@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { PulseLoadingScreen } from '@/components/ui/PulseLoadingScreen';
 import { useRequireAuth } from '@/lib/useSession';
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -9,13 +9,16 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (status !== 'authenticated') {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-[var(--bg)] text-[var(--ink-muted)] text-xs font-mono uppercase tracking-wider gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[var(--primary)]" aria-hidden="true" />
-        <span>{status === 'loading' ? 'Memeriksa sesi akun…' : 'Mengarahkan ke halaman masuk…'}</span>
-      </div>
+      <PulseLoadingScreen
+        title={status === 'loading' ? 'Menyiapkan Workspace' : 'Mengarahkan ke Masuk'}
+        subtitle={
+          status === 'loading'
+            ? 'Memverifikasi sesi akun Anda…'
+            : 'Membuka halaman autentikasi CardiaEdge…'
+        }
+      />
     );
   }
 
   return <>{children}</>;
 }
-

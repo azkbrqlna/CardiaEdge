@@ -27,7 +27,7 @@ const PILLARS = [
     step: '01',
     tab: 'PulseCam Edge',
     title: 'Pemindaian Nadi 20 Detik Tanpa Sentuhan',
-    body: 'Kamera laptop atau ponsel biasa membaca perubahan mikroskopis rona kapiler wajah secara lokal—dilengkapi Signal Quality Index (SQI) dan 3 preset demo bila tanpa webcam.',
+    body: 'Kamera laptop atau ponsel biasa membaca perubahan mikroskopis rona kapiler wajah secara lokal, dilengkapi Signal Quality Index (SQI) untuk memastikan kejernihan sinyal secara real-time.',
   },
   {
     step: '02',
@@ -171,7 +171,7 @@ export function PolpharmaScrollSections() {
                 className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-white"
                 style={{ fontSize: 'clamp(2rem, 4.4vw, 3.9rem)' }}
               >
-                Kesadaran stres otonom tidak seharusnya bergantung pada perangkat mahal—cukup kamera yang sudah kamu
+                Kesadaran stres otonom tidak seharusnya bergantung pada perangkat mahal. Cukup kamera yang sudah kamu
                 genggam, diproses 100% di browsermu.
               </h2>
             </div>
@@ -208,7 +208,7 @@ export function PolpharmaScrollSections() {
               className="font-editorial font-normal leading-[1.06] tracking-[-0.02em]"
               style={{ fontSize: 'clamp(2rem, 4.2vw, 3.6rem)' }}
             >
-              Membaca refleksi cahaya kapiler di kulit wajah—tanpa elektroda, tanpa menyentuh tubuh.
+              Membaca refleksi cahaya kapiler di kulit wajah, tanpa elektroda dan tanpa menyentuh tubuh.
             </h2>
           </div>
 
@@ -247,7 +247,7 @@ export function PolpharmaScrollSections() {
               },
               {
                 num: '0 KB',
-                label: 'Citra atau video wajah yang dikirim ke server—seluruh DSP berjalan lokal di browser.',
+                label: 'Citra atau video wajah yang dikirim ke server. Seluruh DSP berjalan lokal di browser.',
               },
               {
                 num: '4',
@@ -266,7 +266,7 @@ export function PolpharmaScrollSections() {
         </div>
       </section>
 
-      {/* 5. "What We Do" — Multi-Layer Parallax + Scroll-Linked Text Fill (Pale Mint) */}
+      {/* 5. "What We Do": Multi-Layer Parallax + Scroll-Linked Text Fill (Pale Mint) */}
       <section
         ref={whatRef}
         data-nav-theme="light"
@@ -355,7 +355,7 @@ export function PolpharmaScrollSections() {
                 style={{ fontSize: 'clamp(1.85rem, 3.8vw, 3.35rem)' }}
               >
                 <ScrollFillText
-                  text="Setiap frame webcam diproses langsung di memori browser. Tidak ada rekaman wajah yang disimpan, tidak ada unggahan video ke cloud—hanya angka BPM dan HRV yang kamu kendalikan sepenuhnya."
+                  text="Setiap frame webcam diproses langsung di memori browser. Tidak ada rekaman wajah yang disimpan, tidak ada unggahan video ke cloud. Hanya angka BPM dan HRV yang kamu kendalikan sepenuhnya."
                   progress={stmtProgress}
                   readColor="#0A3D3A"
                   unreadColor="#9AC8C4"

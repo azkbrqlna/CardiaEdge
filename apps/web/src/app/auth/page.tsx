@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   AlertCircle,
   ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -20,6 +19,7 @@ import {
   User,
 } from 'lucide-react';
 import { Eyebrow, HairlineRule } from '@/components/landing/PolpharmaMotifs';
+import { PulseLoadingScreen } from '@/components/ui/PulseLoadingScreen';
 import {
   AuthRequestError,
   login,
@@ -28,7 +28,6 @@ import {
   type AuthRequestError as AuthError,
 } from '@/lib/auth';
 import { applyDarkTheme, syncDarkTheme } from '@/lib/theme';
-import type { SessionUser } from '@/lib/types';
 import { primeSessionCache, useSession } from '@/lib/useSession';
 
 type Tab = 'login' | 'register';
@@ -127,19 +126,20 @@ function AuthContent() {
   const searchParams = useSearchParams();
   const nextPath = safeInternalPath(searchParams.get('next') ?? searchParams.get('redirect'));
   const { status, user } = useSession();
-  const redirectTimerRef = useRef<number | null>(null);
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
     Promise.resolve().then(() => {
       setDarkMode(syncDarkTheme());
     });
-    return () => {
-      if (redirectTimerRef.current !== null) {
-        window.clearTimeout(redirectTimerRef.current);
-      }
-    };
   }, []);
+
+  useEffect(() => {
+    if (status === 'authenticated' && user) {
+      const dest = user.onboarding_completed === false ? '/onboarding' : nextPath;
+      router.replace(dest);
+    }
+  }, [status, user, nextPath, router]);
 
   const toggleDarkMode = () => {
     const next = !darkMode;
@@ -193,10 +193,7 @@ function AuthContent() {
       const sessionUser = await login({ email: email.trim().toLowerCase(), password });
       primeSessionCache(sessionUser);
       const target = sessionUser.onboarding_completed === false ? '/onboarding' : nextPath;
-      setSuccessMsg(`Selamat datang kembali, ${sessionUser.full_name}. Mengarahkan…`);
-      redirectTimerRef.current = window.setTimeout(() => {
-        router.replace(target);
-      }, 280);
+      router.replace(target);
     } catch (error) {
       setErrorMsg(toMessage(error, 'Gagal masuk. Periksa kembali email dan kata sandi Anda.'));
       setIsLoading(false);
@@ -231,10 +228,7 @@ function AuthContent() {
         password,
       });
       primeSessionCache(sessionUser);
-      setSuccessMsg(`Akun ${sessionUser.full_name} berhasil dibuat. Menyiapkan kalibrasi awal…`);
-      redirectTimerRef.current = window.setTimeout(() => {
-        router.replace('/onboarding');
-      }, 280);
+      router.replace('/onboarding');
     } catch (error) {
       setErrorMsg(toMessage(error, 'Pendaftaran gagal. Silakan coba sesaat lagi.'));
       setIsLoading(false);
@@ -266,19 +260,24 @@ function AuthContent() {
 
   if (status === 'loading') {
     return (
-      <div className="w-full min-h-screen flex items-center justify-center text-xs font-mono uppercase tracking-wider text-[#0A3D3A]/70 gap-2 bg-[#E8F3F1]">
-        <Loader2 className="w-4 h-4 animate-spin text-[#0FA8A3]" />
-        <span>Menghubungkan sesi…</span>
-      </div>
+      <PulseLoadingScreen
+        title="Menyelaraskan Sesi"
+        subtitle="Menghubungkan ke akun CardiaEdge Anda…"
+      />
     );
   }
 
   if (status === 'authenticated' && user) {
-    const dest = user.onboarding_completed === false ? '/onboarding' : nextPath;
+    const needsOnboarding = user.onboarding_completed === false;
     return (
-      <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#E8F3F1]">
-        <SignedInCard user={user} nextPath={dest} />
-      </div>
+      <PulseLoadingScreen
+        title={needsOnboarding ? 'Menyiapkan Kalibrasi' : 'Membuka Workspace'}
+        subtitle={
+          needsOnboarding
+            ? `Selamat datang, ${user.full_name}. Membuka kalibrasi awal…`
+            : `Selamat datang kembali, ${user.full_name}. Mengarahkan ke Dashboard…`
+        }
+      />
     );
   }
 
@@ -318,7 +317,7 @@ function AuthContent() {
 
           <Link
             href="/"
-            className="h-9 px-3.5 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-[#DDEEEC] hover:bg-white/20 hover:text-white inline-flex items-center gap-1.5 transition-colors"
+            className="min-h-[44px] px-4 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-[#DDEEEC] hover:bg-white/20 hover:text-white inline-flex items-center gap-1.5 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Kembali ke Beranda</span>
@@ -377,13 +376,13 @@ function AuthContent() {
               type="button"
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-              className="h-9 w-9 rounded-full bg-white/80 border border-[#004B47]/15 text-[#0A3D3A] inline-flex items-center justify-center cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-full bg-white/80 border border-[#004B47]/15 text-[#0A3D3A] inline-flex items-center justify-center cursor-pointer"
             >
-              {darkMode ? <Sun className="w-3.5 h-3.5 text-[#2DD4BF]" /> : <Moon className="w-3.5 h-3.5" />}
+              {darkMode ? <Sun className="w-4 h-4 text-[#2DD4BF]" /> : <Moon className="w-4 h-4" />}
             </button>
             <Link
               href="/"
-              className="h-9 px-3.5 rounded-full bg-white/80 border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 rounded-full bg-white/80 border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Beranda</span>
@@ -397,7 +396,7 @@ function AuthContent() {
             type="button"
             onClick={toggleDarkMode}
             aria-label={darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-            className="h-9 px-3.5 rounded-full bg-white/80 border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-white transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 rounded-full bg-white/80 border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-white transition-colors cursor-pointer"
           >
             {darkMode ? (
               <>
@@ -503,14 +502,10 @@ function AuthContent() {
                   type="submit"
                   disabled={isLoading}
                   aria-busy={isLoading}
-                  className="w-full h-12 px-6 rounded-full bg-[#FF5A52] hover:brightness-105 disabled:opacity-60 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
+                  className="w-full h-12 px-6 rounded-full bg-[#C9382E] hover:brightness-105 disabled:opacity-60 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
                 >
                   <span>{isLoading ? 'Memeriksa…' : 'Masuk ke Dashboard'}</span>
-                  {isLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  )}
+                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 </button>
               </div>
             </form>
@@ -580,14 +575,10 @@ function AuthContent() {
                   type="submit"
                   disabled={isLoading}
                   aria-busy={isLoading}
-                  className="w-full h-12 px-6 rounded-full bg-[#FF5A52] hover:brightness-105 disabled:opacity-60 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
+                  className="w-full h-12 px-6 rounded-full bg-[#C9382E] hover:brightness-105 disabled:opacity-60 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
                 >
                   <span>{isLoading ? 'Mendaftarkan…' : 'Daftar & Lanjut Kalibrasi'}</span>
-                  {isLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  )}
+                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 </button>
               </div>
             </form>
@@ -607,29 +598,6 @@ function AuthContent() {
   );
 }
 
-function SignedInCard({ user, nextPath }: { user: SessionUser; nextPath: string }) {
-  return (
-    <div className="max-w-md w-full mx-auto bg-white border border-[#004B47]/15 rounded-3xl p-8 space-y-6 text-center shadow-xs">
-      <div className="w-14 h-14 rounded-2xl bg-[#E8F3F1] text-[#0FA8A3] flex items-center justify-center mx-auto border border-[#0FA8A3]/30">
-        <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
-      </div>
-      <div className="space-y-2">
-        <h1 className="font-editorial font-normal text-3xl text-[#0A3D3A]">Sesi Sudah Aktif</h1>
-        <p className="text-xs text-[#0A3D3A]/75 break-words leading-relaxed">
-          Masuk sebagai <strong className="text-[#0A3D3A]">{user.full_name}</strong> ({user.email}).
-        </p>
-      </div>
-      <Link
-        href={nextPath}
-        className="inline-flex items-center justify-center gap-2 w-full h-12 px-6 rounded-full bg-[#FF5A52] text-white font-semibold text-sm transition-all hover:brightness-105 active:scale-[0.98]"
-      >
-        <span>Lanjutkan ke Workspace</span>
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-      </Link>
-    </div>
-  );
-}
-
 function toMessage(error: unknown, fallback: string): string {
   if (error instanceof AuthRequestError || (error as AuthError | undefined)?.status) {
     return (error as Error).message || fallback;
@@ -642,10 +610,10 @@ export default function AuthPage() {
     <div className="workspace-shell h-screen h-dvh w-full overflow-hidden bg-[#E8F3F1] text-[#0A3D3A] selection:bg-[#004B47] selection:text-white transition-colors duration-300">
       <React.Suspense
         fallback={
-          <div className="w-full min-h-screen flex items-center justify-center text-xs font-mono uppercase tracking-wider text-[#0A3D3A]/70 gap-2 bg-[#E8F3F1]">
-            <Loader2 className="w-4 h-4 animate-spin text-[#0FA8A3]" />
-            <span>Memuat autentikasi…</span>
-          </div>
+          <PulseLoadingScreen
+            title="Menyiapkan Autentikasi"
+            subtitle="Memuat ruang masuk CardiaEdge…"
+          />
         }
       >
         <AuthContent />

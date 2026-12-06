@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import {
   Activity,
   ArrowLeft,
-  ArrowRight,
   Check,
   Coffee,
   Compass,
@@ -14,9 +13,9 @@ import {
   Loader2,
   Moon,
   ShieldCheck,
-  Zap,
 } from 'lucide-react';
 import { Eyebrow, HairlineRule } from '@/components/landing/PolpharmaMotifs';
+import { PulseLoadingScreen } from '@/components/ui/PulseLoadingScreen';
 import { ACTIVITY_CONTEXTS, INPUT_RANGES } from '@/lib/constants';
 import { syncDarkTheme } from '@/lib/theme';
 import type {
@@ -106,10 +105,14 @@ export default function OnboardingPage() {
 
   if (status === 'loading' || status !== 'authenticated' || !user || user.onboarding_completed) {
     return (
-      <div className="workspace-shell h-screen h-dvh w-full flex items-center justify-center bg-[#E8F3F1] text-[#0A3D3A] gap-2 text-xs font-mono">
-        <Loader2 className="w-4 h-4 animate-spin text-[#0FA8A3]" />
-        <span>Memuat kalibrasi profil...</span>
-      </div>
+      <PulseLoadingScreen
+        title={user?.onboarding_completed ? 'Membuka Dashboard' : 'Menyiapkan Kalibrasi'}
+        subtitle={
+          user?.onboarding_completed
+            ? 'Profil kalibrasi sudah aktif, mengarahkan ke Dashboard…'
+            : 'Memuat kalibrasi profil fisiologis awal…'
+        }
+      />
     );
   }
 
@@ -164,10 +167,10 @@ export default function OnboardingPage() {
           {step === 0 && (
             <>
               <div className="relative w-44 h-44 flex items-center justify-center">
-                <div className="absolute inset-0 rounded-full border border-[#0FA8A3]/35 animate-[pulseHalo_2.4s_ease-in-out_infinite]" />
-                <div className="absolute inset-5 rounded-full border border-white/20 animate-[pulseHalo_2.4s_ease-in-out_400ms_infinite]" />
-                <div className="w-24 h-24 rounded-full bg-[#0FA8A3]/20 border border-[#0FA8A3] flex flex-col items-center justify-center">
-                  <HeartPulse className="w-7 h-7 text-[#0FA8A3] mb-1" aria-hidden="true" />
+                <div className="absolute inset-0 rounded-full border border-[#5EEAD4]/35" />
+                <div className="absolute inset-5 rounded-full border border-white/20" />
+                <div className="w-24 h-24 rounded-full bg-[#0FA8A3]/20 border border-[#5EEAD4] flex flex-col items-center justify-center">
+                  <HeartPulse className="w-7 h-7 text-[#5EEAD4] mb-1" aria-hidden="true" />
                   <span className="font-mono text-sm font-bold tabular-nums">{ageGroup}</span>
                 </div>
               </div>
@@ -263,9 +266,9 @@ export default function OnboardingPage() {
           {step === 3 && (
             <>
               <div className="relative w-44 h-44 flex items-center justify-center">
-                <div className="absolute inset-2 rounded-[32px] rotate-12 border border-white/15 animate-[pulseHalo_2.2s_ease-in-out_infinite]" />
-                <div className="w-28 h-28 rounded-[28px] bg-[#0FA8A3]/20 border border-[#0FA8A3] flex flex-col items-center justify-center px-3">
-                  <Activity className="w-8 h-8 text-[#0FA8A3] mb-1.5" aria-hidden="true" />
+                <div className="absolute inset-2 rounded-[32px] rotate-12 border border-white/15" />
+                <div className="w-28 h-28 rounded-[28px] bg-[#0FA8A3]/20 border border-[#5EEAD4] flex flex-col items-center justify-center px-3">
+                  <Activity className="w-8 h-8 text-[#5EEAD4] mb-1.5" aria-hidden="true" />
                   <span className="text-[11px] font-mono text-white font-semibold">
                     {activityContext}
                   </span>
@@ -298,7 +301,7 @@ export default function OnboardingPage() {
                     />
                   );
                 })}
-                <Zap className="relative z-10 w-8 h-8 text-[#0FA8A3]" aria-hidden="true" />
+                <Activity className="relative z-10 w-8 h-8 text-[#0FA8A3]" aria-hidden="true" />
               </div>
               <div className="space-y-1.5 max-w-xs">
                 <Eyebrow light>Adaptasi Kardiovaskular</Eyebrow>
@@ -311,7 +314,7 @@ export default function OnboardingPage() {
           {step === 5 && (
             <>
               <div className="relative w-44 h-44 flex items-center justify-center">
-                <div className="absolute inset-0 rounded-full border border-[#0FA8A3]/40 animate-[pulseHalo_2.5s_ease-in-out_infinite]" />
+                <div className="absolute inset-0 rounded-full border border-[#5EEAD4]/40" />
                 <div className="w-28 h-28 rounded-full bg-[#FF5A52]/20 border border-[#FF5A52] flex flex-col items-center justify-center p-3">
                   <Compass className="w-8 h-8 text-[#FF5A52] mb-1" aria-hidden="true" />
                   <span className="text-[10px] font-mono uppercase tracking-wider text-white">
@@ -641,21 +644,16 @@ export default function OnboardingPage() {
                 className="h-12 px-7 rounded-full bg-[#004B47] text-white text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#063936] cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>Lanjutkan</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             ) : (
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
-                className="h-12 px-7 rounded-full bg-[#FF5A52] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-105 disabled:opacity-50 cursor-pointer active:scale-[0.98] transition-all"
+                className="h-12 px-7 rounded-full bg-[#C9382E] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-105 disabled:opacity-50 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>{submitting ? 'Menyimpan...' : 'Simpan & Masuk Dashboard'}</span>
-                {submitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                )}
+                {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
               </button>
             )}
           </div>

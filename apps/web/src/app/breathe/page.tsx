@@ -307,7 +307,7 @@ function BreatheContent() {
             {livePulseOn && (
               <span
                 aria-live="polite"
-                className="px-3 py-1 rounded-full bg-white/10 border border-[#0FA8A3]/50 text-[#0FA8A3] font-semibold inline-flex items-center gap-1.5"
+                className="px-3 py-1 rounded-full bg-white/10 border border-[#5EEAD4]/50 text-[#5EEAD4] font-semibold inline-flex items-center gap-1.5"
               >
                 <Activity className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{liveBpm ? `${liveBpm} BPM` : 'Mengukur...'}</span>
@@ -353,7 +353,7 @@ function BreatheContent() {
             <button
               type="button"
               onClick={() => setRunning((r) => !r)}
-              className="h-11 px-7 rounded-full bg-[#FF5A52] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 cursor-pointer"
+              className="h-11 px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 cursor-pointer"
             >
               {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               <span>{running ? 'Jeda' : 'Mulai'}</span>
@@ -472,7 +472,7 @@ function BreatheContent() {
             </p>
             <Link
               href="/scan?compare=1"
-              className="w-full h-11 px-5 rounded-full bg-[#FF5A52] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
+              className="w-full h-11 px-5 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
             >
               <Activity className="w-4 h-4" aria-hidden="true" />
               <span>Uji Dampak Napas (Scan Ulang)</span>

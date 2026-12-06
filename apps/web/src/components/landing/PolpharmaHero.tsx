@@ -144,7 +144,7 @@ export function PolpharmaHero() {
               <button
                 type="button"
                 onClick={handleStartScan}
-                className="h-12 px-7 rounded-full bg-[#FF5A52] text-white text-sm font-medium inline-flex items-center hover:brightness-105 transition-all cursor-pointer"
+                className="h-12 px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center hover:brightness-105 transition-all cursor-pointer"
               >
                 Mulai scan 20 detik
               </button>

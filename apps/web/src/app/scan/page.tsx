@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
-  ArrowRight,
   Camera,
   CameraOff,
   CheckCircle2,
@@ -23,7 +22,6 @@ import { apiClient } from '@/lib/api';
 import {
   ACTIVITY_CONTEXTS,
   INPUT_RANGES,
-  NON_DIAGNOSTIC_DISCLAIMER,
   STORAGE_KEYS,
 } from '@/lib/constants';
 import { mockAnalyze } from '@/lib/mockApi';
@@ -565,7 +563,7 @@ function ScanContent() {
                     )}
                     <span
                       aria-live="polite"
-                      className="px-3 py-1 rounded-full bg-[#004B47]/85 backdrop-blur-md border border-white/15 text-xs font-mono tabular-nums text-[#0FA8A3] font-semibold"
+                      className="px-3 py-1 rounded-full bg-[#004B47]/85 backdrop-blur-md border border-white/15 text-xs font-mono tabular-nums text-[#5EEAD4] font-semibold"
                     >
                       {liveBpm ? `${liveBpm} BPM` : '-- BPM'}
                     </span>
@@ -576,11 +574,11 @@ function ScanContent() {
                 {cameraState === 'ready' && !faceDetected && (
                   <div
                     role="status"
-                    className="absolute bottom-3 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 px-4 py-2 rounded-full bg-[#FF5A52]/95 text-white text-xs font-medium text-center shadow-sm"
+                    className="absolute bottom-3 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 px-4 py-2 rounded-full bg-[#C9382E]/95 text-white text-xs font-medium text-center shadow-sm"
                   >
                     {scanning
-                      ? 'Pemindaian terjeda otomatis — hadapkan wajah ke kamera untuk melanjutkan'
-                      : 'Wajah belum terdeteksi — posisikan wajah di depan kamera dengan cahaya cukup'}
+                      ? 'Pemindaian terjeda otomatis. Hadapkan wajah ke kamera untuk melanjutkan.'
+                      : 'Wajah belum terdeteksi. Posisikan wajah di depan kamera dengan cahaya cukup.'}
                   </div>
                 )}
               </div>
@@ -619,7 +617,7 @@ function ScanContent() {
                 type="button"
                 disabled={scanning || analyzing || cameraState === 'denied'}
                 onClick={() => void handleStartScan()}
-                className="h-11 px-6 rounded-full bg-[#FF5A52] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
+                className="h-11 px-6 rounded-full bg-[#C9382E] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -671,7 +669,7 @@ function ScanContent() {
               </div>
 
               {user?.profile && (
-                <div className="pl-4 py-1 border-l-2 border-[#0FA8A3] text-xs text-[#0A3D3A] space-y-1">
+                <div className="p-3.5 rounded-2xl border border-[#004B47]/12 text-xs text-[#0A3D3A] space-y-1">
                   <div className="font-mono text-[10px] uppercase tracking-wider text-[#004B47] font-semibold">
                     Kalibrasi Profil Onboarding Aktif
                   </div>
@@ -902,25 +900,18 @@ function ScanContent() {
             </div>
           )}
 
-          <div className="flex items-start gap-2.5 text-xs text-[#0A3D3A]/70">
-            <ShieldCheck className="w-4 h-4 text-[#0FA8A3] shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{savedScan.result.disclaimer || NON_DIAGNOSTIC_DISCLAIMER}</span>
-          </div>
-
           <div className="flex flex-wrap gap-3">
             <Link
               href="/dashboard"
               className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] transition-colors"
             >
               <span>Buka Dashboard &amp; Simulator</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
             <Link
               href="/recovery"
-              className="h-11 px-6 rounded-full bg-[#FF5A52] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 transition-all"
+              className="h-11 px-6 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 transition-all"
             >
               <span>Buat Protokol Pemulihan</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
         </section>

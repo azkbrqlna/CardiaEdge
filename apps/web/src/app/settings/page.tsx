@@ -219,7 +219,7 @@ function SettingsContent() {
           </div>
 
           {/* Privacy Guarantee */}
-          <div className="pl-4 py-1 border-l-2 border-[#0FA8A3] space-y-1.5">
+          <div className="p-4 rounded-2xl border border-[#004B47]/12 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#004B47]">
               <ShieldCheck className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
               <span>Arsitektur Zero-Video-Upload</span>
@@ -483,14 +483,14 @@ function SettingsContent() {
                   <button
                     type="button"
                     onClick={() => void handleDeleteAllData()}
-                    className="h-9 px-4 rounded-full bg-[#FF5A52] text-white text-xs font-semibold cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-full bg-[#C9382E] text-white text-xs font-semibold cursor-pointer"
                   >
                     Ya, Hapus Semua Data
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteData(false)}
-                    className="h-9 px-4 rounded-full bg-white border border-[#004B47]/20 text-xs font-medium text-[#0A3D3A] cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-full bg-white border border-[#004B47]/20 text-xs font-medium text-[#0A3D3A] cursor-pointer"
                   >
                     Batal
                   </button>
@@ -509,14 +509,14 @@ function SettingsContent() {
                     type="button"
                     disabled={deletingAccount}
                     onClick={() => void handleDeleteAccount()}
-                    className="h-9 px-4 rounded-full bg-[#FF5A52] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-full bg-[#C9382E] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
                   >
                     {deletingAccount ? 'Menghapus...' : 'Ya, Hapus Akun Permanen'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteAccount(false)}
-                    className="h-9 px-4 rounded-full bg-white border border-[#004B47]/20 text-xs font-medium text-[#0A3D3A] cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-full bg-white border border-[#004B47]/20 text-xs font-medium text-[#0A3D3A] cursor-pointer"
                   >
                     Batal
                   </button>

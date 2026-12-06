@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ArrowRight, Camera, Cpu, Sliders, Sparkles } from 'lucide-react';
+import { Activity, Camera, Cpu, Sliders } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
@@ -203,32 +203,32 @@ function InsightsContent() {
             role="tab"
             aria-selected={viewMode === 'simple'}
             onClick={() => setViewMode('simple')}
-            className={`h-9 px-4 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[44px] px-4 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
               viewMode === 'simple'
                 ? 'bg-[#004B47] text-white'
                 : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
             }`}
           >
-            Ringkas (Awam)
+            Ringkas
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'scientific'}
             onClick={() => setViewMode('scientific')}
-            className={`h-9 px-4 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[44px] px-4 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
               viewMode === 'scientific'
                 ? 'bg-[#004B47] text-white'
                 : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
             }`}
           >
-            Detail Ilmiah (Juri)
+            Detail Ilmiah
           </button>
         </div>
       }
     >
       {viewMode === 'simple' ? (
-        /* ==================== MODE RINGKAS (UNTUK ORANG AWAM) ==================== */
+        /* ==================== MODE RINGKAS ==================== */
         <div
           key="mode-simple"
           className="space-y-12 animate-[editorialReveal_450ms_cubic-bezier(0.22,1,0.36,1)_both]"
@@ -236,8 +236,8 @@ function InsightsContent() {
           {/* 1. Penjelasan Ramah Cara Kerja Kamera */}
           <section className="rounded-3xl bg-[#004B47] text-white p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-3">
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#0FA8A3]">
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#5EEAD4]">
+                <Activity className="w-4 h-4" aria-hidden="true" />
                 <span>Kenapa Kamera Bisa Baca Detak Jantung?</span>
               </div>
               <h2 className="font-editorial font-normal text-3xl text-white">
@@ -246,14 +246,14 @@ function InsightsContent() {
               <p className="text-sm text-[#DDEEEC]/85 leading-relaxed">
                 Saat jantung memompa darah ke wajah, kulit di dahi dan pipi menyerap sedikit lebih
                 banyak cahaya hijau. Mata manusia tidak melihatnya, tapi kamera 30 fps di laptop atau
-                HP bisa menangkap ritme itu selama 20 detik — sepenuhnya di browser, tanpa video
+                HP bisa menangkap ritme itu selama 20 detik, sepenuhnya di browser tanpa video
                 pernah dikirim ke server.
               </p>
             </div>
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
               <Link
                 href="/scan"
-                className="h-11 px-5 rounded-full bg-[#FF5A52] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
+                className="h-11 px-5 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
               >
                 <Camera className="w-4 h-4" aria-hidden="true" />
                 <span>Coba Scan 20 Detik</span>
@@ -263,7 +263,7 @@ function InsightsContent() {
                 onClick={() => setViewMode('scientific')}
                 className="h-11 px-5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-white/15 cursor-pointer"
               >
-                <Cpu className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
+                <Cpu className="w-4 h-4 text-[#5EEAD4]" aria-hidden="true" />
                 <span>Lihat Detail Ilmiah (FFT &amp; ML)</span>
               </button>
             </div>
@@ -330,7 +330,6 @@ function InsightsContent() {
                   >
                     <Activity className="w-3.5 h-3.5 text-[#0FA8A3]" aria-hidden="true" />
                     <span>Mulai Scan Sekarang</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               ) : (
@@ -356,11 +355,11 @@ function InsightsContent() {
                     <p className="text-xs text-[#0A3D3A]/70">
                       Kafein rendah:{' '}
                       <strong>
-                        {correlations.lowCafBpm !== null ? `${Math.round(correlations.lowCafBpm)} BPM` : '—'}
+                        {correlations.lowCafBpm !== null ? `${Math.round(correlations.lowCafBpm)} BPM` : '-'}
                       </strong>{' '}
                       · Kafein ≥ 2 cangkir:{' '}
                       <strong>
-                        {correlations.highCafBpm !== null ? `${Math.round(correlations.highCafBpm)} BPM` : '—'}
+                        {correlations.highCafBpm !== null ? `${Math.round(correlations.highCafBpm)} BPM` : '-'}
                       </strong>
                     </p>
                   </div>
@@ -371,7 +370,7 @@ function InsightsContent() {
           </div>
         </div>
       ) : (
-        /* ==================== MODE DETAIL ILMIAH (UNTUK JURI / TEKNIS) ==================== */
+        /* ==================== MODE DETAIL ILMIAH ==================== */
         <div
           key="mode-scientific"
           className="space-y-12 animate-[editorialReveal_450ms_cubic-bezier(0.22,1,0.36,1)_both]"
@@ -380,7 +379,7 @@ function InsightsContent() {
           <section className="rounded-3xl bg-[#004B47] text-white p-7 sm:p-10 space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
               <div className="space-y-2 max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#0FA8A3]">
+                <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#5EEAD4]">
                   <Cpu className="w-4 h-4" aria-hidden="true" />
                   <span>Simulasi Langsung Engine POS + Bandpass (0.7–3.5 Hz) + FFT</span>
                 </div>
@@ -388,14 +387,15 @@ function InsightsContent() {
                   Spektrum Daya Frekuensi Jantung
                 </h2>
                 <p className="text-xs sm:text-sm text-[#DDEEEC]/80 leading-relaxed">
-                  Geser target BPM atau tambahkan derau gerak — engine DSP asli di browser menghitung
-                  ulang proyeksi POS dan FFT secara real-time untuk mengunci puncak frekuensi dominan.
+                  Geser target BPM atau tambahkan derau gerak, lalu engine DSP asli di browser
+                  menghitung ulang proyeksi POS dan FFT secara real-time untuk mengunci puncak
+                  frekuensi dominan.
                 </p>
               </div>
 
               <div className="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-right shrink-0">
                 <div className="text-[10px] font-mono uppercase text-[#DDEEEC]/70">Puncak FFT</div>
-                <div className="font-mono text-xl font-bold tabular-nums text-[#0FA8A3]">
+                <div className="font-mono text-xl font-bold tabular-nums text-[#5EEAD4]">
                   {spectrum.peakFreq.toFixed(2)} Hz · {spectrum.detectedBpm} BPM
                 </div>
               </div>

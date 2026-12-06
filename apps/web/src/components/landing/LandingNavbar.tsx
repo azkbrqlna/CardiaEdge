@@ -189,7 +189,7 @@ export function LandingNavbar() {
 
           <Link
             href={isAuthenticated ? '/dashboard' : '/auth'}
-            className="h-10 px-5 rounded-full bg-[#FF5A52] text-white text-[13px] font-semibold inline-flex items-center hover:brightness-105 active:scale-[0.98] transition-all"
+            className="h-10 px-5 rounded-full bg-[#C9382E] text-white text-[13px] font-semibold inline-flex items-center hover:brightness-105 active:scale-[0.98] transition-all"
           >
             {isAuthenticated ? 'Dashboard' : 'Masuk / Daftar'}
           </Link>
@@ -211,7 +211,7 @@ export function LandingNavbar() {
           </button>
           <Link
             href={isAuthenticated ? '/dashboard' : '/auth'}
-            className="h-10 px-4 rounded-full bg-[#FF5A52] text-white text-xs font-semibold inline-flex items-center"
+            className="h-10 px-4 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center"
           >
             {isAuthenticated ? 'Dashboard' : 'Masuk'}
           </Link>

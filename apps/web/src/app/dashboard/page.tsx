@@ -5,12 +5,10 @@ import Link from 'next/link';
 import {
   Activity,
   AlertCircle,
-  ArrowRight,
   Camera,
   Printer,
   RotateCcw,
   Sliders,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   Wind,
@@ -18,14 +16,13 @@ import {
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppWorkspaceShell } from '@/components/layout/AppWorkspaceShell';
 import { NumberBadge } from '@/components/landing/PolpharmaMotifs';
-import { DEMO_PRESETS } from '@/data/demoPresets';
 import { apiClient } from '@/lib/api';
 import {
   clampNumber,
   INPUT_RANGES,
   RISK_LEVEL_META,
 } from '@/lib/constants';
-import { mockAnalyze, mockSimulate } from '@/lib/mockApi';
+import { mockSimulate } from '@/lib/mockApi';
 import { remoteStorage } from '@/lib/storage';
 import type {
   AutonomicRadar,
@@ -212,7 +209,6 @@ function DashboardContent() {
   const [scans, setScans] = useState<StoredScan[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [loadingDemo, setLoadingDemo] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [simInput, setSimInput] = useState<ScanMetricsInput | null>(null);
@@ -277,22 +273,6 @@ function DashboardContent() {
       controller.abort();
     };
   }, [activeScan, simInput]);
-
-  const handleLoadDemoData = async () => {
-    if (loadingDemo) return;
-    setErrorMsg(null);
-    setLoadingDemo(true);
-    try {
-      const preset = DEMO_PRESETS[0];
-      const result = mockAnalyze(preset.data);
-      await remoteStorage.saveScan('demo', preset.data, result);
-      await refreshScans();
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal memuat contoh data demo.');
-    } finally {
-      setLoadingDemo(false);
-    }
-  };
 
   const handleSelectScan = (idx: number) => {
     setSelectedIndex(idx);
@@ -359,7 +339,7 @@ function DashboardContent() {
           )}
           <Link
             href="/scan"
-            className="h-10 px-5 rounded-full bg-[#FF5A52] text-white text-xs font-semibold inline-flex items-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all print:hidden"
+            className="min-h-[44px] px-5 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all print:hidden"
           >
             <Camera className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Scan Baru</span>
@@ -396,8 +376,8 @@ function DashboardContent() {
         <div className="py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center animate-[editorialReveal_550ms_cubic-bezier(0.22,1,0.36,1)_both]">
           <div className="lg:col-span-4 flex justify-center">
             <div className="relative w-48 h-48 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border border-[#0FA8A3]/35 animate-[pulseHalo_2.4s_ease-in-out_infinite]" />
-              <div className="absolute inset-6 rounded-full border border-[#004B47]/15 animate-[pulseHalo_2.4s_ease-in-out_500ms_infinite]" />
+              <div className="absolute inset-0 rounded-full border border-[#0FA8A3]/35" />
+              <div className="absolute inset-6 rounded-full border border-[#004B47]/15" />
               <Activity className="w-11 h-11 text-[#004B47]" aria-hidden="true" />
             </div>
           </div>
@@ -410,25 +390,16 @@ function DashboardContent() {
             </h2>
             <p className="text-sm text-[#0A3D3A]/75 leading-relaxed max-w-xl">
               Profil kalibrasi awalmu sudah aktif. Lakukan pemindaian PulseCam 20 detik untuk melihat
-              radar otonom, tren stres, dan What-If Recovery Simulator — atau muat contoh data demo.
+              radar otonom, tren stres, dan What-If Recovery Simulator.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/scan"
-                className="h-11 px-6 rounded-full bg-[#FF5A52] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
+                className="h-11 px-6 rounded-full bg-[#C9382E] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
               >
                 <Camera className="w-4 h-4" aria-hidden="true" />
                 <span>Mulai Scan 20 Detik</span>
               </Link>
-              <button
-                type="button"
-                disabled={loadingDemo}
-                onClick={() => void handleLoadDemoData()}
-                className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-50 active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
-                <span>{loadingDemo ? 'Memuat...' : 'Muat Contoh Data Demo'}</span>
-              </button>
             </div>
           </div>
         </div>
@@ -481,9 +452,9 @@ function DashboardContent() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-                  {/* Animated Radial Score Dial */}
+                  {/* Radial Score Dial */}
                   <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
-                    <div className="absolute inset-0 rounded-full border border-white/10 animate-[pulseHalo_3s_ease-in-out_infinite]" />
+                    <div className="absolute inset-0 rounded-full border border-white/10" />
                     <svg className="w-full h-full -rotate-90" viewBox="0 0 128 128" aria-hidden="true">
                       <circle
                         cx="64"
@@ -612,7 +583,7 @@ function DashboardContent() {
                       key={s.id}
                       type="button"
                       onClick={() => handleSelectScan(idx)}
-                      className={`h-8 px-3 rounded-full text-[11px] font-mono tabular-nums transition-colors cursor-pointer ${
+                      className={`min-h-[44px] px-3.5 rounded-full text-xs font-mono tabular-nums transition-colors cursor-pointer ${
                         idx === selectedIndex
                           ? 'bg-[#004B47] text-white'
                           : 'bg-[#004B47]/[0.07] text-[#0A3D3A] hover:bg-[#004B47]/15'
@@ -665,7 +636,6 @@ function DashboardContent() {
                   className="flex-1 h-11 px-5 rounded-full bg-[#004B47] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#063936] active:scale-[0.98] transition-all"
                 >
                   <span>Protokol 7 Hari</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/breathe"
@@ -690,7 +660,7 @@ function DashboardContent() {
                       <span>What-If Recovery Simulator</span>
                     </h2>
                     <p className="text-xs text-[#0A3D3A]/70">
-                      Geser parameter atau pilih skenario cepat — lihat proyeksi skor &amp; radar
+                      Geser parameter atau pilih skenario cepat, lalu lihat proyeksi skor &amp; radar
                       otonom berubah secara real-time.
                     </p>
                   </div>
@@ -727,21 +697,21 @@ function DashboardContent() {
                 <button
                   type="button"
                   onClick={() => applyQuickScenario('sleep')}
-                  className="h-8 px-3.5 rounded-full bg-[#004B47]/[0.07] text-xs font-medium text-[#0A3D3A] hover:bg-[#004B47]/15 cursor-pointer transition-colors"
+                  className="min-h-[44px] px-4 rounded-full bg-[#004B47]/[0.07] text-xs font-medium text-[#0A3D3A] hover:bg-[#004B47]/15 cursor-pointer transition-colors"
                 >
                   Tidur +2 jam &amp; 0 Kafein
                 </button>
                 <button
                   type="button"
                   onClick={() => applyQuickScenario('breathe')}
-                  className="h-8 px-3.5 rounded-full bg-[#004B47]/[0.07] text-xs font-medium text-[#0A3D3A] hover:bg-[#004B47]/15 cursor-pointer transition-colors"
+                  className="min-h-[44px] px-4 rounded-full bg-[#004B47]/[0.07] text-xs font-medium text-[#0A3D3A] hover:bg-[#004B47]/15 cursor-pointer transition-colors"
                 >
                   Setelah Cyclic Sighing 5 mnt
                 </button>
                 <button
                   type="button"
                   onClick={() => applyQuickScenario('reset')}
-                  className="h-8 px-3 rounded-full text-xs font-medium text-[#0A3D3A]/70 hover:text-[#0A3D3A] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-full text-xs font-medium text-[#0A3D3A]/70 hover:text-[#0A3D3A] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   <span>Reset</span>

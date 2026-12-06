@@ -7,12 +7,12 @@ import {
   Activity,
   Camera,
   Cpu,
+  HeartPulse,
   LayoutDashboard,
   LogOut,
   Menu,
   Settings,
   ShieldCheck,
-  Sparkles,
   Wind,
   X,
 } from 'lucide-react';
@@ -32,7 +32,7 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/scan', label: 'PulseCam Scan', icon: Camera },
   { href: '/insights', label: 'Wawasan & Sains', icon: Cpu },
-  { href: '/recovery', label: 'Pemulihan', icon: Sparkles },
+  { href: '/recovery', label: 'Pemulihan', icon: HeartPulse },
   { href: '/breathe', label: 'Studio Napas', icon: Wind },
   { href: '/settings', label: 'Privasi & Pengaturan', icon: Settings },
 ] as const;
@@ -52,6 +52,15 @@ export function AppWorkspaceShell({
   useEffect(() => {
     syncDarkTheme();
   }, []);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (status === 'loading') return;
@@ -149,7 +158,7 @@ export function AppWorkspaceShell({
         {/* Active Calibration Badge */}
         {user.profile && (
           <div className="p-3.5 rounded-xl bg-white/[0.07] border border-white/10 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.1em] text-[#0FA8A3]">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.1em] text-[#5EEAD4]">
               <Activity className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Kalibrasi Aktif</span>
             </div>
@@ -217,7 +226,7 @@ export function AppWorkspaceShell({
           <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
           <Link
             href="/scan"
-            className="h-9 px-3.5 rounded-full bg-[#FF5A52] text-white text-xs font-semibold inline-flex items-center"
+            className="min-h-[44px] px-4 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center"
           >
             Scan
           </Link>
@@ -227,8 +236,7 @@ export function AppWorkspaceShell({
         <header className="px-6 sm:px-12 pt-8 pb-7 border-b border-[#004B47]/12">
           <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-5">
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#004B47]/70">
-                <span className="w-2 h-2 rounded-full bg-[#FF5A52]" aria-hidden="true" />
+              <div className="inline-flex items-center text-[11px] font-mono uppercase tracking-[0.12em] text-[#004B47]/70">
                 <span>{eyebrow}</span>
               </div>
               <h1 className="font-editorial font-normal text-3xl sm:text-4xl lg:text-[42px] leading-[1.06] tracking-[-0.02em] text-[#0A3D3A]">
