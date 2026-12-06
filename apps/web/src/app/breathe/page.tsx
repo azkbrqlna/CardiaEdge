@@ -20,11 +20,16 @@ import { FaceMeshRoiExtractor } from '@/lib/rppg/faceMesh';
 import { computeHrvMetrics } from '@/lib/rppg/hrvMetrics';
 import { extractBvpSignal, type RgbSample } from '@/lib/rppg/posSignal';
 
+type BreathingPhaseKind = 'inhale' | 'hold' | 'exhale';
+
 interface BreathingPhase {
   label: string;
+  shortLabel: string;
   hint: string;
   seconds: number;
-  scale: number;
+  kind: BreathingPhaseKind;
+  fromScale: number;
+  toScale: number;
 }
 
 interface BreathingProtocol {
@@ -40,9 +45,33 @@ const PROTOCOLS: BreathingProtocol[] = [
     name: 'Cyclic Sighing',
     subtitle: 'Dua kali tarikan napas lewat hidung, lalu hembusan panjang untuk aktivasi vagal cepat.',
     phases: [
-      { label: 'Tarik Napas 1', hint: 'Isi paru 70% lewat hidung', seconds: 2.5, scale: 1.18 },
-      { label: 'Tarik Napas 2', hint: 'Hirup penuh hingga puncak', seconds: 1.5, scale: 1.35 },
-      { label: 'Hembuskan Panjang', hint: 'Keluarkan perlahan lewat mulut', seconds: 6, scale: 0.85 },
+      {
+        label: 'Tarik Napas 1',
+        shortLabel: 'TARIK 1',
+        hint: 'Isi paru 70% perlahan lewat hidung',
+        seconds: 2.5,
+        kind: 'inhale',
+        fromScale: 0.56,
+        toScale: 0.84,
+      },
+      {
+        label: 'Tarik Napas 2',
+        shortLabel: 'TARIK 2',
+        hint: 'Hirup tambahan hingga paru penuh',
+        seconds: 1.5,
+        kind: 'inhale',
+        fromScale: 0.84,
+        toScale: 1.0,
+      },
+      {
+        label: 'Hembuskan Panjang',
+        shortLabel: 'HEMBUS',
+        hint: 'Keluarkan napas perlahan dan tuntas lewat mulut',
+        seconds: 6,
+        kind: 'exhale',
+        fromScale: 1.0,
+        toScale: 0.56,
+      },
     ],
   },
   {
@@ -50,10 +79,42 @@ const PROTOCOLS: BreathingProtocol[] = [
     name: 'Box Breathing 4-4-4-4',
     subtitle: 'Ritme seimbang untuk menstabilkan fokus di tengah tekanan kerja atau belajar.',
     phases: [
-      { label: 'Tarik Napas', hint: 'Pelan dan dalam lewat hidung', seconds: 4, scale: 1.3 },
-      { label: 'Tahan', hint: 'Jaga bahu tetap rileks', seconds: 4, scale: 1.3 },
-      { label: 'Hembuskan', hint: 'Keluarkan udara secara rata', seconds: 4, scale: 0.85 },
-      { label: 'Tahan Kosong', hint: 'Diam sejenak sebelum siklus baru', seconds: 4, scale: 0.85 },
+      {
+        label: 'Tarik Napas',
+        shortLabel: 'TARIK',
+        hint: 'Pelan dan dalam lewat hidung',
+        seconds: 4,
+        kind: 'inhale',
+        fromScale: 0.56,
+        toScale: 0.96,
+      },
+      {
+        label: 'Tahan',
+        shortLabel: 'TAHAN',
+        hint: 'Jaga bahu tetap rileks',
+        seconds: 4,
+        kind: 'hold',
+        fromScale: 0.96,
+        toScale: 0.96,
+      },
+      {
+        label: 'Hembuskan',
+        shortLabel: 'HEMBUS',
+        hint: 'Keluarkan udara secara rata lewat mulut',
+        seconds: 4,
+        kind: 'exhale',
+        fromScale: 0.96,
+        toScale: 0.56,
+      },
+      {
+        label: 'Tahan Kosong',
+        shortLabel: 'TAHAN',
+        hint: 'Diam sejenak sebelum siklus baru',
+        seconds: 4,
+        kind: 'hold',
+        fromScale: 0.56,
+        toScale: 0.56,
+      },
     ],
   },
   {
@@ -61,9 +122,33 @@ const PROTOCOLS: BreathingProtocol[] = [
     name: 'Relaksasi 4-7-8',
     subtitle: 'Memperlambat denyut jantung dan mempersiapkan tubuh sebelum istirahat malam.',
     phases: [
-      { label: 'Tarik Napas', hint: 'Hirup tenang lewat hidung', seconds: 4, scale: 1.3 },
-      { label: 'Tahan', hint: 'Biarkan detak jantung melambat', seconds: 7, scale: 1.3 },
-      { label: 'Hembuskan', hint: 'Lepaskan seluruh ketegangan', seconds: 8, scale: 0.85 },
+      {
+        label: 'Tarik Napas',
+        shortLabel: 'TARIK',
+        hint: 'Hirup tenang lewat hidung',
+        seconds: 4,
+        kind: 'inhale',
+        fromScale: 0.56,
+        toScale: 0.96,
+      },
+      {
+        label: 'Tahan',
+        shortLabel: 'TAHAN',
+        hint: 'Biarkan detak jantung melambat',
+        seconds: 7,
+        kind: 'hold',
+        fromScale: 0.96,
+        toScale: 0.96,
+      },
+      {
+        label: 'Hembuskan',
+        shortLabel: 'HEMBUS',
+        hint: 'Lepaskan seluruh ketegangan perlahan',
+        seconds: 8,
+        kind: 'exhale',
+        fromScale: 0.96,
+        toScale: 0.56,
+      },
     ],
   },
 ];
@@ -242,11 +327,13 @@ function BreatheContent() {
 
   let acc = 0;
   let activePhaseIdx = 0;
+  let phaseElapsedSec = 0;
   let phaseRemainingSec = protocol.phases[0].seconds;
   for (let i = 0; i < protocol.phases.length; i++) {
     const p = protocol.phases[i];
     if (secInCycle < acc + p.seconds) {
       activePhaseIdx = i;
+      phaseElapsedSec = Math.max(0, secInCycle - acc);
       phaseRemainingSec = Math.max(0, acc + p.seconds - secInCycle);
       break;
     }
@@ -265,6 +352,23 @@ function BreatheContent() {
   }, [activePhaseIdx, running, soundOn, volume]);
 
   const activePhase = protocol.phases[activePhaseIdx];
+  const hasStarted = running || elapsedMs > 0;
+  const phaseProgress = Math.max(0, Math.min(1, phaseElapsedSec / Math.max(0.1, activePhase.seconds)));
+  // Interpolasi sinusoidal halus yang mengikuti seluruh durasi fase tarik/tahan/hembus secara presisi
+  const easedProgress = 0.5 - 0.5 * Math.cos(Math.PI * phaseProgress);
+  const breathScale =
+    !hasStarted || reducedMotion
+      ? 0.56
+      : activePhase.fromScale + (activePhase.toScale - activePhase.fromScale) * easedProgress;
+
+  const pacerRingRadius = 116;
+  const pacerRingCircumference = 2 * Math.PI * pacerRingRadius;
+  const pacerStrokeColor =
+    activePhase.kind === 'inhale'
+      ? '#5EEAD4'
+      : activePhase.kind === 'hold'
+      ? '#DDEEEC'
+      : '#0FA8A3';
 
   const handleSelectProtocol = (id: string) => {
     setSelectedId(id);
@@ -316,36 +420,75 @@ function BreatheContent() {
             <span className="tabular-nums">DURASI {formattedTotal}</span>
           </div>
 
-          {/* Animated Pacer Ring (menghormati prefers-reduced-motion) */}
-          <div className="relative w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center">
-            <div
+          {/* Animated Pacer Ring (sinkron 60fps dengan durasi tarik/tahan/hembus, hormati prefers-reduced-motion) */}
+          <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+            {/* Outer Phase Progress SVG Ring */}
+            <svg
+              viewBox="0 0 256 256"
+              className="absolute inset-0 w-full h-full -rotate-90"
               aria-hidden="true"
-              className="absolute inset-4 rounded-full border border-white/15"
-            />
-            <div
-              aria-hidden="true"
-              className="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-[#0FA8A3]/25 border-2 border-[#0FA8A3] flex items-center justify-center transition-transform duration-700 ease-in-out"
-              style={{
-                transform: `scale(${running && !reducedMotion ? activePhase.scale : 1})`,
-              }}
             >
-              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#004B47]/90 border border-white/20 flex flex-col items-center justify-center p-3">
-                <span
-                  aria-live="polite"
-                  className="font-mono text-2xl font-bold tabular-nums text-white"
-                >
-                  {running ? `${phaseRemainingSec.toFixed(1)}s` : 'Siap'}
+              <circle
+                cx="128"
+                cy="128"
+                r={pacerRingRadius}
+                fill="none"
+                stroke="rgba(255,255,255,0.14)"
+                strokeWidth="3"
+              />
+              {hasStarted && (
+                <circle
+                  cx="128"
+                  cy="128"
+                  r={pacerRingRadius}
+                  fill="none"
+                  stroke={pacerStrokeColor}
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray={pacerRingCircumference}
+                  strokeDashoffset={pacerRingCircumference * (1 - phaseProgress)}
+                />
+              )}
+            </svg>
+
+            {/* Smoothly Scaling Breathing Orb (terpisah dari teks agar teks tidak ikut membesar/kabur) */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-5 rounded-full border-2 will-change-transform"
+              style={{
+                transform: `scale(${breathScale.toFixed(4)})`,
+                borderColor: hasStarted ? pacerStrokeColor : 'rgba(94, 234, 212, 0.45)',
+                backgroundColor:
+                  activePhase.kind === 'inhale'
+                    ? 'rgba(94, 234, 212, 0.22)'
+                    : activePhase.kind === 'hold'
+                    ? 'rgba(221, 238, 236, 0.16)'
+                    : 'rgba(15, 168, 163, 0.18)',
+              }}
+            />
+
+            {/* Crisp Unscaled Center Timer Core */}
+            <div className="relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#004B47]/95 border border-white/20 flex flex-col items-center justify-center p-3">
+              <span
+                aria-live="polite"
+                className="font-mono text-2xl font-bold tabular-nums text-white leading-none"
+              >
+                {hasStarted ? `${phaseRemainingSec.toFixed(1)}s` : 'Siap'}
+              </span>
+              {hasStarted && (
+                <span className="mt-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-[#5EEAD4]">
+                  {activePhase.shortLabel}
                 </span>
-              </div>
+              )}
             </div>
           </div>
 
           <div className="space-y-1.5 min-h-[60px]">
             <h2 className="font-editorial font-normal text-3xl text-white">
-              {running ? activePhase.label : protocol.name}
+              {hasStarted ? activePhase.label : protocol.name}
             </h2>
             <p className="text-sm text-[#DDEEEC]/80">
-              {running ? activePhase.hint : 'Tekan Mulai untuk mengikuti ritme lingkaran.'}
+              {hasStarted ? activePhase.hint : 'Tekan Mulai untuk mengikuti ritme lingkaran.'}
             </p>
           </div>
 
