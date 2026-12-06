@@ -10,6 +10,7 @@ import {
   Circle,
   Flame,
   HeartPulse,
+  Loader2,
   Wind,
 } from 'lucide-react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
@@ -22,12 +23,20 @@ import { remoteStorage } from '@/lib/storage';
 import { calculateStreakFromLogs } from '@/lib/streak';
 import type { DailyLog, StoredPlan, StoredScan } from '@/lib/types';
 
+function resolveBreatheProtocol(technique: string): string {
+  const lower = technique.toLowerCase();
+  if (lower.includes('box') || lower.includes('4-4-4-4')) return 'box-4444';
+  if (lower.includes('4-7-8')) return '4-7-8';
+  return 'cyclic-sighing';
+}
+
 function RecoveryContent() {
   const [latestScan, setLatestScan] = useState<StoredScan | null>(null);
   const [plan, setPlan] = useState<StoredPlan | null>(null);
   const [logs, setLogs] = useState<DailyLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [togglingDayId, setTogglingDayId] = useState<string | null>(null);
   const [savingCheckIn, setSavingCheckIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -93,7 +102,9 @@ function RecoveryContent() {
   };
 
   const handleToggleDay = async (dayId: string, done: boolean) => {
+    if (togglingDayId === dayId) return;
     setErrorMsg(null);
+    setTogglingDayId(dayId);
     try {
       const updated = await remoteStorage.setMissionCompleted(dayId, done);
       if (!updated) return;
@@ -107,6 +118,8 @@ function RecoveryContent() {
       );
     } catch {
       setErrorMsg('Gagal memperbarui status misi harian.');
+    } finally {
+      setTogglingDayId((prev) => (prev === dayId ? null : prev));
     }
   };
 
@@ -229,9 +242,13 @@ function RecoveryContent() {
                   type="button"
                   disabled={generating}
                   onClick={() => void handleGeneratePlan()}
-                  className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-50 cursor-pointer"
+                  className="min-h-[44px] px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] disabled:opacity-60 cursor-pointer"
                 >
-                  <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+                  {generating ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <CalendarCheck className="w-4 h-4" aria-hidden="true" />
+                  )}
                   <span>{generating ? 'Menyusun Protokol...' : 'Susun Protokol 7 Hari'}</span>
                 </button>
               </div>
@@ -240,10 +257,21 @@ function RecoveryContent() {
                 {/* Immediate Action Card */}
                 <section className="rounded-3xl bg-[#004B47] text-white p-6 sm:p-8 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="px-3 py-1 rounded-full bg-[#C9382E] text-white text-xs font-semibold">
-                      Aksi Seketika · {plan.immediate_action.duration_minutes} Menit
-                    </span>
-                    <span className="text-xs font-mono text-[#DDEEEC]/75">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-3 py-1 rounded-full bg-[#C9382E] text-white text-xs font-semibold">
+                        Aksi Seketika · {plan.immediate_action.duration_minutes} Menit
+                      </span>
+                      <span
+                        className={`px-3 py-1 rounded-full border text-[11px] font-mono ${
+                          plan.source === 'gemini'
+                            ? 'bg-white/10 border-[#5EEAD4]/40 text-[#5EEAD4]'
+                            : 'bg-white/10 border-white/20 text-[#DDEEEC]'
+                        }`}
+                      >
+                        {plan.source === 'gemini' ? 'Dibuat oleh AI' : 'Protokol standar'}
+                      </span>
+                    </div>
+                    <span className="text-xs font-mono text-[#DDEEEC]/80">
                       Teknik: {plan.immediate_action.technique}
                     </span>
                   </div>
@@ -269,8 +297,8 @@ function RecoveryContent() {
                   </ol>
 
                   <Link
-                    href="/breathe"
-                    className="h-10 px-5 rounded-full bg-white text-[#004B47] text-xs font-semibold inline-flex items-center gap-2 hover:bg-[#DDEEEC] transition-colors"
+                    href={`/breathe?protocol=${resolveBreatheProtocol(plan.immediate_action.technique)}`}
+                    className="min-h-[44px] px-5 rounded-full bg-white text-[#004B47] text-xs font-semibold inline-flex items-center gap-2 hover:bg-[#DDEEEC] transition-colors"
                   >
                     <Wind className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
                     <span>Praktikkan di Studio Napas</span>
@@ -301,8 +329,10 @@ function RecoveryContent() {
                       <button
                         key={day.id}
                         type="button"
+                        disabled={togglingDayId === day.id}
+                        aria-pressed={day.is_completed}
                         onClick={() => void handleToggleDay(day.id, !day.is_completed)}
-                        className={`w-full text-left py-4 px-3 transition-colors active:scale-[0.99] cursor-pointer flex items-start gap-3.5 ${
+                        className={`w-full text-left py-4 px-3 transition-colors active:scale-[0.99] disabled:opacity-60 cursor-pointer flex items-start gap-3.5 ${
                           day.is_completed
                             ? 'bg-[#0FA8A3]/10'
                             : 'hover:bg-[#004B47]/[0.04]'
@@ -384,14 +414,14 @@ function RecoveryContent() {
                         const mood = entry?.mood_score ?? 0;
                         const tone =
                           mood >= 5
-                            ? 'bg-[#004B47]'
+                            ? 'bg-[#004B47] dark:bg-[#5EEAD4]'
                             : mood >= 4
-                            ? 'bg-[#0FA8A3]'
+                            ? 'bg-[#0FA8A3] dark:bg-[#2DD4BF]'
                             : mood >= 3
-                            ? 'bg-[#0FA8A3]/55'
+                            ? 'bg-[#0FA8A3]/55 dark:bg-[#0FA8A3]/55'
                             : mood >= 1
-                            ? 'bg-[#FF5A52]/65'
-                            : 'bg-[#004B47]/10';
+                            ? 'bg-[#FF5A52]/70 dark:bg-[#F87171]/75'
+                            : 'bg-[#004B47]/10 dark:bg-white/[0.08]';
                         const title = entry
                           ? `${formatIndonesianDate(iso)} · Mood ${entry.mood_score ?? '-'}/5 · Tidur ${entry.sleep_hours ?? '-'}j`
                           : `${formatIndonesianDate(iso)} · Belum ada check-in`;
@@ -409,11 +439,11 @@ function RecoveryContent() {
                   <div className="flex items-center justify-between text-[10px] font-mono text-[#0A3D3A]/55">
                     <span>30 hari lalu</span>
                     <div className="inline-flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#004B47]/10" />
-                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#FF5A52]/65" />
-                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#0FA8A3]/55" />
-                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#0FA8A3]" />
-                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#004B47]" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#004B47]/10 dark:bg-white/[0.08]" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#FF5A52]/70 dark:bg-[#F87171]/75" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#0FA8A3]/55 dark:bg-[#0FA8A3]/55" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#0FA8A3] dark:bg-[#2DD4BF]" />
+                      <span className="w-2.5 h-2.5 rounded-[3px] bg-[#004B47] dark:bg-[#5EEAD4]" />
                     </div>
                     <span>Hari ini</span>
                   </div>
@@ -472,12 +502,18 @@ function RecoveryContent() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="checkin-notes" className="block text-xs font-medium">
-                  Catatan Singkat (Opsional)
-                </label>
+                <div className="flex items-center justify-between text-xs">
+                  <label htmlFor="checkin-notes" className="font-medium">
+                    Catatan Singkat (Opsional)
+                  </label>
+                  <span className="font-mono text-[11px] tabular-nums text-[#0A3D3A]/60">
+                    {notes.length}/500
+                  </span>
+                </div>
                 <textarea
                   id="checkin-notes"
                   rows={3}
+                  maxLength={500}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Mis. lebih tenang setelah napas 4-7-8..."

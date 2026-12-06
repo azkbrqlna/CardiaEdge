@@ -39,6 +39,7 @@ export async function upsertLog(
     notes?: string | null;
   },
 ): Promise<DailyLog> {
+  const hasNotes = Object.prototype.hasOwnProperty.call(patch, 'notes');
   const { rows } = await getPool().query<LogRow>(
     `insert into public.daily_logs
        (user_id, log_date, morning_bpm, morning_rmssd, mood_score, sleep_hours, notes)
@@ -48,7 +49,7 @@ export async function upsertLog(
        morning_rmssd  = coalesce($4, excluded.morning_rmssd,  daily_logs.morning_rmssd),
        mood_score     = coalesce($5, excluded.mood_score,     daily_logs.mood_score),
        sleep_hours    = coalesce($6, excluded.sleep_hours,    daily_logs.sleep_hours),
-       notes          = coalesce($7, excluded.notes,          daily_logs.notes)
+       notes          = case when $8 then $7 else daily_logs.notes end
      returning ${LOG_COLUMNS}`,
     [
       userId,
@@ -58,6 +59,7 @@ export async function upsertLog(
       patch.mood_score ?? null,
       patch.sleep_hours ?? null,
       patch.notes ?? null,
+      hasNotes,
     ],
   );
   return toLog(rows[0]);

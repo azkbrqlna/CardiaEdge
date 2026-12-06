@@ -200,8 +200,13 @@ function BreatheContent() {
 
   useEffect(() => {
     Promise.resolve().then(() => {
-      if (typeof window !== 'undefined' && window.matchMedia) {
+      if (typeof window === 'undefined') return;
+      if (window.matchMedia) {
         setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      }
+      const requested = new URLSearchParams(window.location.search).get('protocol');
+      if (requested && PROTOCOLS.some((p) => p.id === requested)) {
+        setSelectedId(requested);
       }
     });
   }, []);
