@@ -2,37 +2,13 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Eyebrow, HairlineRule, NumberBadge, ScrollFillText } from './PolpharmaMotifs';
-
-const WHAT_WE_DO_ITEMS = [
-  {
-    code: '1.1',
-    title: 'Kunci ROI Wajah Lokal',
-    desc: 'MediaPipe Face Mesh mengunci dahi & kedua pipi pada 30 fps langsung di browser.',
-  },
-  {
-    code: '1.2',
-    title: 'Ekstraksi Sinyal POS rPPG',
-    desc: 'Filter bandpass 0.7–3.5 Hz memisahkan denyut kapiler dari artefak gerak & cahaya.',
-  },
-  {
-    code: '1.3',
-    title: 'Metrik HRV & ML Analyzer',
-    desc: 'Menghitung BPM, RMSSD, SDNN, pNN50, LF/HF lalu memetakan skor stres 0–100.',
-  },
-] as const;
+import { Eyebrow, HairlineRule, ScrollFillText } from './PolpharmaMotifs';
 
 export function PolpharmaScrollSections() {
   // Section 3: Full-bleed photo parallax
   const photoWrapRef = useRef<HTMLDivElement>(null);
   const photoImgRef = useRef<HTMLDivElement>(null);
   const photoFgRef = useRef<HTMLDivElement>(null);
-
-  // Section 5: What we do (multi-layer parallax + word fill)
-  const whatRef = useRef<HTMLDivElement>(null);
-  const orb1Ref = useRef<HTMLDivElement>(null);
-  const orb2Ref = useRef<HTMLDivElement>(null);
-  const [whatFill, setWhatFill] = useState(0);
 
   // Section 6: Pinned statement (circle wipe + word fill)
   const stmtRef = useRef<HTMLDivElement>(null);
@@ -42,7 +18,6 @@ export function PolpharmaScrollSections() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
       const id = window.requestAnimationFrame(() => {
-        setWhatFill(1);
         setStmtProgress(1);
       });
       return () => window.cancelAnimationFrame(id);
@@ -63,19 +38,6 @@ export function PolpharmaScrollSections() {
         photoImgRef.current.style.transform = `translate3d(0, ${(centerOffset * -0.22).toFixed(1)}px, 0) scale(1.14)`;
         if (photoFgRef.current) {
           photoFgRef.current.style.transform = `translate3d(0, ${(centerOffset * 0.08).toFixed(1)}px, 0)`;
-        }
-      }
-
-      // Section 5 What we do
-      if (whatRef.current) {
-        const rect = whatRef.current.getBoundingClientRect();
-        const prog = Math.max(0, Math.min(1, (vh * 0.85 - rect.top) / (vh * 0.65)));
-        setWhatFill(prog);
-
-        if (isDesktop) {
-          const offset = rect.top - vh * 0.5;
-          if (orb1Ref.current) orb1Ref.current.style.transform = `translate3d(0, ${(offset * -0.14).toFixed(1)}px, 0)`;
-          if (orb2Ref.current) orb2Ref.current.style.transform = `translate3d(0, ${(offset * 0.1).toFixed(1)}px, 0)`;
         }
       }
 
@@ -115,22 +77,22 @@ export function PolpharmaScrollSections() {
 
   return (
     <>
-      {/* 2. Framed Intro Statement (Deep Teal) */}
+      {/* 2. Framed Intro Statement (Calm Deep Teal) */}
       <section
         id="intro-statement"
         data-nav-theme="dark"
-        className="bg-[#004B47] text-white py-28 sm:py-40 px-5 sm:px-10"
+        className="bg-[#0F524E] dark:bg-[#0A2625] text-[#F4FAF9] py-28 sm:py-40 px-5 sm:px-10"
       >
         <div className="max-w-[1680px] mx-auto">
-          <div className="relative rounded-[20px] border border-white/20 px-6 py-20 sm:px-16 sm:py-28 text-center">
+          <div className="relative rounded-[20px] border border-white/18 px-6 py-20 sm:px-16 sm:py-28 text-center">
             <div className="max-w-4xl mx-auto space-y-6">
-              <Eyebrow light>Visi &amp; Privasi Biometrik</Eyebrow>
+              <Eyebrow light>Visi Aksesibilitas Kesehatan</Eyebrow>
               <h2
-                className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-white"
+                className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-[#F4FAF9]"
                 style={{ fontSize: 'clamp(2rem, 4.4vw, 3.9rem)' }}
               >
-                Kesadaran stres otonom tidak seharusnya bergantung pada perangkat mahal. Cukup kamera yang sudah kamu
-                genggam, diproses 100% di browsermu.
+                Kesadaran stres otonom tidak seharusnya bergantung pada perangkat wearable mahal. Cukup kamera laptop
+                atau ponsel yang sudah kamu genggam sehari-hari.
               </h2>
             </div>
           </div>
@@ -142,7 +104,7 @@ export function PolpharmaScrollSections() {
         id="teknologi"
         ref={photoWrapRef}
         data-nav-theme="dark"
-        className="relative min-h-[78vh] sm:min-h-[88vh] overflow-hidden bg-[#004B47] flex items-center"
+        className="scroll-mt-20 relative min-h-[78vh] sm:min-h-[88vh] overflow-hidden bg-[#0F524E] dark:bg-[#0A2625] flex items-center"
       >
         <div ref={photoImgRef} className="absolute inset-0 will-change-transform">
           <Image
@@ -194,8 +156,11 @@ export function PolpharmaScrollSections() {
         </div>
       </section>
 
-      {/* 4. Stats Strip (White) */}
-      <section data-nav-theme="light" className="relative z-10 bg-white text-[#0A3D3A] py-24 sm:py-32 px-5 sm:px-10">
+      {/* 4. Stats Strip (Soft Paper Mint, nyaman tanpa silau putih murni) */}
+      <section
+        data-nav-theme="light"
+        className="relative z-10 bg-[#F2F8F7] dark:bg-[#13171D] text-[#153D3A] dark:text-[#F4F4F5] py-24 sm:py-32 px-5 sm:px-10"
+      >
         <div className="max-w-[1680px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {[
@@ -214,79 +179,30 @@ export function PolpharmaScrollSections() {
             ].map((stat) => (
               <div key={stat.num} className="space-y-5">
                 <HairlineRule />
-                <p className="font-editorial font-normal text-5xl sm:text-[64px] leading-none tracking-[-0.02em] text-[#004B47] tabular-nums">
+                <p className="font-editorial font-normal text-5xl sm:text-[64px] leading-none tracking-[-0.02em] text-[#14504B] dark:text-[#5EEAD4] tabular-nums">
                   {stat.num}
                 </p>
-                <p className="font-sans text-base text-[#5F7371] leading-[1.55] max-w-sm">{stat.label}</p>
+                <p className="font-sans text-base text-[#46605D] dark:text-[#A1A1AA] leading-[1.55] max-w-sm">
+                  {stat.label}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. "What We Do": Multi-Layer Parallax + Scroll-Linked Text Fill (Pale Mint) */}
-      <section
-        ref={whatRef}
-        data-nav-theme="light"
-        className="relative overflow-hidden bg-[#DDEEEC] text-[#0A3D3A] py-28 sm:py-40 px-5 sm:px-10"
-      >
-        {/* Floating Parallax Circle+Squircle Motifs */}
-        <div
-          ref={orb1Ref}
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute -top-12 right-[6%] w-72 h-72 rounded-full border border-[#004B47]/15 bg-white/35 backdrop-blur-sm will-change-transform"
-        />
-        <div
-          ref={orb2Ref}
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute bottom-10 left-[4%] w-48 h-48 rounded-[36px] border border-[#0FA8A3]/25 bg-[#E8F3F1]/60 will-change-transform"
-        />
-
-        <div className="relative z-10 max-w-[1680px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
-          <div className="lg:col-span-7 space-y-6">
-            <Eyebrow>Cara Kerja</Eyebrow>
-            <h2
-              className="font-editorial font-normal leading-[1.06] tracking-[-0.02em]"
-              style={{ fontSize: 'clamp(2.25rem, 4.8vw, 4.35rem)' }}
-            >
-              <ScrollFillText
-                text="Membaca sinyal kapiler wajah tanpa sentuhan, memetakan keseimbangan saraf simpatetik dan parasimpatetik secara instan."
-                progress={whatFill}
-                readColor="#0A3D3A"
-                unreadColor="rgba(10, 61, 58, 0.22)"
-              />
-            </h2>
-          </div>
-
-          <div className="lg:col-span-5 space-y-6 lg:pt-10">
-            {WHAT_WE_DO_ITEMS.map((item) => (
-              <div key={item.code} className="space-y-3">
-                <HairlineRule />
-                <div className="flex items-start gap-4 pt-1">
-                  <NumberBadge value={item.code} />
-                  <div className="space-y-1">
-                    <h3 className="font-sans font-semibold text-base text-[#0A3D3A]">{item.title}</h3>
-                    <p className="font-sans text-sm text-[#5F7371] leading-relaxed">{item.desc}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Pinned Statement Sequence (Circle Wipe + Word-Fill Paragraph) */}
+      {/* 6. Pinned Statement Sequence (Soft Circle Wipe + Word-Fill Paragraph) */}
       <section
         id="privasi"
         ref={stmtRef}
         data-nav-theme="light"
-        className="relative md:h-[180vh] bg-[#B9C6C3]"
+        className="scroll-mt-16 relative md:h-[155vh] bg-[#E6F1EF] dark:bg-[#0E1013]"
       >
-        <div className="md:sticky md:top-0 min-h-[90svh] md:h-[100svh] overflow-hidden flex items-center bg-[#DDEEEC]">
-          {/* Expanding White Circle Wipe */}
+        <div className="md:sticky md:top-0 min-h-[90svh] md:h-[100svh] overflow-hidden flex items-center bg-[#E6F1EF] dark:bg-[#0E1013]">
+          {/* Expanding Soft Paper Circle Wipe */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-white transition-[clip-path] duration-75"
+            className="absolute inset-0 bg-[#F2F8F7] dark:bg-[#13171D] transition-[clip-path] duration-75"
             style={{
               clipPath: `circle(${circleRadiusPct}% at 18% 50%)`,
             }}
@@ -294,7 +210,7 @@ export function PolpharmaScrollSections() {
 
           <div className="relative z-10 max-w-[1680px] w-full mx-auto px-5 sm:px-10 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-[#004B47]/20">
+              <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-[#153D3A]/15 dark:border-white/12">
                 <Image
                   src="/hero/calm-privacy.jpg"
                   alt="Visualisasi kaca frosted deep-teal dan mint yang melambangkan privasi biometrik lokal"
@@ -315,8 +231,6 @@ export function PolpharmaScrollSections() {
                 <ScrollFillText
                   text="Setiap frame webcam diproses langsung di memori browser. Tidak ada rekaman wajah yang disimpan, tidak ada unggahan video ke cloud. Hanya angka BPM dan HRV yang kamu kendalikan sepenuhnya."
                   progress={stmtProgress}
-                  readColor="#0A3D3A"
-                  unreadColor="#9AC8C4"
                 />
               </p>
             </div>

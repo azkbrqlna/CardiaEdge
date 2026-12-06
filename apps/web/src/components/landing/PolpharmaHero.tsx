@@ -94,17 +94,14 @@ export function PolpharmaHero() {
     <section
       ref={wrapperRef}
       data-nav-theme="dark"
-      className="relative md:h-[155vh] bg-[#9AC8C4]"
+      className="relative md:h-[140vh] bg-[#0F524E] dark:bg-[#08191B]"
     >
       <div className="md:sticky md:top-0 min-h-[100svh] md:h-[100svh] overflow-hidden flex flex-col justify-between">
-        {/* Hero Gradient Layer */}
+        {/* Hero Gradient Layer (tenang dan menyatu mulus ke section berikutnya) */}
         <div
           ref={bgRef}
           aria-hidden="true"
-          className="absolute inset-0 will-change-transform"
-          style={{
-            background: 'linear-gradient(180deg, #005F5A 0%, #0A7A76 55%, #9AC8C4 100%)',
-          }}
+          className="absolute inset-0 will-change-transform bg-gradient-to-b from-[#0C5753] via-[#156E69] to-[#0F524E] dark:from-[#071D1E] dark:via-[#083B39] dark:to-[#0A2625]"
         />
 
         {/* Venn-Merge Translucent Circles */}

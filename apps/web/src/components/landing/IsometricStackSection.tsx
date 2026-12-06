@@ -117,7 +117,6 @@ export function IsometricStackSection() {
 
       if (isDesktop) {
         const scrollable = Math.max(1, sectionRef.current.offsetHeight - vh);
-        // Mulai memisahkan lapisan pelan saat section mendekati puncak, lalu penuh sepanjang sticky scroll
         const entryBias = vh * 0.18;
         const raw = (-rect.top + entryBias) / (scrollable + entryBias);
         setProgress(clamp01(raw));
@@ -145,8 +144,6 @@ export function IsometricStackSection() {
     };
   }, []);
 
-  // Sebelum di-scroll (progress = 0): ke-4 pelat rapat seperti 1 chip berlapis (spread ~0.12)
-  // Saat di-scroll (progress -> 0.58): mekar halus menjadi 4 lapisan penuh (spread = 1.0)
   const explodeT = reducedMotion ? 1 : easeOutCubic(progress / 0.58);
   const spread = 0.12 + explodeT * 0.88;
 
@@ -207,8 +204,8 @@ export function IsometricStackSection() {
             }}
             className={`w-2 h-2 rounded-full shrink-0 transition-colors duration-300 ${
               isHighlighted
-                ? 'bg-[#5EEAD4] shadow-[0_0_12px_rgba(94,234,212,0.85)]'
-                : 'bg-white/75'
+                ? 'bg-[#0D7A74] dark:bg-[#5EEAD4] shadow-[0_0_10px_rgba(15,168,163,0.55)]'
+                : 'bg-[#153D3A]/45 dark:bg-white/70'
             }`}
           />
           <span
@@ -217,25 +214,29 @@ export function IsometricStackSection() {
               transformOrigin: isLeft ? 'right center' : 'left center',
             }}
             className={`h-px flex-1 transition-colors duration-300 ${
-              isHighlighted ? 'bg-[#5EEAD4]/85' : 'bg-white/28'
+              isHighlighted
+                ? 'bg-[#0D7A74]/80 dark:bg-[#5EEAD4]/85'
+                : 'bg-[#153D3A]/20 dark:bg-white/25'
             }`}
           />
         </div>
 
-        <div className="space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#5EEAD4]/85">
+        <div className="space-y-2.5">
+          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#0D6E68] dark:text-[#5EEAD4]/85 font-semibold">
             {layer.tag}
           </div>
-          <h3 className="font-sans text-lg sm:text-xl font-semibold tracking-[-0.015em] text-white leading-snug">
+          <h3 className="font-sans text-lg sm:text-xl font-semibold tracking-[-0.015em] text-[#153D3A] dark:text-[#F4F4F5] leading-snug">
             {layer.title}
           </h3>
-          <p className="font-sans text-sm text-[#B7C7C5] leading-[1.6]">{layer.body}</p>
+          <p className="font-sans text-sm text-[#46605D] dark:text-[#B7C7C5] leading-[1.6]">
+            {layer.body}
+          </p>
           <Link
             href={layer.href}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-white hover:text-[#5EEAD4] transition-colors pt-1"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0E544F] hover:text-[#083B38] dark:text-[#F4F4F5] dark:hover:text-[#5EEAD4] transition-colors pt-1"
           >
             <span>{layer.ctaLabel}</span>
-            <ArrowUpRight className="w-4 h-4 text-[#5EEAD4]" aria-hidden="true" />
+            <ArrowUpRight className="w-4 h-4 text-[#0D7A74] dark:text-[#5EEAD4]" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -246,18 +247,18 @@ export function IsometricStackSection() {
     <section
       ref={sectionRef}
       id="arsitektur"
-      data-nav-theme="dark"
-      className="relative lg:h-[250vh] bg-[#091114] text-white border-y border-white/[0.06]"
+      data-nav-theme="light"
+      className="scroll-mt-16 relative lg:h-[240vh] bg-[#E6F1EF] dark:bg-[#091114] text-[#153D3A] dark:text-white border-y border-[#153D3A]/10 dark:border-white/[0.06]"
     >
       <div className="lg:sticky lg:top-0 lg:min-h-[100svh] flex items-center py-20 lg:py-16 px-5 sm:px-10 overflow-hidden">
-        {/* Subtle ambient deep-teal radial depth behind stack (pulses softly with spread) */}
+        {/* Subtle ambient soft-teal radial depth behind stack */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full blur-3xl transition-opacity duration-500"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full blur-3xl transition-opacity duration-500"
           style={{
-            opacity: 0.18 + explodeT * 0.14,
+            opacity: 0.16 + explodeT * 0.12,
             background:
-              'radial-gradient(circle, rgba(15,168,163,0.46) 0%, rgba(0,75,71,0.18) 45%, transparent 72%)',
+              'radial-gradient(circle, rgba(15,168,163,0.38) 0%, rgba(15,83,79,0.14) 48%, transparent 72%)',
           }}
         />
 
@@ -265,14 +266,15 @@ export function IsometricStackSection() {
           {/* Section Heading */}
           <div className="max-w-2xl mx-auto text-center space-y-3">
             <div className="flex justify-center">
-              <Eyebrow light>Arsitektur 4 Lapisan CardiaEdge</Eyebrow>
+              <Eyebrow>Arsitektur 4 Lapisan CardiaEdge</Eyebrow>
             </div>
             <h2
-              className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-white"
+              className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-[#153D3A] dark:text-white"
               style={{ fontSize: 'clamp(1.85rem, 3.4vw, 2.9rem)' }}
             >
               Dari optik kamera ke{' '}
-              <span className="italic text-[#5EEAD4]">pemulihan terukur</span> dalam satu tumpukan.
+              <span className="italic text-[#0D6E68] dark:text-[#5EEAD4]">pemulihan terukur</span>{' '}
+              dalam satu tumpukan.
             </h2>
           </div>
 
@@ -284,7 +286,7 @@ export function IsometricStackSection() {
               {renderCallout(STACK_LAYERS[3], 'mb-2')}
             </div>
 
-            {/* Center: 4-Layer Isometric Diamond Stack with Idle Levitation + Scroll Explode */}
+            {/* Center: 4-Layer Isometric Diamond Stack */}
             <div className="lg:col-span-4 flex flex-col items-center justify-center relative">
               <div
                 className={
@@ -300,7 +302,6 @@ export function IsometricStackSection() {
                   aria-label="Diagram arsitektur 4 lapisan isometrik CardiaEdge"
                 >
                   <defs>
-                    {/* Geometric triangle tessellation for Top Layer */}
                     <pattern
                       id="ceIsoTriPattern"
                       width="24"
@@ -309,70 +310,69 @@ export function IsometricStackSection() {
                     >
                       <path
                         d="M0 21 L12 0 L24 21 Z"
-                        fill="rgba(255,255,255,0.035)"
-                        stroke="rgba(255,255,255,0.045)"
+                        fill="rgba(255,255,255,0.045)"
+                        stroke="rgba(255,255,255,0.055)"
                         strokeWidth="0.6"
                       />
-                      <path d="M12 0 L24 21 L36 0 Z" fill="rgba(94,234,212,0.028)" />
+                      <path d="M12 0 L24 21 L36 0 Z" fill="rgba(94,234,212,0.035)" />
                     </pattern>
 
-                    {/* Clip path for optical sheen gliding over Top Layer */}
                     <clipPath id="ceTopDiamondClip">
                       <polygon points={diamondPoints(CX, BASE_YS[0])} />
                     </clipPath>
 
                     <linearGradient id="ceSheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                       <stop offset="0%" stopColor="#5EEAD4" stopOpacity="0" />
-                      <stop offset="50%" stopColor="#DDEEEC" stopOpacity="0.18" />
+                      <stop offset="50%" stopColor="#E6F4F1" stopOpacity="0.22" />
                       <stop offset="100%" stopColor="#5EEAD4" stopOpacity="0" />
                     </linearGradient>
 
-                    {/* Layer 0: Top dark carbon-teal wafer */}
+                    {/* Layer 0: Deep Botanical Teal Wafer (nyaman di Light & Dark Mode) */}
                     <linearGradient id="ceLayer0Grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#1B272A" />
-                      <stop offset="52%" stopColor="#10181B" />
-                      <stop offset="100%" stopColor="#080D10" />
+                      <stop offset="0%" stopColor="#145652" />
+                      <stop offset="55%" stopColor="#0E403D" />
+                      <stop offset="100%" stopColor="#092B29" />
                     </linearGradient>
 
                     {/* Layer 1: Luminous frosted sage-mint glass */}
                     <linearGradient id="ceLayer1Grad" x1="10%" y1="15%" x2="90%" y2="85%">
-                      <stop offset="0%" stopColor="#94BFB4" stopOpacity="0.92" />
-                      <stop offset="52%" stopColor="#4F7E73" stopOpacity="0.78" />
-                      <stop offset="100%" stopColor="#162927" stopOpacity="0.88" />
+                      <stop offset="0%" stopColor="#9BC7BC" stopOpacity="0.92" />
+                      <stop offset="55%" stopColor="#588E83" stopOpacity="0.82" />
+                      <stop offset="100%" stopColor="#26544E" stopOpacity="0.90" />
                     </linearGradient>
 
-                    {/* Layer 2: Deep botanical emerald translucent glass */}
+                    {/* Layer 2: Calm botanical emerald translucent glass */}
                     <linearGradient id="ceLayer2Grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#1B5C4F" stopOpacity="0.82" />
-                      <stop offset="55%" stopColor="#0D3631" stopOpacity="0.88" />
-                      <stop offset="100%" stopColor="#071B1A" stopOpacity="0.94" />
+                      <stop offset="0%" stopColor="#256D62" stopOpacity="0.84" />
+                      <stop offset="55%" stopColor="#144943" stopOpacity="0.88" />
+                      <stop offset="100%" stopColor="#0D312E" stopOpacity="0.94" />
                     </linearGradient>
 
-                    {/* Layer 3: Matte obsidian slate foundation */}
+                    {/* Layer 3: Soft cool slate-teal foundation */}
                     <linearGradient id="ceLayer3Grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#525D64" stopOpacity="0.92" />
-                      <stop offset="55%" stopColor="#2A3238" stopOpacity="0.94" />
-                      <stop offset="100%" stopColor="#14191E" stopOpacity="0.96" />
+                      <stop offset="0%" stopColor="#6A7C7E" stopOpacity="0.90" />
+                      <stop offset="55%" stopColor="#405154" stopOpacity="0.92" />
+                      <stop offset="100%" stopColor="#273437" stopOpacity="0.95" />
                     </linearGradient>
 
                     <filter id="ceActiveGlow" x="-20%" y="-20%" width="140%" height="140%">
                       <feDropShadow
                         dx="0"
                         dy="8"
-                        stdDeviation="10"
-                        floodColor="#5EEAD4"
-                        floodOpacity="0.24"
+                        stdDeviation="9"
+                        floodColor="#0FA8A3"
+                        floodOpacity="0.28"
                       />
                     </filter>
                   </defs>
 
-                  {/* Soft floating shadow underneath the stack */}
+                  {/* Soft floating ground shadow */}
                   <ellipse
                     cx={CX}
                     cy={STACK_CENTER_Y + (BASE_YS[3] - STACK_CENTER_Y) * spread + 112}
                     rx={124 - explodeT * 14}
                     ry={22}
-                    fill="rgba(0, 0, 0, 0.48)"
+                    className="fill-[#153D3A]/14 dark:fill-black/45"
                   />
 
                   {/* Render bottom-to-top (Layer 3 -> Layer 0) */}
@@ -395,10 +395,10 @@ export function IsometricStackSection() {
                     const strokeColor = isHovered
                       ? '#5EEAD4'
                       : idx === 1
-                        ? 'rgba(221, 238, 236, 0.45)'
+                        ? 'rgba(230, 244, 241, 0.55)'
                         : idx === 2
-                          ? 'rgba(94, 234, 212, 0.28)'
-                          : 'rgba(255, 255, 255, 0.24)';
+                          ? 'rgba(130, 224, 210, 0.36)'
+                          : 'rgba(255, 255, 255, 0.28)';
 
                     return (
                       <g
@@ -421,12 +421,11 @@ export function IsometricStackSection() {
                         style={{
                           transform: `translateY(${(cy - BASE_YS[idx]).toFixed(1)}px)`,
                           transition: 'opacity 250ms ease',
-                          opacity: isDimmed ? 0.5 : 1,
+                          opacity: isDimmed ? 0.52 : 1,
                         }}
                         filter={isHovered ? 'url(#ceActiveGlow)' : undefined}
                         className="cursor-pointer outline-none"
                       >
-                        {/* Inner wave group: gentle phase-staggered breathing even before scrolling */}
                         <g
                           style={
                             reducedMotion
@@ -436,13 +435,11 @@ export function IsometricStackSection() {
                                 }
                           }
                         >
-                          {/* Subtle 3D slab edge bevel */}
                           <polygon
                             points={bevelPoints(CX, BASE_YS[idx], 4)}
-                            fill="rgba(5, 11, 13, 0.88)"
+                            fill="rgba(11, 35, 34, 0.72)"
                           />
 
-                          {/* Main isometric glass/slate diamond */}
                           <polygon
                             points={diamondPoints(CX, BASE_YS[idx])}
                             fill={fillUrl}
@@ -450,7 +447,6 @@ export function IsometricStackSection() {
                             strokeWidth={isHovered ? '1.75' : '1.1'}
                           />
 
-                          {/* Layer 0: Triangle tessellation + optical light sheen + isometric wordmark */}
                           {idx === 0 && (
                             <>
                               <polygon
@@ -478,7 +474,7 @@ export function IsometricStackSection() {
                                 <text
                                   x="-58"
                                   y="7"
-                                  fill="#FFFFFF"
+                                  fill="#F4FAF9"
                                   fontSize="24"
                                   fontWeight="700"
                                   letterSpacing="-0.03em"
@@ -490,29 +486,26 @@ export function IsometricStackSection() {
                             </>
                           )}
 
-                          {/* Layer 1: Subtle top-left specular glass sheen */}
                           {idx === 1 && (
                             <polygon
                               points={`${CX},${BASE_YS[1] - RY} ${CX - RX},${BASE_YS[1]} ${CX},${BASE_YS[1] + 10}`}
-                              fill="rgba(255,255,255,0.10)"
+                              fill="rgba(255,255,255,0.14)"
                             />
                           )}
 
-                          {/* Layer 2: Cross-quadrant crystal refraction */}
                           {idx === 2 && (
                             <>
                               <polygon
                                 points={`${CX},${BASE_YS[2] - RY} ${CX + RX},${BASE_YS[2]} ${CX},${BASE_YS[2]}`}
-                                fill="rgba(94, 234, 212, 0.08)"
+                                fill="rgba(94, 234, 212, 0.10)"
                               />
                               <polygon
                                 points={`${CX},${BASE_YS[2] + RY} ${CX - RX},${BASE_YS[2]} ${CX},${BASE_YS[2]}`}
-                                fill="rgba(255, 255, 255, 0.06)"
+                                fill="rgba(255, 255, 255, 0.08)"
                               />
                             </>
                           )}
 
-                          {/* Active edge indicator dot */}
                           {isActive && explodeT > 0.45 && (
                             <circle
                               cx={STACK_LAYERS[idx].side === 'right' ? CX + RX - 18 : CX - RX + 18}
@@ -528,13 +521,12 @@ export function IsometricStackSection() {
                 </svg>
               </div>
 
-              {/* Subtle scroll cue before layers unfold on desktop */}
               <div
                 aria-hidden="true"
                 style={{
                   opacity: Math.max(0, 1 - progress * 4.5),
                 }}
-                className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-[#5EEAD4]/85 mt-1 pointer-events-none transition-opacity"
+                className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-[#0D6E68] dark:text-[#5EEAD4]/85 mt-1 pointer-events-none transition-opacity"
               >
                 <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
                 <span>Gulir untuk membuka 4 lapisan</span>
@@ -557,21 +549,25 @@ export function IsometricStackSection() {
                     onClick={() => setSelectedIdx(layer.index)}
                     className={`p-5 rounded-2xl border transition-colors cursor-pointer space-y-2.5 ${
                       isSelected
-                        ? 'bg-[#0F2426] border-[#5EEAD4]/55'
-                        : 'bg-white/[0.03] border-white/10 hover:border-white/25'
+                        ? 'bg-[#F5FAF9] border-[#0D7A74]/45 dark:bg-[#0F2426] dark:border-[#5EEAD4]/55'
+                        : 'bg-[#F5FAF9]/65 border-[#153D3A]/12 hover:border-[#153D3A]/25 dark:bg-white/[0.03] dark:border-white/10 dark:hover:border-white/25'
                     }`}
                   >
-                    <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#5EEAD4]">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#0D6E68] dark:text-[#5EEAD4] font-semibold">
                       {layer.tag}
                     </div>
-                    <h3 className="font-sans text-base font-semibold text-white">{layer.title}</h3>
-                    <p className="font-sans text-xs text-[#B7C7C5] leading-relaxed">{layer.body}</p>
+                    <h3 className="font-sans text-base font-semibold text-[#153D3A] dark:text-white">
+                      {layer.title}
+                    </h3>
+                    <p className="font-sans text-xs text-[#46605D] dark:text-[#B7C7C5] leading-relaxed">
+                      {layer.body}
+                    </p>
                     <Link
                       href={layer.href}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-white hover:text-[#5EEAD4] pt-1"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0E544F] hover:text-[#083B38] dark:text-white dark:hover:text-[#5EEAD4] pt-1"
                     >
                       <span>{layer.ctaLabel}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#5EEAD4]" aria-hidden="true" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#0D7A74] dark:text-[#5EEAD4]" aria-hidden="true" />
                     </Link>
                   </div>
                 );

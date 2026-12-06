@@ -3,9 +3,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import {
+  Activity,
+  ArrowUpRight,
+  CalendarCheck,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Wind,
+} from 'lucide-react';
 import { CARDIA_SOURCES } from '@/data/sources';
 import { PHOTO_CREDITS } from '@/data/photoCredits';
+import { useSession } from '@/lib/useSession';
 import { CoralFourDots, Eyebrow, HairlineRule, MoreCircleBadge, NumberBadge } from './PolpharmaMotifs';
 
 const LIFECYCLE_PHASES = [
@@ -74,42 +83,49 @@ const PROFILE_ROWS = [
 
 const MODULE_CARDS = [
   {
-    date: '01 • MODUL INTI',
+    date: '01 · MODUL INTI',
     title: 'PulseCam rPPG Scanner 20 Detik',
+    meta: '30 fps · 3 ROI · SQI real-time',
     href: '/scan',
-    variant: 'white' as const,
+    variant: 'light' as const,
+    icon: Camera,
   },
   {
-    date: '02 • ANALITIK',
+    date: '02 · ANALITIK',
     title: 'Dashboard Biometrik & What-If Simulator',
+    meta: 'Radar 4 sumbu · Tren 14 scan',
     href: '/dashboard',
     variant: 'dark' as const,
+    icon: Activity,
   },
   {
-    date: '03 • PEMULIHAN',
-    title: 'AI Recovery Coach & Check-In 7 Hari',
+    date: '03 · PEMULIHAN',
+    title: 'AI Recovery Coach & Protokol 7 Hari',
+    meta: 'Aksi 3–5 mnt · Check-in harian',
     href: '/recovery',
-    variant: 'bright' as const,
+    variant: 'light' as const,
+    icon: CalendarCheck,
   },
   {
-    date: '04 • BIOFEEDBACK',
-    title: 'Studio Napas Cyclic Sighing & 4-7-8',
+    date: '04 · BIOFEEDBACK',
+    title: 'Studio Napas (Cyclic Sighing, Box, 4-7-8 & Coherent 5-5)',
+    meta: 'Panduan 60fps · Pantau nadi live',
     href: '/breathe',
-    variant: 'white' as const,
+    variant: 'dark' as const,
+    icon: Wind,
   },
 ] as const;
 
 export function PolpharmaDataSections() {
-  const glassCircleRef = useRef<HTMLDivElement>(null);
-  const glassSquareRef = useRef<HTMLDivElement>(null);
-  const glassWrapRef = useRef<HTMLDivElement>(null);
+  const { status } = useSession();
+  const isAuthenticated = status === 'authenticated';
   const ctaCirclesRef = useRef<HTMLDivElement>(null);
   const footerPhotoRef = useRef<HTMLDivElement>(null);
 
-  // Draggable carousel state (no snap, momentum)
+  // Draggable carousel state (no snap, momentum + arrow navigation)
   const trackRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const dragState = useRef({ startX: 0, scrollLeft: 0 });
+  const dragState = useRef({ startX: 0, scrollLeft: 0, moved: false });
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -121,25 +137,6 @@ export function PolpharmaDataSections() {
     const update = () => {
       ticking = false;
       const vh = window.innerHeight;
-
-      if (glassWrapRef.current && glassCircleRef.current && glassSquareRef.current) {
-        const rect = glassWrapRef.current.getBoundingClientRect();
-        const split = Math.max(0, Math.min(1, (vh * 0.9 - rect.top) / (vh * 0.72)));
-        const maxShift =
-          window.innerWidth >= 1280
-            ? 520
-            : window.innerWidth >= 1024
-              ? 420
-              : window.innerWidth >= 768
-                ? 280
-                : 130;
-        const shiftX = split * maxShift;
-        const driftY = (split - 0.5) * 44;
-
-        glassCircleRef.current.style.transform = `translate3d(${(-shiftX).toFixed(1)}px, ${(-driftY).toFixed(1)}px, 0)`;
-        glassSquareRef.current.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${driftY.toFixed(1)}px, 0)`;
-      }
-
       if (window.innerWidth < 768) return;
 
       if (ctaCirclesRef.current) {
@@ -174,61 +171,43 @@ export function PolpharmaDataSections() {
     const track = trackRef.current;
     if (!track) return;
     setIsDragging(true);
-    dragState.current = { startX: e.clientX, scrollLeft: track.scrollLeft };
+    dragState.current = { startX: e.clientX, scrollLeft: track.scrollLeft, moved: false };
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging || !trackRef.current) return;
     const dx = e.clientX - dragState.current.startX;
+    if (Math.abs(dx) > 6) dragState.current.moved = true;
     trackRef.current.scrollLeft = dragState.current.scrollLeft - dx * 1.15;
   };
 
   const stopDrag = () => setIsDragging(false);
 
+  const scrollCarousel = (dir: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const step = Math.min(540, Math.max(300, track.clientWidth * 0.65));
+    track.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
   return (
     <>
-      {/* 8. Glass Interstitial Heading */}
-      <section
-        ref={glassWrapRef}
-        data-nav-theme="light"
-        className="relative overflow-hidden bg-[#E8F3F1] text-[#0A3D3A] py-32 sm:py-44 px-5 sm:px-10"
-      >
-        <div className="max-w-[1680px] mx-auto relative flex items-center justify-center text-center">
-          <h2
-            className="font-editorial font-normal leading-[1.0] tracking-[-0.02em] text-[#004B47]"
-            style={{ fontSize: 'clamp(2.8rem, 7vw, 6rem)' }}
-          >
-            Sains Kardiovaskular.
-            <br />
-            Privasi Lokal.
-          </h2>
-
-          {/* Frosted-Glass Circle (moves far left) & Squircle (moves far right) on scroll */}
-          <div
-            ref={glassCircleRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute w-48 h-48 sm:w-64 sm:h-64 rounded-full border border-[#0FA8A3]/40 bg-white/20 backdrop-blur-[6px] will-change-transform"
-          />
-          <div
-            ref={glassSquareRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute w-52 h-52 sm:w-72 sm:h-72 rounded-[36px] border border-[#004B47]/20 bg-white/20 backdrop-blur-[6px] will-change-transform"
-          />
-        </div>
-      </section>
-
       {/* 9. Sticky Lifecycle ("Alur Pemindaian") */}
-      <section id="alur" data-nav-theme="light" className="bg-white text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
+      <section
+        id="alur"
+        data-nav-theme="light"
+        className="scroll-mt-20 bg-[#F2F8F7] dark:bg-[#13171D] text-[#153D3A] dark:text-[#F4F4F5] py-28 sm:py-36 px-5 sm:px-10"
+      >
         <div className="max-w-[1680px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
             <Eyebrow>Alur Pemindaian</Eyebrow>
             <h2
-              className="font-editorial font-normal leading-[1.06] tracking-[-0.02em] text-[#0A3D3A]"
+              className="font-editorial font-normal leading-[1.06] tracking-[-0.02em] text-[#153D3A] dark:text-[#F4F4F5]"
               style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.8rem)' }}
             >
               Dari tangkapan kamera hingga rencana pemulihan.
             </h2>
-            <p className="font-sans text-base text-[#5F7371] leading-[1.55] max-w-md">
+            <p className="font-sans text-base text-[#46605D] dark:text-[#A1A1AA] leading-[1.55] max-w-md">
               Seluruh tahapan dirancang modular agar akurat, transparan, dan mudah dijelaskan secara ilmiah.
             </p>
           </div>
@@ -240,8 +219,12 @@ export function PolpharmaDataSections() {
                 <div className="flex items-start gap-5 pt-2">
                   <NumberBadge value={phase.code} />
                   <div className="space-y-1.5">
-                    <h3 className="font-sans font-semibold text-lg text-[#0A3D3A]">{phase.title}</h3>
-                    <p className="font-sans text-[15px] text-[#5F7371] leading-relaxed">{phase.desc}</p>
+                    <h3 className="font-sans font-semibold text-lg text-[#153D3A] dark:text-[#F4F4F5]">
+                      {phase.title}
+                    </h3>
+                    <p className="font-sans text-[15px] text-[#46605D] dark:text-[#A1A1AA] leading-relaxed">
+                      {phase.desc}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -251,13 +234,17 @@ export function PolpharmaDataSections() {
       </section>
 
       {/* 10. Data Table Section ("Profil Otonom") */}
-      <section id="profil-otonom" data-nav-theme="light" className="bg-[#DDEEEC] text-[#0A3D3A] py-28 sm:py-36 px-5 sm:px-10">
+      <section
+        id="profil-otonom"
+        data-nav-theme="light"
+        className="scroll-mt-20 bg-[#E6F1EF] dark:bg-[#0E1013] text-[#153D3A] dark:text-[#F4F4F5] py-28 sm:py-36 px-5 sm:px-10"
+      >
         <div className="max-w-[1680px] mx-auto space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-4">
               <Eyebrow>Profil Otonom</Eyebrow>
               <h2
-                className="font-editorial font-normal leading-[1.06] tracking-[-0.02em]"
+                className="font-editorial font-normal leading-[1.06] tracking-[-0.02em] text-[#153D3A] dark:text-[#F4F4F5]"
                 style={{ fontSize: 'clamp(2.15rem, 4vw, 3.6rem)' }}
               >
                 Klasifikasi Kondisi Saraf Otonom
@@ -269,7 +256,7 @@ export function PolpharmaDataSections() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left border-collapse font-sans text-[15px]">
               <thead>
-                <tr className="bg-[#E8F3F1] text-[#0A3D3A] text-xs uppercase tracking-[0.08em]">
+                <tr className="bg-[#F4F9F8] dark:bg-white/[0.06] text-[#153D3A] dark:text-[#F4F4F5] text-xs uppercase tracking-[0.08em]">
                   <th className="py-4 px-5 font-medium rounded-tl-xl">Kode</th>
                   <th className="py-4 px-5 font-medium">Profil Otonom</th>
                   <th className="py-4 px-5 font-medium">Karakteristik HRV</th>
@@ -277,14 +264,21 @@ export function PolpharmaDataSections() {
                   <th className="py-4 px-5 font-medium rounded-tr-xl text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#004B47]/15">
+              <tbody className="divide-y divide-[#153D3A]/12 dark:divide-white/10">
                 {PROFILE_ROWS.map((row) => (
-                  <tr key={row.code} className="hover:bg-white/45 transition-colors">
-                    <td className="py-5 px-5 font-mono text-xs text-[#5F7371]">{row.code}</td>
-                    <td className="py-5 px-5 font-semibold text-[#0A3D3A]">{row.name}</td>
-                    <td className="py-5 px-5 text-[#5F7371]">{row.signature}</td>
+                  <tr
+                    key={row.code}
+                    className="hover:bg-[#153D3A]/[0.04] dark:hover:bg-white/[0.04] transition-colors"
+                  >
+                    <td className="py-5 px-5 font-mono text-xs text-[#46605D] dark:text-[#A1A1AA]">
+                      {row.code}
+                    </td>
+                    <td className="py-5 px-5 font-semibold text-[#153D3A] dark:text-[#F4F4F5]">
+                      {row.name}
+                    </td>
+                    <td className="py-5 px-5 text-[#46605D] dark:text-[#A1A1AA]">{row.signature}</td>
                     <td className="py-5 px-5">
-                      <span className="inline-flex items-center gap-2 text-[#0A3D3A]">
+                      <span className="inline-flex items-center gap-2 text-[#153D3A] dark:text-[#F4F4F5]">
                         <span
                           className="w-2 h-2 rounded-full shrink-0"
                           style={{ backgroundColor: row.dotColor }}
@@ -296,7 +290,7 @@ export function PolpharmaDataSections() {
                     <td className="py-5 px-5 text-right">
                       <Link
                         href="/scan"
-                        className="inline-flex items-center gap-2 text-xs font-medium text-[#0A3D3A] hover:text-[#004B47]"
+                        className="inline-flex items-center gap-2 text-xs font-medium text-[#153D3A] hover:text-[#0D6E68] dark:text-[#F4F4F5] dark:hover:text-[#5EEAD4]"
                       >
                         <CoralFourDots />
                         <span>Coba</span>
@@ -310,17 +304,43 @@ export function PolpharmaDataSections() {
         </div>
       </section>
 
-      {/* 11. Draggable Card Carousel (No snap, momentum drag, 3rd card cut off) */}
-      <section data-nav-theme="light" className="bg-white text-[#0A3D3A] py-28 sm:py-36 overflow-hidden">
-        <div className="max-w-[1680px] mx-auto px-5 sm:px-10 mb-10 space-y-4">
-          <Eyebrow>Jelajahi Modul</Eyebrow>
-          <h2
-            className="font-editorial font-normal leading-[1.06] tracking-[-0.02em]"
-            style={{ fontSize: 'clamp(2.15rem, 4vw, 3.6rem)' }}
-          >
-            Ekosistem Terpadu dari Pindai hingga Pemulihan
-          </h2>
-          <p className="font-sans text-sm text-[#5F7371]">Geser secara horizontal untuk melihat seluruh modul.</p>
+      {/* 11. Draggable Card Carousel (Palet lembut harmonis di Light Mode & Obsidian di Dark Mode) */}
+      <section
+        data-nav-theme="light"
+        className="bg-[#F2F8F7] dark:bg-[#13171D] text-[#153D3A] dark:text-[#F4F4F5] py-28 sm:py-36 overflow-hidden"
+      >
+        <div className="max-w-[1680px] mx-auto px-5 sm:px-10 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div className="space-y-4">
+            <Eyebrow>Jelajahi Modul</Eyebrow>
+            <h2
+              className="font-editorial font-normal leading-[1.06] tracking-[-0.02em] text-[#153D3A] dark:text-[#F4F4F5]"
+              style={{ fontSize: 'clamp(2.15rem, 4vw, 3.6rem)' }}
+            >
+              Ekosistem Terpadu dari Pindai hingga Pemulihan
+            </h2>
+            <p className="font-sans text-sm text-[#46605D] dark:text-[#A1A1AA]">
+              Geser atau gunakan tombol panah untuk melihat seluruh modul.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollCarousel(-1)}
+              aria-label="Geser modul ke kiri"
+              className="h-11 w-11 rounded-full border border-[#153D3A]/18 dark:border-white/15 inline-flex items-center justify-center text-[#153D3A] dark:text-[#F4F4F5] hover:bg-[#E2EFED] dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollCarousel(1)}
+              aria-label="Geser modul ke kanan"
+              className="h-11 w-11 rounded-full border border-[#153D3A]/18 dark:border-white/15 inline-flex items-center justify-center text-[#153D3A] dark:text-[#F4F4F5] hover:bg-[#E2EFED] dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div
@@ -329,44 +349,50 @@ export function PolpharmaDataSections() {
           onPointerMove={onPointerMove}
           onPointerUp={stopDrag}
           onPointerLeave={stopDrag}
-          className={`flex gap-6 pl-5 sm:pl-10 pr-24 overflow-x-auto select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isDragging ? 'cursor-grabbing' : 'cursor-grab'
-            }`}
+          onClickCapture={(e) => {
+            if (dragState.current.moved) {
+              e.preventDefault();
+              e.stopPropagation();
+              dragState.current.moved = false;
+            }
+          }}
+          className={`flex gap-6 pl-5 sm:pl-10 pr-24 overflow-x-auto select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
         >
           {MODULE_CARDS.map((card) => {
-            const isDark = card.variant === 'dark';
-            const isBright = card.variant === 'bright';
-            const bgClass = isDark
-              ? 'bg-gradient-to-br from-[#004B47] to-[#005F5A] text-white'
-              : isBright
-                ? 'bg-[#0FA8A3] text-white'
-                : 'bg-[#E8F3F1] text-[#0A3D3A] border border-[#004B47]/15';
+            const isTinted = card.variant === 'dark';
+            const CardIcon = card.icon;
 
             return (
               <div
                 key={card.title}
-                className={`shrink-0 w-[300px] sm:w-[440px] lg:w-[540px] h-[420px] sm:h-[520px] rounded-[16px] p-7 sm:p-10 flex flex-col justify-between ${bgClass}`}
+                className={`shrink-0 w-[300px] sm:w-[420px] lg:w-[460px] h-[340px] sm:h-[390px] rounded-[18px] p-7 sm:p-9 flex flex-col justify-between transition-colors ${
+                  isTinted
+                    ? 'bg-[#DCECE9] dark:bg-[#0D2A29] text-[#153D3A] dark:text-[#F4F4F5] border border-[#153D3A]/14 dark:border-[#5EEAD4]/20'
+                    : 'bg-[#F8FCFB] dark:bg-[#181F26] text-[#153D3A] dark:text-[#F4F4F5] border border-[#153D3A]/10 dark:border-white/10'
+                }`}
               >
                 <div className="space-y-4">
-                  <p className={`font-sans text-xs tracking-[0.08em] ${isDark || isBright ? 'text-white/75' : 'text-[#5F7371]'}`}>
-                    {card.date}
-                  </p>
-                  <h3 className="font-sans font-medium text-2xl sm:text-[28px] leading-[1.2] tracking-[-0.01em]">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#0D6E68] dark:text-[#5EEAD4] font-semibold">
+                      {card.date}
+                    </p>
+                    <CardIcon
+                      className="w-6 h-6 shrink-0 text-[#0D7A74] dark:text-[#5EEAD4]"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="font-sans font-medium text-2xl sm:text-[26px] leading-[1.22] tracking-[-0.015em] text-[#153D3A] dark:text-[#F4F4F5]">
                     {card.title}
                   </h3>
                 </div>
 
-                <div className="flex items-end justify-between gap-4">
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border border-current/20">
-                    <Image
-                      src="/hero/calm-privacy.jpg"
-                      alt=""
-                      fill
-                      quality={95}
-                      sizes="320px"
-                      className="object-cover pointer-events-none"
-                    />
-                  </div>
-                  <MoreCircleBadge href={card.href} label="Buka" dark={isDark || isBright} />
+                <div className="flex items-end justify-between gap-4 pt-4 border-t border-[#153D3A]/10 dark:border-white/10">
+                  <span className="font-mono text-xs text-[#46605D] dark:text-[#A1A1AA]">
+                    {card.meta}
+                  </span>
+                  <MoreCircleBadge href={card.href} label="Buka" />
                 </div>
               </div>
             );
@@ -375,19 +401,23 @@ export function PolpharmaDataSections() {
       </section>
 
       {/* 11.5 Audit Ilmiah & Referensi Terverifikasi */}
-      <section id="audit-ilmiah" data-nav-theme="light" className="bg-[#E8F3F1] text-[#0A3D3A] py-24 sm:py-32 px-5 sm:px-10">
+      <section
+        id="audit-ilmiah"
+        data-nav-theme="light"
+        className="scroll-mt-20 bg-[#E6F1EF] dark:bg-[#0E1013] text-[#153D3A] dark:text-[#F4F4F5] py-24 sm:py-32 px-5 sm:px-10"
+      >
         <div className="max-w-[1680px] mx-auto space-y-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-4 max-w-2xl">
               <Eyebrow>Audit Ilmiah</Eyebrow>
               <h2
-                className="font-editorial font-normal leading-[1.06] tracking-[-0.02em]"
+                className="font-editorial font-normal leading-[1.06] tracking-[-0.02em] text-[#153D3A] dark:text-[#F4F4F5]"
                 style={{ fontSize: 'clamp(2.15rem, 4vw, 3.5rem)' }}
               >
                 Berbasis Riset Kardiovaskular &amp; Psikofisiologi HRV
               </h2>
             </div>
-            <p className="font-sans text-sm sm:text-base text-[#435755] max-w-md leading-relaxed">
+            <p className="font-sans text-sm sm:text-base text-[#46605D] dark:text-[#A1A1AA] max-w-md leading-relaxed">
               Seluruh statistik konteks dan dasar pemrosesan sinyal POS rPPG merujuk pada publikasi resmi organisasi
               kesehatan dan literatur peer-reviewed.
             </p>
@@ -397,15 +427,19 @@ export function PolpharmaDataSections() {
             {CARDIA_SOURCES.map((src) => (
               <article
                 key={src.id}
-                className="rounded-[16px] border border-[#004B47]/15 bg-white p-6 sm:p-8 flex flex-col justify-between gap-5"
+                className="rounded-[16px] border border-[#153D3A]/12 dark:border-white/10 bg-[#F7FBFA] dark:bg-[#13171D] p-6 sm:p-8 flex flex-col justify-between gap-5"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3 text-xs font-mono text-[#435755]">
+                  <div className="flex items-center justify-between gap-3 text-xs font-mono text-[#46605D] dark:text-[#A1A1AA]">
                     <span>{src.organization}</span>
                     <span>{src.year}</span>
                   </div>
-                  <h3 className="font-sans font-semibold text-lg text-[#0A3D3A] leading-snug">{src.title}</h3>
-                  <p className="font-sans text-sm text-[#435755] leading-relaxed">{src.summary}</p>
+                  <h3 className="font-sans font-semibold text-lg text-[#153D3A] dark:text-[#F4F4F5] leading-snug">
+                    {src.title}
+                  </h3>
+                  <p className="font-sans text-sm text-[#46605D] dark:text-[#A1A1AA] leading-relaxed">
+                    {src.summary}
+                  </p>
                 </div>
 
                 <div>
@@ -413,7 +447,7 @@ export function PolpharmaDataSections() {
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#004B47] hover:underline focus-visible:ring-2 focus-visible:ring-[#004B47] rounded"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E544F] dark:text-[#5EEAD4] hover:underline focus-visible:ring-2 focus-visible:ring-[#0D7A74] rounded"
                   >
                     <span>Baca sumber asli</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -425,11 +459,11 @@ export function PolpharmaDataSections() {
         </div>
       </section>
 
-      {/* 12. Final CTA (Dark Teal Gradient ~100vh) */}
+      {/* 12. Final CTA (Calm Deep Sage-Teal Gradient) */}
       <section
         data-nav-theme="dark"
-        className="relative min-h-[85svh] flex items-center justify-center overflow-hidden px-5 sm:px-10 py-28 text-center text-white"
-        style={{ background: 'linear-gradient(180deg, #004B47 0%, #005F5A 100%)' }}
+        className="relative min-h-[82svh] flex items-center justify-center overflow-hidden px-5 sm:px-10 py-28 text-center text-[#F4FAF9]"
+        style={{ background: 'linear-gradient(180deg, #0F524E 0%, #14635E 100%)' }}
       >
         <div
           ref={ctaCirclesRef}
@@ -454,7 +488,7 @@ export function PolpharmaDataSections() {
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
               href="/scan"
-              className="h-12 px-7 rounded-full bg-white text-[#0A3D3A] text-sm font-medium inline-flex items-center hover:bg-[#DDEEEC] transition-colors"
+              className="h-12 px-7 rounded-full bg-[#FFFFFF] text-[#083532] text-sm font-semibold inline-flex items-center hover:bg-[#DDEEEC] transition-colors"
             >
               Mulai scan 20 detik
             </Link>
@@ -469,8 +503,8 @@ export function PolpharmaDataSections() {
         </div>
       </section>
 
-      {/* 13. Footer (Photo Strip Parallax + Deep Teal Footer) */}
-      <footer data-nav-theme="dark" className="bg-[#004B47] text-white overflow-hidden">
+      {/* 13. Footer (Photo Strip Parallax + Calm Deep Teal Footer) */}
+      <footer data-nav-theme="dark" className="bg-[#0F524E] dark:bg-[#0A2625] text-[#F4FAF9] overflow-hidden">
         <div className="relative h-44 sm:h-60 overflow-hidden">
           <div ref={footerPhotoRef} className="absolute inset-0 will-change-transform">
             <Image
@@ -532,6 +566,16 @@ export function PolpharmaDataSections() {
                   Privasi Lokal
                 </a>
                 <a
+                  href="#arsitektur"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('arsitektur')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  Arsitektur 4 Lapisan
+                </a>
+                <a
                   href="#alur"
                   onClick={(e) => {
                     e.preventDefault();
@@ -563,8 +607,11 @@ export function PolpharmaDataSections() {
                 >
                   Audit Ilmiah
                 </a>
-                <Link href="/auth" className="hover:text-[#DDEEEC] transition-colors">
-                  Masuk / Daftar
+                <Link
+                  href={isAuthenticated ? '/dashboard' : '/auth'}
+                  className="hover:text-[#DDEEEC] transition-colors"
+                >
+                  {isAuthenticated ? 'Buka Dashboard' : 'Masuk / Daftar'}
                 </Link>
               </div>
             </div>
