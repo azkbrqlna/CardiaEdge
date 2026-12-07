@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { HeartPulse, Menu, Moon, Sun, X } from 'lucide-react';
+import Image from 'next/image';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { applyDarkTheme, readDarkTheme } from '@/lib/theme';
 
 const NAV_LINKS = [
@@ -24,9 +25,14 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b hairline-border bg-[var(--surface)]/90 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
-          <span className="w-8 h-8 rounded-full border border-[var(--primary)]/30 bg-[var(--bg)] flex items-center justify-center text-[var(--primary)]">
-            <HeartPulse className="w-4 h-4" aria-hidden="true" />
-          </span>
+          <Image
+            src="/logo-mark.png"
+            alt=""
+            width={527}
+            height={408}
+            priority
+            className="h-6 w-auto shrink-0 dark:brightness-[2.6]"
+          />
           <span className="font-display font-extrabold text-lg tracking-tight text-[var(--ink)]">
             CARDIAEDGE
           </span>
