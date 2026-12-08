@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
+  AlertTriangle,
   Camera,
   CameraOff,
   CheckCircle2,
@@ -28,8 +29,13 @@ import {
 import { mockAnalyze } from '@/lib/mockApi';
 import {
   FaceMeshRoiExtractor,
+  ROI_LABELS_ID,
+  type FaceBounds,
+  type FaceMeshTopology,
   type FaceRoiPolygons,
   type Point2D,
+  type RoiKey,
+  type RoiZoneStatus,
 } from '@/lib/rppg/faceMesh';
 import { computeHrvMetrics } from '@/lib/rppg/hrvMetrics';
 import { extractBvpSignal, type RgbSample } from '@/lib/rppg/posSignal';
@@ -74,14 +80,128 @@ function applyOnboardingCalibration(
   };
 }
 
+// Loop kontur berurutan untuk clip even-odd: masking kulit wajah penuh dengan lubang bersih di mata & bibir
+const FACE_OVAL_LOOP = [
+  10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152,
+  148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109,
+] as const;
+
+const LEFT_EYE_LOOP = [
+  33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7,
+] as const;
+
+const RIGHT_EYE_LOOP = [
+  263, 466, 388, 387, 386, 385, 384, 398, 362, 382, 381, 380, 374, 373, 390, 249,
+] as const;
+
+const OUTER_LIPS_LOOP = [
+  61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146,
+] as const;
+
+function traceExpandedLoop(
+  ctx: CanvasRenderingContext2D,
+  mappedPts: Point2D[],
+  ids: readonly number[],
+  expandFactor = 1.0,
+) {
+  const pts: Point2D[] = [];
+  let cx = 0;
+  let cy = 0;
+  for (const id of ids) {
+    const p = mappedPts[id];
+    if (p) {
+      pts.push(p);
+      cx += p.x;
+      cy += p.y;
+    }
+  }
+  if (pts.length < 3) return;
+  cx /= pts.length;
+  cy /= pts.length;
+
+  for (let i = 0; i < pts.length; i += 1) {
+    const x = cx + (pts[i].x - cx) * expandFactor;
+    const y = cy + (pts[i].y - cy) * expandFactor;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+const DEFAULT_ROI_STATUS: Record<RoiKey, RoiZoneStatus> = {
+  forehead: { occluded: false, reason: 'ok', skinRatio: 1 },
+  leftCheek: { occluded: false, reason: 'ok', skinRatio: 1 },
+  rightCheek: { occluded: false, reason: 'ok', skinRatio: 1 },
+};
+
+function formatZoneList(zones: RoiKey[]): string {
+  const labels = zones.map((z) => ROI_LABELS_ID[z]);
+  if (labels.length === 0) return '';
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} & ${labels[1]}`;
+  return `${labels[0]}, ${labels[1]} & ${labels[2]}`;
+}
+
+function buildOcclusionWarning(
+  occludedZones: RoiKey[],
+  roiStatus: Record<RoiKey, RoiZoneStatus>,
+  scanning: boolean,
+): { severity: 'warn' | 'pause'; text: string } | null {
+  if (occludedZones.length === 0) return null;
+
+  const zoneNames = formatZoneList(occludedZones);
+  const reasons = occludedZones.map((z) => roiStatus[z].reason);
+  const primaryReason = reasons.includes('out_of_frame')
+    ? 'out_of_frame'
+    : reasons.includes('turned_away')
+      ? 'turned_away'
+      : reasons.includes('too_dark')
+        ? 'too_dark'
+        : 'covered';
+
+  const guidance =
+    primaryReason === 'out_of_frame'
+      ? 'geser posisi agar dahi dan kedua pipi masuk penuh ke bingkai kamera.'
+      : primaryReason === 'turned_away'
+        ? 'hadapkan wajah lurus ke depan kamera.'
+        : primaryReason === 'too_dark'
+          ? 'pencahayaan terlalu redup, hadap ke sumber cahaya agar sinyal rPPG terbaca.'
+          : 'singkirkan tangan, poni, masker, atau penghalang agar area vital tidak tertutup.';
+
+  if (occludedZones.length >= 2) {
+    return {
+      severity: 'pause',
+      text: scanning
+        ? `Area ${zoneNames} tertutup. Pemindaian dijeda otomatis, ${guidance}`
+        : `Area ${zoneNames} tertutup — ${guidance}`,
+    };
+  }
+
+  return {
+    severity: 'warn',
+    text: scanning
+      ? `Area ${zoneNames} tertutup (sinyal sementara dari 2 zona terbuka) — ${guidance}`
+      : `Area ${zoneNames} tertutup — ${guidance}`,
+  };
+}
+
 /**
- * Menggambar masking poligon dahi & kedua pipi yang presisi mengikuti object-cover video mirror.
+ * Menggambar masking kulit wajah tipis & halus (terbuka bersih di mata & bibir menggunakan clip even-odd),
+ * efek sapuan laser optik yang menyapu tepat di atas masking wajah, serta penanda zona vital dahi & pipi.
  */
-function drawRoiMasks(
+function drawBiometricFaceMesh(
   canvas: HTMLCanvasElement,
   video: HTMLVideoElement,
-  polygons: FaceRoiPolygons | null,
-  scanning: boolean,
+  params: {
+    landmarks: Point2D[] | null;
+    topology: FaceMeshTopology;
+    faceBounds: FaceBounds | null;
+    polygons: FaceRoiPolygons | null;
+    roiStatus: Record<RoiKey, RoiZoneStatus>;
+    occludedCount: number;
+    scanning: boolean;
+    nowMs: number;
+  },
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -99,6 +219,8 @@ function drawRoiMasks(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
 
+  const { landmarks, topology, faceBounds, polygons, roiStatus, occludedCount, scanning, nowMs } =
+    params;
   if (!polygons || video.videoWidth === 0 || video.videoHeight === 0) return;
 
   // Hitung transformasi object-cover agar koordinat landmark cocok 1:1 dengan tampilan video
@@ -125,27 +247,112 @@ function drawRoiMasks(
     y: offsetY + pt.y * renderH,
   });
 
-  const drawRegion = (pts: Point2D[], label: string) => {
+  const isPausedByOcclusion = occludedCount >= 2;
+  const isPartialOcclusion = occludedCount === 1;
+
+  // 1) Masking kulit wajah tipis (clip even-odd: hanya area kulit, mata & bibir dibiarkan bersih)
+  if (landmarks && landmarks.length > 425) {
+    const mappedPts = landmarks.map(toScreen);
+
+    ctx.save();
+    ctx.beginPath();
+    traceExpandedLoop(ctx, mappedPts, FACE_OVAL_LOOP, 1.0);
+    traceExpandedLoop(ctx, mappedPts, LEFT_EYE_LOOP, 1.28);
+    traceExpandedLoop(ctx, mappedPts, RIGHT_EYE_LOOP, 1.28);
+    traceExpandedLoop(ctx, mappedPts, OUTER_LIPS_LOOP, 1.15);
+    ctx.clip('evenodd');
+
+    // Jaring kulit ultra-tipis & halus
+    if (topology.tesselation.length > 0) {
+      ctx.beginPath();
+      for (const edge of topology.tesselation) {
+        const a = mappedPts[edge.start];
+        const b = mappedPts[edge.end];
+        if (!a || !b) continue;
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
+      ctx.lineWidth = 0.55;
+      ctx.strokeStyle = isPausedByOcclusion
+        ? 'rgba(255, 120, 112, 0.28)'
+        : isPartialOcclusion
+          ? 'rgba(253, 211, 77, 0.25)'
+          : scanning
+            ? 'rgba(232, 252, 249, 0.27)'
+            : 'rgba(232, 252, 249, 0.20)';
+      ctx.stroke();
+    }
+
+    // Efek sapuan scan optik tipis menyapu TEPAT di atas masking kulit wajah (ikut bentuk wajah)
+    if (scanning && !isPausedByOcclusion && faceBounds) {
+      const p1 = toScreen({ x: faceBounds.maxX, y: faceBounds.minY });
+      const p2 = toScreen({ x: faceBounds.minX, y: faceBounds.maxY });
+      const faceLeft = p1.x;
+      const faceRight = p2.x;
+      const faceTop = p1.y;
+      const faceBottom = p2.y;
+      const faceW = Math.max(40, faceRight - faceLeft);
+
+      // Osilasi sinus halus bolak-balik kiri <-> kanan melintasi masking wajah
+      const cycle = (nowMs % 3200) / 3200;
+      const sweepPos = 0.5 - 0.5 * Math.cos(cycle * Math.PI * 2);
+      const beamX = faceLeft + sweepPos * faceW;
+      const tilt = faceW * 0.09; // Kemiringan lembut seperti berkas optik pemindai
+
+      // Kilau halus menerangi jaring kulit di sekitar berkas scan
+      const glowW = Math.max(26, faceW * 0.16);
+      const glowGrad = ctx.createLinearGradient(beamX - glowW, 0, beamX + glowW, 0);
+      glowGrad.addColorStop(0, 'rgba(94, 234, 212, 0)');
+      glowGrad.addColorStop(0.5, 'rgba(94, 234, 212, 0.22)');
+      glowGrad.addColorStop(1, 'rgba(94, 234, 212, 0)');
+
+      ctx.fillStyle = glowGrad;
+      ctx.beginPath();
+      ctx.moveTo(beamX - tilt - glowW, faceTop - 20);
+      ctx.lineTo(beamX - tilt + glowW, faceTop - 20);
+      ctx.lineTo(beamX + tilt + glowW, faceBottom + 20);
+      ctx.lineTo(beamX + tilt - glowW, faceBottom + 20);
+      ctx.closePath();
+      ctx.fill();
+
+      // Filamen garis scan tipis bercahaya tepat di dalam masking
+      ctx.save();
+      ctx.strokeStyle = 'rgba(220, 255, 250, 0.92)';
+      ctx.shadowColor = 'rgba(45, 212, 191, 0.95)';
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(beamX - tilt, faceTop - 16);
+      ctx.lineTo(beamX + tilt, faceBottom + 16);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    // Garis luar oval wajah sangat tipis (tanpa menggambar kontur mata/bibir)
+    ctx.save();
+    ctx.beginPath();
+    traceExpandedLoop(ctx, mappedPts, FACE_OVAL_LOOP, 1.0);
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = isPausedByOcclusion
+      ? 'rgba(255, 110, 102, 0.45)'
+      : isPartialOcclusion
+        ? 'rgba(251, 191, 36, 0.40)'
+        : 'rgba(226, 252, 248, 0.30)';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 2) Titik vital rPPG (Dahi, Pipi Kiri, Pipi Kanan):
+  //    - Jika terbuka: cukup titik jangkar kecil halus agar wajah tetap bersih
+  //    - Jika tertutup: sorot poligon coral putus-putus + label TERTUTUP
+  const drawRegion = (pts: Point2D[], key: RoiKey, baseLabel: string) => {
     if (pts.length < 3) return;
     const mapped = pts.map(toScreen);
+    const status = roiStatus[key];
+    const occluded = status.occluded;
 
-    ctx.beginPath();
-    ctx.moveTo(mapped[0].x, mapped[0].y);
-    for (let i = 1; i < mapped.length; i++) {
-      ctx.lineTo(mapped[i].x, mapped[i].y);
-    }
-    ctx.closePath();
-
-    // Fill mask semi-transparan agar area kulit yang diukur terlihat jelas
-    ctx.fillStyle = scanning ? 'rgba(15, 168, 163, 0.34)' : 'rgba(15, 168, 163, 0.22)';
-    ctx.fill();
-
-    // Garis kontur rapi
-    ctx.strokeStyle = scanning ? '#2DD4BF' : 'rgba(45, 212, 191, 0.85)';
-    ctx.lineWidth = scanning ? 2 : 1.5;
-    ctx.stroke();
-
-    // Titik centroid untuk label kecil yang tidak terbalik
     let cx = 0;
     let cy = 0;
     for (const p of mapped) {
@@ -155,6 +362,44 @@ function drawRoiMasks(
     cx /= mapped.length;
     cy /= mapped.length;
 
+    ctx.save();
+    if (!occluded) {
+      // Titik jangkar mikro elegan pada zona vital yang terbuka
+      ctx.beginPath();
+      ctx.arc(cx, cy, scanning ? 3.2 : 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = scanning ? 'rgba(94, 234, 212, 0.92)' : 'rgba(232, 252, 249, 0.78)';
+      ctx.shadowColor = 'rgba(45, 212, 191, 0.75)';
+      ctx.shadowBlur = 6;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, scanning ? 6.5 : 5.2, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.42)';
+      ctx.lineWidth = 0.9;
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // Zona vital tertutup -> sorot tegas agar pengguna langsung tahu bagian mana yang terhalang
+    ctx.beginPath();
+    ctx.moveTo(mapped[0].x, mapped[0].y);
+    for (let i = 1; i < mapped.length; i++) {
+      ctx.lineTo(mapped[i].x, mapped[i].y);
+    }
+    ctx.closePath();
+
+    ctx.fillStyle = 'rgba(255, 90, 82, 0.30)';
+    ctx.fill();
+
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#FF5A52';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const label = `${baseLabel} TERTUTUP`;
     ctx.font = '600 9.5px ui-monospace, SFMono-Regular, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -162,18 +407,19 @@ function drawRoiMasks(
     const padX = 6;
     const pillH = 16;
 
-    ctx.fillStyle = 'rgba(0, 75, 71, 0.82)';
+    ctx.fillStyle = 'rgba(201, 56, 46, 0.92)';
     ctx.beginPath();
     ctx.roundRect(cx - textW / 2 - padX, cy - pillH / 2, textW + padX * 2, pillH, 8);
     ctx.fill();
 
-    ctx.fillStyle = '#DDEEEC';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fillText(label, cx, cy + 0.5);
+    ctx.restore();
   };
 
-  drawRegion(polygons.forehead, 'DAHI');
-  drawRegion(polygons.leftCheek, 'PIPI KIRI');
-  drawRegion(polygons.rightCheek, 'PIPI KANAN');
+  drawRegion(polygons.forehead, 'forehead', 'DAHI');
+  drawRegion(polygons.leftCheek, 'leftCheek', 'PIPI KIRI');
+  drawRegion(polygons.rightCheek, 'rightCheek', 'PIPI KANAN');
 }
 
 const SCAN_DURATION_SEC = 20;
@@ -196,6 +442,8 @@ function ScanContent() {
   const rgbSamplesRef = useRef<RgbSample[]>([]);
   const stabilitySumRef = useRef({ sum: 0, brightness: 0, count: 0 });
   const faceDetectedRef = useRef(false);
+  const canRecordRef = useRef(false);
+  const lastOcclusionSigRef = useRef('');
   const scanningRef = useRef(false);
   const showRoiRef = useRef(true);
 
@@ -213,6 +461,8 @@ function ScanContent() {
   const [liveBpm, setLiveBpm] = useState<number | null>(null);
   const [liveSqi, setLiveSqi] = useState<number | null>(null);
   const [faceDetected, setFaceDetected] = useState(false);
+  const [roiStatus, setRoiStatus] = useState<Record<RoiKey, RoiZoneStatus>>(DEFAULT_ROI_STATUS);
+  const [occludedZones, setOccludedZones] = useState<RoiKey[]>([]);
   const [analyzing, setAnalyzing] = useState(false);
   const [previousScan, setPreviousScan] = useState<StoredScan | null>(null);
   const [savedScan, setSavedScan] = useState<StoredScan | null>(null);
@@ -335,7 +585,7 @@ function ScanContent() {
     [stopCamera],
   );
 
-  // Live 30 Hz face tracking + ROI masking (aktif sejak preview kamera sampai selesai scan)
+  // Live 30 Hz face tracking + biometric face mesh + occlusion detection
   useEffect(() => {
     if (cameraState !== 'ready') return;
 
@@ -348,21 +598,42 @@ function ScanContent() {
       const frame = extractor.extractFrame(video, now);
       if (!frame) return;
 
+      const recordable = frame.faceDetected && frame.activeRoiCount >= 2;
       faceDetectedRef.current = frame.faceDetected;
+      canRecordRef.current = recordable;
       setFaceDetected(frame.faceDetected);
 
-      // Gambar masking poligon dahi & pipi live di atas video
-      if (overlayCanvasRef.current && showRoiRef.current) {
-        drawRoiMasks(
-          overlayCanvasRef.current,
-          video,
-          frame.faceDetected ? frame.polygons : null,
-          scanningRef.current,
-        );
+      // Update state oklusi hanya saat status berubah agar tidak memicu re-render 30x/detik
+      const occlusionSig = frame.faceDetected
+        ? `${frame.roiStatus.forehead.reason}|${frame.roiStatus.leftCheek.reason}|${frame.roiStatus.rightCheek.reason}`
+        : 'no-face';
+      if (occlusionSig !== lastOcclusionSigRef.current) {
+        lastOcclusionSigRef.current = occlusionSig;
+        if (frame.faceDetected) {
+          setRoiStatus(frame.roiStatus);
+          setOccludedZones(frame.occludedZones);
+        } else {
+          setRoiStatus(DEFAULT_ROI_STATUS);
+          setOccludedZones([]);
+        }
       }
 
-      // Hanya rekam sampel RGB jika sedang memindai DAN wajah terdeteksi (auto-pause bila wajah hilang)
-      if (scanningRef.current && frame.faceDetected) {
+      // Gambar jaring wajah biometrik 468 landmark + poligon dahi & pipi live di atas video
+      if (overlayCanvasRef.current && showRoiRef.current) {
+        drawBiometricFaceMesh(overlayCanvasRef.current, video, {
+          landmarks: frame.faceDetected ? frame.landmarks : null,
+          topology: extractor.getMeshTopology(),
+          faceBounds: frame.faceDetected ? frame.faceBounds : null,
+          polygons: frame.faceDetected ? frame.polygons : null,
+          roiStatus: frame.roiStatus,
+          occludedCount: frame.occludedZones.length,
+          scanning: scanningRef.current,
+          nowMs: now,
+        });
+      }
+
+      // Rekam sampel RGB hanya saat memindai & minimal 2 zona vital terbuka (auto-pause bila >= 2 zona tertutup)
+      if (scanningRef.current && recordable) {
         rgbSamplesRef.current.push(frame.sample);
         stabilitySumRef.current.sum += frame.stabilityPct;
         stabilitySumRef.current.brightness += frame.brightnessPct;
@@ -378,13 +649,12 @@ function ScanContent() {
     return () => window.clearInterval(sampler);
   }, [cameraState]);
 
-  // Timer 20 detik dengan auto-pause saat wajah tidak terdeteksi & auto-resume saat wajah kembali
+  // Timer 20 detik dengan auto-pause saat wajah hilang atau >= 2 titik vital tertutup
   useEffect(() => {
     if (!scanning) return;
 
     const interval = window.setInterval(() => {
-      // Auto-pause: jangan tambah hitungan detik jika wajah tidak terdeteksi
-      if (!faceDetectedRef.current) {
+      if (!canRecordRef.current) {
         return;
       }
 
@@ -462,7 +732,12 @@ function ScanContent() {
   };
 
   const progressPct = Math.min(100, Math.round((elapsedSec / SCAN_DURATION_SEC) * 100));
-  const isAutoPaused = scanning && !faceDetected;
+  const isSeverelyOccluded = faceDetected && occludedZones.length >= 2;
+  const isPartiallyOccluded = faceDetected && occludedZones.length === 1;
+  const isAutoPaused = scanning && (!faceDetected || isSeverelyOccluded);
+  const occlusionWarning = faceDetected
+    ? buildOcclusionWarning(occludedZones, roiStatus, scanning)
+    : null;
 
   return (
     <AppWorkspaceShell
@@ -601,8 +876,10 @@ function ScanContent() {
                 <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
                   <span
                     className={`px-3 py-1 rounded-full backdrop-blur-md border text-[11px] font-mono tabular-nums inline-flex items-center gap-1.5 ${
-                      isAutoPaused
+                      isAutoPaused || isSeverelyOccluded
                         ? 'bg-[#C9382E]/95 border-[#C9382E] text-white'
+                        : isPartiallyOccluded && !savedScan
+                        ? 'bg-amber-600/95 border-amber-400/50 text-white'
                         : savedScan && !scanning && !analyzing
                         ? 'bg-[#0FA8A3]/25 border-[#5EEAD4]/50 text-[#5EEAD4]'
                         : 'bg-[#004B47]/85 border-white/15 text-white'
@@ -611,7 +888,25 @@ function ScanContent() {
                     {isAutoPaused ? (
                       <>
                         <PauseCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>JEDA OTOMATIS · {elapsedSec}/{SCAN_DURATION_SEC}s</span>
+                        <span>
+                          {isSeverelyOccluded
+                            ? `JEDA · TITIK VITAL TERTUTUP (${elapsedSec}/${SCAN_DURATION_SEC}s)`
+                            : `JEDA OTOMATIS · ${elapsedSec}/${SCAN_DURATION_SEC}s`}
+                        </span>
+                      </>
+                    ) : isSeverelyOccluded && !savedScan ? (
+                      <>
+                        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{occludedZones.length} ZONA VITAL TERTUTUP</span>
+                      </>
+                    ) : isPartiallyOccluded && !savedScan ? (
+                      <>
+                        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>
+                          {scanning
+                            ? `MEMINDAI · 1 ZONA TERTUTUP (${elapsedSec}/${SCAN_DURATION_SEC}s)`
+                            : `PERINGATAN · ${ROI_LABELS_ID[occludedZones[0]].toUpperCase()} TERTUTUP`}
+                        </span>
                       </>
                     ) : scanning ? (
                       <span>MEMINDAI · {elapsedSec}/{SCAN_DURATION_SEC}s</span>
@@ -623,7 +918,7 @@ function ScanContent() {
                         <span>PEMINDAIAN SELESAI</span>
                       </>
                     ) : faceDetected ? (
-                      <span>WAJAH TERKUNCI · SIAP</span>
+                      <span>WAJAH TERKUNCI · 3/3 ZONA SIAP</span>
                     ) : (
                       <span>MENCARI WAJAH...</span>
                     )}
@@ -644,17 +939,64 @@ function ScanContent() {
                   </div>
                 </div>
 
-                {/* Auto-Pause / No-Face Banner */}
-                {cameraState === 'ready' && !faceDetected && !savedScan && (
+                {/* Auto-Pause / No-Face / Occlusion Warning Banner */}
+                {cameraState === 'ready' && !savedScan && (!faceDetected || occlusionWarning) && (
                   <div
-                    role="status"
-                    className="absolute bottom-3 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 px-4 py-2 rounded-full bg-[#C9382E]/95 text-white text-xs font-medium text-center shadow-sm"
+                    role="alert"
+                    aria-live="assertive"
+                    className={`absolute bottom-3 left-3 right-3 sm:left-4 sm:right-4 z-20 px-4 py-2.5 rounded-2xl backdrop-blur-md text-white text-xs font-medium flex items-center justify-center gap-2 text-center shadow-sm ${
+                      !faceDetected || occlusionWarning?.severity === 'pause'
+                        ? 'bg-[#C9382E]/95 border border-[#FF8F87]/40'
+                        : 'bg-amber-600/95 border border-amber-300/40'
+                    }`}
                   >
-                    {scanning
-                      ? 'Pemindaian terjeda otomatis. Hadapkan wajah ke kamera untuk melanjutkan.'
-                      : 'Wajah belum terdeteksi. Posisikan wajah di depan kamera dengan cahaya cukup.'}
+                    <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {!faceDetected
+                        ? scanning
+                          ? 'Pemindaian terjeda otomatis. Hadapkan wajah ke kamera untuk melanjutkan.'
+                          : 'Wajah belum terdeteksi. Posisikan wajah di depan kamera dengan cahaya cukup.'
+                        : occlusionWarning?.text}
+                    </span>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Live 3-Zone Vital Status Strip (Dahi, Pipi Kiri, Pipi Kanan) */}
+            {!projectorMode && cameraState === 'ready' && !savedScan && (
+              <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
+                {(['forehead', 'leftCheek', 'rightCheek'] as const).map((key) => {
+                  const st = roiStatus[key];
+                  const occluded = faceDetected && st.occluded;
+                  return (
+                    <div
+                      key={key}
+                      className={`px-3 py-2 rounded-xl border flex items-center justify-between gap-1.5 transition-colors ${
+                        !faceDetected
+                          ? 'bg-white/[0.05] border-white/10 text-[#DDEEEC]/65'
+                          : occluded
+                            ? 'bg-[#C9382E]/30 border-[#FF5A52]/60 text-white'
+                            : 'bg-[#0FA8A3]/15 border-[#5EEAD4]/35 text-[#E6FAF7]'
+                      }`}
+                    >
+                      <span className="truncate font-semibold">{ROI_LABELS_ID[key]}</span>
+                      <span className="inline-flex items-center gap-1 shrink-0 text-[10px]">
+                        <span
+                          aria-hidden="true"
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            !faceDetected
+                              ? 'bg-white/35'
+                              : occluded
+                                ? 'bg-[#FF5A52]'
+                                : 'bg-[#5EEAD4]'
+                          }`}
+                        />
+                        <span>{!faceDetected ? 'Cari' : occluded ? 'Tertutup' : 'Siap'}</span>
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             )}
 
@@ -663,7 +1005,7 @@ function ScanContent() {
               ref={chartRef}
               projectorMode={projectorMode}
               onToggleProjector={() => setProjectorMode((p) => !p)}
-              scanning={scanning && faceDetected}
+              scanning={scanning && faceDetected && !isSeverelyOccluded}
               bpm={liveBpm}
             />
 
@@ -672,7 +1014,9 @@ function ScanContent() {
               <div className="flex justify-between text-[11px] font-mono text-[#DDEEEC]/75">
                 <span>
                   {isAutoPaused
-                    ? 'TERJEDA (MENUNGGU WAJAH)'
+                    ? isSeverelyOccluded
+                      ? 'TERJEDA (BUKA AREA DAHI / PIPI)'
+                      : 'TERJEDA (MENUNGGU WAJAH)'
                     : savedScan && !scanning
                     ? 'PEMINDAIAN SELESAI'
                     : 'PROGRES PEMINDAIAN'}
@@ -700,7 +1044,9 @@ function ScanContent() {
                 <Play className="w-4 h-4" aria-hidden="true" />
                 <span>
                   {isAutoPaused
-                    ? 'Terjeda (Menunggu Wajah)...'
+                    ? isSeverelyOccluded
+                      ? 'Terjeda (Buka Area Tertutup)...'
+                      : 'Terjeda (Menunggu Wajah)...'
                     : scanning
                     ? 'Sedang Memindai...'
                     : savedScan

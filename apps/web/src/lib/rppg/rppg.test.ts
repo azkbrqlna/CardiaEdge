@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractBvpSignal, type RgbSample } from './posSignal.ts';
 import { computeHrvMetrics } from './hrvMetrics.ts';
+import { analyzeRoiPatch } from './faceMesh.ts';
 
 function generateSyntheticRgbSamples(bpm: number, durationSec = 20, fps = 30): RgbSample[] {
   const freqHz = bpm / 60;
@@ -91,5 +92,32 @@ describe('rPPG POS & HRV Metrics Engine', () => {
       metrics.sdnn_ms >= 10 && metrics.sdnn_ms <= 45,
       `Expected SDNN around 20ms, got ${metrics.sdnn_ms}`,
     );
+  });
+
+  it('mengenali patch kulit sehat (terang hingga sawo matang/gelap) dan menolak objek penghalang non-kulit', () => {
+    const makeSolidPatch = (r: number, g: number, b: number, pixels = 64) => {
+      const buf = new Uint8ClampedArray(pixels * 4);
+      for (let i = 0; i < buf.length; i += 4) {
+        buf[i] = r;
+        buf[i + 1] = g;
+        buf[i + 2] = b;
+        buf[i + 3] = 255;
+      }
+      return buf;
+    };
+
+    const lightSkin = analyzeRoiPatch(makeSolidPatch(224, 178, 152));
+    const mediumSkin = analyzeRoiPatch(makeSolidPatch(178, 128, 96));
+    const deepSkin = analyzeRoiPatch(makeSolidPatch(118, 78, 56));
+    assert.ok(lightSkin.skinRatio >= 0.9, `Expected light skin valid, got ${lightSkin.skinRatio}`);
+    assert.ok(mediumSkin.skinRatio >= 0.9, `Expected medium skin valid, got ${mediumSkin.skinRatio}`);
+    assert.ok(deepSkin.skinRatio >= 0.9, `Expected deep skin valid, got ${deepSkin.skinRatio}`);
+
+    const blackHair = analyzeRoiPatch(makeSolidPatch(18, 16, 18));
+    const blueMask = analyzeRoiPatch(makeSolidPatch(85, 168, 222));
+    const whitePaper = analyzeRoiPatch(makeSolidPatch(252, 252, 252));
+    assert.ok(blackHair.darkRatio > 0.9, `Expected dark occlusion, got ${blackHair.darkRatio}`);
+    assert.ok(blueMask.skinRatio < 0.1, `Expected blue mask rejected, got ${blueMask.skinRatio}`);
+    assert.ok(whitePaper.skinRatio < 0.1, `Expected white glare rejected, got ${whitePaper.skinRatio}`);
   });
 });
