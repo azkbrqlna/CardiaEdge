@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Activity,
@@ -103,13 +104,14 @@ export function AppWorkspaceShell({
         {/* Brand */}
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-3 text-white">
-            <span className="relative w-8 h-8 flex items-center justify-center">
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 rounded-[9px] border border-white/40"
-              />
-              <span aria-hidden="true" className="w-3 h-3 rounded-full bg-[#0FA8A3]" />
-            </span>
+            <Image
+              src="/logo-mark.png"
+              alt=""
+              width={527}
+              height={408}
+              priority
+              className="h-6 w-auto shrink-0 brightness-0 invert"
+            />
             <div>
               <span className="font-sans font-bold text-sm tracking-[-0.02em] block leading-none">
                 CARDIAEDGE
@@ -223,7 +225,16 @@ export function AppWorkspaceShell({
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
+          <Link href="/" className="inline-flex items-center gap-2 min-w-0">
+            <Image
+              src="/logo-mark.png"
+              alt=""
+              width={527}
+              height={408}
+              className="h-5 w-auto shrink-0 brightness-0 invert"
+            />
+            <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
+          </Link>
           <Link
             href="/scan"
             className="min-h-[44px] px-4 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center"

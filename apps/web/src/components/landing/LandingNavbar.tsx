@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { applyDarkTheme, syncDarkTheme } from '@/lib/theme';
 import { useSession } from '@/lib/useSession';
@@ -126,15 +127,16 @@ export function LandingNavbar() {
               : 'bg-[#004B47]/85 text-white border-white/15'
           }`}
         >
-          <span className="relative w-7 h-7 flex items-center justify-center">
-            <span
-              aria-hidden="true"
-              className={`absolute inset-0 rounded-[8px] border transition-colors duration-300 ${
-                isLight ? 'border-[#004B47]/35' : 'border-white/40'
-              }`}
-            />
-            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#0FA8A3]" />
-          </span>
+          <Image
+            src="/logo-mark.png"
+            alt=""
+            width={527}
+            height={408}
+            priority
+            className={`h-5 w-auto shrink-0 transition-[filter] duration-300 ${
+              isLight ? '' : 'brightness-0 invert'
+            }`}
+          />
           <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
         </Link>
 
