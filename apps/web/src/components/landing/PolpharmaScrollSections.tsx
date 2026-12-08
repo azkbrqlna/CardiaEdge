@@ -2,52 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Eyebrow, HairlineRule, NumberBadge, ScrollFillText } from './PolpharmaMotifs';
-
-const WHAT_WE_DO_ITEMS = [
-  {
-    code: '1.1',
-    title: 'Kunci ROI Wajah Lokal',
-    desc: 'MediaPipe Face Mesh mengunci dahi & kedua pipi pada 30 fps langsung di browser.',
-  },
-  {
-    code: '1.2',
-    title: 'Ekstraksi Sinyal POS rPPG',
-    desc: 'Filter bandpass 0.7–3.5 Hz memisahkan denyut kapiler dari artefak gerak & cahaya.',
-  },
-  {
-    code: '1.3',
-    title: 'Metrik HRV & ML Analyzer',
-    desc: 'Menghitung BPM, RMSSD, SDNN, pNN50, LF/HF lalu memetakan skor stres 0–100.',
-  },
-] as const;
-
-const PILLARS = [
-  {
-    step: '01',
-    tab: 'PulseCam Edge',
-    title: 'Pemindaian Nadi 20 Detik Tanpa Sentuhan',
-    body: 'Kamera laptop atau ponsel biasa membaca perubahan mikroskopis rona kapiler wajah secara lokal, dilengkapi Signal Quality Index (SQI) untuk memastikan kejernihan sinyal secara real-time.',
-  },
-  {
-    step: '02',
-    tab: 'ML Autonomic',
-    title: 'Klastering & Skor Stres Terkalibrasi',
-    body: 'Model K-Means & Random Forest menganalisis angka HRV dan konteks tidur/kafein untuk memetakan keseimbangan Simpatetik (Fight-or-Flight) vs Parasimpatetik (Rest-and-Digest).',
-  },
-  {
-    step: '03',
-    tab: 'What-If Simulator',
-    title: 'Simulasi Dampak Pemulihan Secara Instan',
-    body: 'Uji skenario perubahan jam tidur, asupan kafein, atau peningkatan RMSSD terhadap Autonomic Stress Score sebelum membuat keputusan harian.',
-  },
-  {
-    step: '04',
-    tab: 'Recovery Coach',
-    title: 'Panduan Napas & Protokol 7 Hari',
-    body: 'Gemini AI (dengan fallback protokol standar) menyusun aksi penenang 3–5 menit dan rencana regulasi 7 hari yang tersinkron dengan Studio Napas.',
-  },
-] as const;
+import { Eyebrow, HairlineRule, ScrollFillText } from './PolpharmaMotifs';
 
 export function PolpharmaScrollSections() {
   // Section 3: Full-bleed photo parallax
@@ -55,25 +10,14 @@ export function PolpharmaScrollSections() {
   const photoImgRef = useRef<HTMLDivElement>(null);
   const photoFgRef = useRef<HTMLDivElement>(null);
 
-  // Section 5: What we do (multi-layer parallax + word fill)
-  const whatRef = useRef<HTMLDivElement>(null);
-  const orb1Ref = useRef<HTMLDivElement>(null);
-  const orb2Ref = useRef<HTMLDivElement>(null);
-  const [whatFill, setWhatFill] = useState(0);
-
   // Section 6: Pinned statement (circle wipe + word fill)
   const stmtRef = useRef<HTMLDivElement>(null);
   const [stmtProgress, setStmtProgress] = useState(0);
-
-  // Section 7: Pinned 4-step pillars
-  const pillarsRef = useRef<HTMLDivElement>(null);
-  const [activePillar, setActivePillar] = useState(0);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
       const id = window.requestAnimationFrame(() => {
-        setWhatFill(1);
         setStmtProgress(1);
       });
       return () => window.cancelAnimationFrame(id);
@@ -97,19 +41,6 @@ export function PolpharmaScrollSections() {
         }
       }
 
-      // Section 5 What we do
-      if (whatRef.current) {
-        const rect = whatRef.current.getBoundingClientRect();
-        const prog = Math.max(0, Math.min(1, (vh * 0.85 - rect.top) / (vh * 0.65)));
-        setWhatFill(prog);
-
-        if (isDesktop) {
-          const offset = rect.top - vh * 0.5;
-          if (orb1Ref.current) orb1Ref.current.style.transform = `translate3d(0, ${(offset * -0.14).toFixed(1)}px, 0)`;
-          if (orb2Ref.current) orb2Ref.current.style.transform = `translate3d(0, ${(offset * 0.1).toFixed(1)}px, 0)`;
-        }
-      }
-
       // Section 6 Pinned Statement
       if (stmtRef.current) {
         const rect = stmtRef.current.getBoundingClientRect();
@@ -121,14 +52,6 @@ export function PolpharmaScrollSections() {
           const prog = Math.max(0, Math.min(1, (vh * 0.85 - rect.top) / (vh * 0.65)));
           setStmtProgress(prog);
         }
-      }
-
-      // Section 7 Pinned Pillars
-      if (pillarsRef.current && isDesktop) {
-        const rect = pillarsRef.current.getBoundingClientRect();
-        const scrollable = Math.max(1, pillarsRef.current.offsetHeight - vh);
-        const prog = Math.max(0, Math.min(0.999, -rect.top / scrollable));
-        setActivePillar(Math.min(3, Math.floor(prog * 4)));
       }
     };
 
@@ -151,28 +74,25 @@ export function PolpharmaScrollSections() {
   }, []);
 
   const circleRadiusPct = Math.round(18 + stmtProgress * 125);
-  const currentPillar = PILLARS[activePillar];
-  const arcCircumference = 2 * Math.PI * 140;
-  const arcDashOffset = arcCircumference * (1 - (activePillar + 1) / 4);
 
   return (
     <>
-      {/* 2. Framed Intro Statement (Deep Teal) */}
+      {/* 2. Framed Intro Statement (Calm Deep Teal) */}
       <section
         id="intro-statement"
         data-nav-theme="dark"
-        className="bg-[#004B47] text-white py-28 sm:py-40 px-5 sm:px-10"
+        className="bg-[#0F524E] dark:bg-[#0A2625] text-[#F4FAF9] py-28 sm:py-40 px-5 sm:px-10"
       >
         <div className="max-w-[1680px] mx-auto">
-          <div className="relative rounded-[20px] border border-white/20 px-6 py-20 sm:px-16 sm:py-28 text-center">
+          <div className="relative rounded-[20px] border border-white/18 px-6 py-20 sm:px-16 sm:py-28 text-center">
             <div className="max-w-4xl mx-auto space-y-6">
-              <Eyebrow light>Visi &amp; Privasi Biometrik</Eyebrow>
+              <Eyebrow light>Visi Aksesibilitas Kesehatan</Eyebrow>
               <h2
-                className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-white"
+                className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-[#F4FAF9]"
                 style={{ fontSize: 'clamp(2rem, 4.4vw, 3.9rem)' }}
               >
-                Kesadaran stres otonom tidak seharusnya bergantung pada perangkat mahal. Cukup kamera yang sudah kamu
-                genggam, diproses 100% di browsermu.
+                Kesadaran stres otonom tidak seharusnya bergantung pada perangkat wearable mahal. Cukup kamera laptop
+                atau ponsel yang sudah kamu genggam sehari-hari.
               </h2>
             </div>
           </div>
@@ -184,7 +104,7 @@ export function PolpharmaScrollSections() {
         id="teknologi"
         ref={photoWrapRef}
         data-nav-theme="dark"
-        className="relative min-h-[78vh] sm:min-h-[88vh] overflow-hidden bg-[#004B47] flex items-center"
+        className="scroll-mt-20 relative min-h-[78vh] sm:min-h-[88vh] overflow-hidden bg-[#0F524E] dark:bg-[#0A2625] flex items-center"
       >
         <div ref={photoImgRef} className="absolute inset-0 will-change-transform">
           <Image
@@ -236,8 +156,11 @@ export function PolpharmaScrollSections() {
         </div>
       </section>
 
-      {/* 4. Stats Strip (White) */}
-      <section data-nav-theme="light" className="relative z-10 bg-white text-[#0A3D3A] py-24 sm:py-32 px-5 sm:px-10">
+      {/* 4. Stats Strip (Soft Paper Mint, nyaman tanpa silau putih murni) */}
+      <section
+        data-nav-theme="light"
+        className="relative z-10 bg-[#F2F8F7] dark:bg-[#13171D] text-[#153D3A] dark:text-[#F4F4F5] py-24 sm:py-32 px-5 sm:px-10"
+      >
         <div className="max-w-[1680px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {[
@@ -256,79 +179,30 @@ export function PolpharmaScrollSections() {
             ].map((stat) => (
               <div key={stat.num} className="space-y-5">
                 <HairlineRule />
-                <p className="font-editorial font-normal text-5xl sm:text-[64px] leading-none tracking-[-0.02em] text-[#004B47] tabular-nums">
+                <p className="font-editorial font-normal text-5xl sm:text-[64px] leading-none tracking-[-0.02em] text-[#14504B] dark:text-[#5EEAD4] tabular-nums">
                   {stat.num}
                 </p>
-                <p className="font-sans text-base text-[#5F7371] leading-[1.55] max-w-sm">{stat.label}</p>
+                <p className="font-sans text-base text-[#46605D] dark:text-[#A1A1AA] leading-[1.55] max-w-sm">
+                  {stat.label}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. "What We Do": Multi-Layer Parallax + Scroll-Linked Text Fill (Pale Mint) */}
-      <section
-        ref={whatRef}
-        data-nav-theme="light"
-        className="relative overflow-hidden bg-[#DDEEEC] text-[#0A3D3A] py-28 sm:py-40 px-5 sm:px-10"
-      >
-        {/* Floating Parallax Circle+Squircle Motifs */}
-        <div
-          ref={orb1Ref}
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute -top-12 right-[6%] w-72 h-72 rounded-full border border-[#004B47]/15 bg-white/35 backdrop-blur-sm will-change-transform"
-        />
-        <div
-          ref={orb2Ref}
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute bottom-10 left-[4%] w-48 h-48 rounded-[36px] border border-[#0FA8A3]/25 bg-[#E8F3F1]/60 will-change-transform"
-        />
-
-        <div className="relative z-10 max-w-[1680px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
-          <div className="lg:col-span-7 space-y-6">
-            <Eyebrow>Cara Kerja</Eyebrow>
-            <h2
-              className="font-editorial font-normal leading-[1.06] tracking-[-0.02em]"
-              style={{ fontSize: 'clamp(2.25rem, 4.8vw, 4.35rem)' }}
-            >
-              <ScrollFillText
-                text="Membaca sinyal kapiler wajah tanpa sentuhan, memetakan keseimbangan saraf simpatetik dan parasimpatetik secara instan."
-                progress={whatFill}
-                readColor="#0A3D3A"
-                unreadColor="rgba(10, 61, 58, 0.22)"
-              />
-            </h2>
-          </div>
-
-          <div className="lg:col-span-5 space-y-6 lg:pt-10">
-            {WHAT_WE_DO_ITEMS.map((item) => (
-              <div key={item.code} className="space-y-3">
-                <HairlineRule />
-                <div className="flex items-start gap-4 pt-1">
-                  <NumberBadge value={item.code} />
-                  <div className="space-y-1">
-                    <h3 className="font-sans font-semibold text-base text-[#0A3D3A]">{item.title}</h3>
-                    <p className="font-sans text-sm text-[#5F7371] leading-relaxed">{item.desc}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Pinned Statement Sequence (Circle Wipe + Word-Fill Paragraph) */}
+      {/* 6. Pinned Statement Sequence (Soft Circle Wipe + Word-Fill Paragraph) */}
       <section
         id="privasi"
         ref={stmtRef}
         data-nav-theme="light"
-        className="relative md:h-[180vh] bg-[#B9C6C3]"
+        className="scroll-mt-16 relative md:h-[155vh] bg-[#E6F1EF] dark:bg-[#0E1013]"
       >
-        <div className="md:sticky md:top-0 min-h-[90svh] md:h-[100svh] overflow-hidden flex items-center bg-[#DDEEEC]">
-          {/* Expanding White Circle Wipe */}
+        <div className="md:sticky md:top-0 min-h-[90svh] md:h-[100svh] overflow-hidden flex items-center bg-[#E6F1EF] dark:bg-[#0E1013]">
+          {/* Expanding Soft Paper Circle Wipe */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-white transition-[clip-path] duration-75"
+            className="absolute inset-0 bg-[#F2F8F7] dark:bg-[#13171D] transition-[clip-path] duration-75"
             style={{
               clipPath: `circle(${circleRadiusPct}% at 18% 50%)`,
             }}
@@ -336,7 +210,7 @@ export function PolpharmaScrollSections() {
 
           <div className="relative z-10 max-w-[1680px] w-full mx-auto px-5 sm:px-10 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-[#004B47]/20">
+              <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-[#153D3A]/15 dark:border-white/12">
                 <Image
                   src="/hero/calm-privacy.jpg"
                   alt="Visualisasi kaca frosted deep-teal dan mint yang melambangkan privasi biometrik lokal"
@@ -357,118 +231,8 @@ export function PolpharmaScrollSections() {
                 <ScrollFillText
                   text="Setiap frame webcam diproses langsung di memori browser. Tidak ada rekaman wajah yang disimpan, tidak ada unggahan video ke cloud. Hanya angka BPM dan HRV yang kamu kendalikan sepenuhnya."
                   progress={stmtProgress}
-                  readColor="#0A3D3A"
-                  unreadColor="#9AC8C4"
                 />
               </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Pinned 4-Step Pillars (Deep Teal) */}
-      <section
-        ref={pillarsRef}
-        data-nav-theme="dark"
-        className="relative md:h-[240vh] bg-[#004B47] text-white"
-      >
-        <div className="md:sticky md:top-0 min-h-[100svh] md:h-[100svh] flex items-center py-20 px-5 sm:px-10">
-          <div className="max-w-[1680px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left: Tab List + Crossfading Heading/Body */}
-            <div className="lg:col-span-5 space-y-8">
-              <Eyebrow light>Pilar Utama</Eyebrow>
-
-              <div className="flex flex-wrap gap-2">
-                {PILLARS.map((p, idx) => (
-                  <button
-                    key={p.step}
-                    type="button"
-                    onClick={() => setActivePillar(idx)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-sans transition-all cursor-pointer ${idx === activePillar
-                      ? 'bg-white text-[#0A3D3A] font-semibold'
-                      : 'border border-white/20 text-white/70 hover:text-white'
-                      }`}
-                  >
-                    {p.step} · {p.tab}
-                  </button>
-                ))}
-              </div>
-
-              <div className="space-y-4 min-h-[190px]">
-                <h2
-                  className="font-editorial font-normal leading-[1.06] tracking-[-0.02em] text-white"
-                  style={{ fontSize: 'clamp(2rem, 3.8vw, 3.25rem)' }}
-                >
-                  {currentPillar.title}
-                </h2>
-                <p className="font-sans text-base sm:text-lg text-white/80 leading-[1.55]">
-                  {currentPillar.body}
-                </p>
-              </div>
-            </div>
-
-            {/* Center: Diamond Visual + Clockwise Teal Progress Arc */}
-            <div className="lg:col-span-5 flex items-center justify-center">
-              <div className="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
-                <svg
-                  className="absolute inset-0 w-full h-full -rotate-90"
-                  viewBox="0 0 320 320"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="160"
-                    cy="160"
-                    r="140"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.14)"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    cx="160"
-                    cy="160"
-                    r="140"
-                    fill="none"
-                    stroke="#0FA8A3"
-                    strokeWidth="3"
-                    strokeDasharray={arcCircumference}
-                    strokeDashoffset={arcDashOffset}
-                    style={{ transition: 'stroke-dashoffset 450ms ease-out' }}
-                  />
-                </svg>
-
-                <div
-                  className="relative w-44 h-44 sm:w-52 sm:h-52 overflow-hidden rounded-[22px] border border-white/30 transition-transform duration-500"
-                  style={{ transform: `rotate(${45 + activePillar * 12}deg)` }}
-                >
-                  <Image
-                    src="/hero/calm-privacy.jpg"
-                    alt=""
-                    fill
-                    quality={95}
-                    sizes="(max-width: 768px) 640px, 640px"
-                    className="object-cover"
-                    style={{ transform: `rotate(${-(45 + activePillar * 12)}deg) scale(1.35)` }}
-                  />
-                </div>
-
-                <span className="absolute bottom-3 font-sans text-xs font-medium tracking-[0.12em] text-[#DDEEEC]">
-                  {currentPillar.step} / 04
-                </span>
-              </div>
-            </div>
-
-            {/* Right: Pagination Dots */}
-            <div className="lg:col-span-2 flex lg:flex-col items-center justify-center gap-3">
-              {PILLARS.map((p, idx) => (
-                <button
-                  key={p.step}
-                  type="button"
-                  aria-label={`Pilar ${p.step}`}
-                  onClick={() => setActivePillar(idx)}
-                  className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${idx === activePillar ? 'bg-[#0FA8A3] scale-125' : 'bg-white/30 hover:bg-white/60'
-                    }`}
-                />
-              ))}
             </div>
           </div>
         </div>

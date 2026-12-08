@@ -27,8 +27,9 @@ export function Eyebrow({
   return (
     <div className="inline-flex items-center">
       <span
-        className={`font-sans text-[11px] sm:text-xs font-medium uppercase tracking-[0.1em] ${light ? 'text-white/85' : 'text-[#0A3D3A]'
-          }`}
+        className={`font-sans text-[11px] sm:text-xs font-medium uppercase tracking-[0.1em] ${
+          light ? 'text-[#E6F4F1]/85' : 'text-[#153D3A] dark:text-[#5EEAD4]'
+        }`}
       >
         {children}
       </span>
@@ -108,19 +109,19 @@ export function HairlineRule({ dark = false, className = '' }: { dark?: boolean;
   );
 }
 
-/** Word-by-word scroll-linked fill text */
+/** Word-by-word scroll-linked fill text (adaptif Light & Dark Mode) */
 export function ScrollFillText({
   text,
   progress,
   className = '',
-  readColor = '#0A3D3A',
-  unreadColor = 'rgba(10, 61, 58, 0.22)',
+  readClassName = 'text-[#153D3A] dark:text-[#F4F4F5]',
+  unreadClassName = 'text-[#153D3A]/28 dark:text-[#F4F4F5]/22',
 }: {
   text: string;
   progress: number;
   className?: string;
-  readColor?: string;
-  unreadColor?: string;
+  readClassName?: string;
+  unreadClassName?: string;
 }) {
   const words = text.split(' ');
   const clamped = Math.max(0, Math.min(1, progress));
@@ -133,10 +134,9 @@ export function ScrollFillText({
         return (
           <span
             key={`${word}-${idx}`}
-            style={{
-              color: isRead ? readColor : unreadColor,
-              transition: 'color 180ms ease-out',
-            }}
+            className={`transition-colors duration-200 ease-out ${
+              isRead ? readClassName : unreadClassName
+            }`}
           >
             {word}
             {idx < words.length - 1 ? ' ' : ''}

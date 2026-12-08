@@ -21,6 +21,7 @@ export function PolpharmaHero() {
   const topCircleRef = useRef<HTMLDivElement>(null);
   const bottomCircleRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
+  const cueRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     void apiClient.checkHealth();
@@ -39,32 +40,59 @@ export function PolpharmaHero() {
       if (!wrapper) return;
 
       if (window.innerWidth < 768) {
+        if (topCircleRef.current) {
+          topCircleRef.current.style.transform = '';
+          topCircleRef.current.style.opacity = '';
+        }
+        if (bottomCircleRef.current) {
+          bottomCircleRef.current.style.transform = '';
+          bottomCircleRef.current.style.opacity = '';
+        }
         if (headlineRef.current) {
           headlineRef.current.style.transform = '';
           headlineRef.current.style.opacity = '';
+        }
+        if (cueRef.current) {
+          cueRef.current.style.opacity = '';
         }
         return;
       }
 
       const rect = wrapper.getBoundingClientRect();
-      const scrollable = Math.max(1, wrapper.offsetHeight - window.innerHeight);
-      const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      const vh = Math.max(1, window.innerHeight);
+      const scrollable = Math.max(1, wrapper.offsetHeight - vh);
+      const pinProgress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      const exitProgress = Math.max(0, Math.min(1, (-rect.top - scrollable) / vh));
+      const totalProgress = Math.max(0, Math.min(1, -rect.top / Math.max(1, wrapper.offsetHeight)));
 
+      // Parallax kontinu: lingkaran tetap bergerak (Venn-merge + drift keluar) sampai hero keluar layar
       if (topCircleRef.current) {
-        topCircleRef.current.style.transform = `translate3d(0, ${(progress * 155).toFixed(1)}px, 0)`;
+        const tx = -totalProgress * 145;
+        const ty = pinProgress * 165 + exitProgress * 230;
+        const scale = 1 + totalProgress * 0.14;
+        topCircleRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        topCircleRef.current.style.opacity = `${Math.max(0, 1 - exitProgress * 0.9).toFixed(3)}`;
       }
       if (bottomCircleRef.current) {
-        bottomCircleRef.current.style.transform = `translate3d(0, ${(-progress * 155).toFixed(1)}px, 0)`;
+        const tx = totalProgress * 145;
+        const ty = -(pinProgress * 175 + exitProgress * 240);
+        const scale = 1 + totalProgress * 0.12;
+        bottomCircleRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        bottomCircleRef.current.style.opacity = `${Math.max(0, 1 - exitProgress * 0.9).toFixed(3)}`;
       }
       if (headlineRef.current) {
-        headlineRef.current.style.transform = `translate3d(0, ${(-progress * 70).toFixed(1)}px, 0) scale(${(
+        const fade = Math.max(0, 1 - Math.max(0, pinProgress - 0.12) * 1.15 - exitProgress * 0.9);
+        headlineRef.current.style.transform = `translate3d(0, ${(-(pinProgress * 64 + exitProgress * 90)).toFixed(1)}px, 0) scale(${(
           1 -
-          progress * 0.06
+          pinProgress * 0.05
         ).toFixed(4)})`;
-        headlineRef.current.style.opacity = `${Math.max(0, 1 - progress * 1.25).toFixed(3)}`;
+        headlineRef.current.style.opacity = `${fade.toFixed(3)}`;
+      }
+      if (cueRef.current) {
+        cueRef.current.style.opacity = `${Math.max(0, 1 - pinProgress * 2.2).toFixed(3)}`;
       }
       if (bgRef.current) {
-        bgRef.current.style.opacity = `${(1 - progress * 0.35).toFixed(3)}`;
+        bgRef.current.style.opacity = `${(1 - totalProgress * 0.35).toFixed(3)}`;
       }
     };
 
@@ -94,17 +122,14 @@ export function PolpharmaHero() {
     <section
       ref={wrapperRef}
       data-nav-theme="dark"
-      className="relative md:h-[155vh] bg-[#9AC8C4]"
+      className="relative md:h-[128vh] bg-[#0F524E] dark:bg-[#08191B]"
     >
       <div className="md:sticky md:top-0 min-h-[100svh] md:h-[100svh] overflow-hidden flex flex-col justify-between">
-        {/* Hero Gradient Layer */}
+        {/* Hero Gradient Layer (tenang dan menyatu mulus ke section berikutnya) */}
         <div
           ref={bgRef}
           aria-hidden="true"
-          className="absolute inset-0 will-change-transform"
-          style={{
-            background: 'linear-gradient(180deg, #005F5A 0%, #0A7A76 55%, #9AC8C4 100%)',
-          }}
+          className="absolute inset-0 will-change-transform bg-gradient-to-b from-[#0C5753] via-[#156E69] to-[#0F524E] dark:from-[#071D1E] dark:via-[#083B39] dark:to-[#0A2625]"
         />
 
         {/* Venn-Merge Translucent Circles */}
@@ -122,36 +147,36 @@ export function PolpharmaHero() {
         {/* Center Editorial Display */}
         <div
           ref={headlineRef}
-          className="relative z-10 max-w-[1680px] w-full mx-auto px-5 sm:px-10 pt-28 pb-10 flex-1 flex flex-col justify-center will-change-transform"
+          className="relative z-10 max-w-[1680px] w-full mx-auto px-5 sm:px-10 pt-24 pb-4 flex-1 min-h-0 flex flex-col justify-center will-change-transform"
         >
-          <div className="max-w-5xl space-y-7">
+          <div className="max-w-5xl space-y-4 sm:space-y-5">
             <Eyebrow light>PulseCam rPPG · Skrining Kardiovaskular &amp; Otonom</Eyebrow>
 
             <h1
-              className="font-editorial font-normal text-white tracking-[-0.02em] leading-[1.03]"
-              style={{ fontSize: 'clamp(2.75rem, 6.2vw, 5.4rem)' }}
+              className="font-editorial font-normal text-white tracking-[-0.02em] leading-[1.04]"
+              style={{ fontSize: 'clamp(2.25rem, min(5.2vw, 7.6vh), 4.75rem)' }}
             >
               Membaca ritme jantung, memetakan{' '}
               <span className="italic text-[#DDEEEC]">stres otonom</span> dari kamera biasa.
             </h1>
 
-            <p className="font-sans text-base sm:text-lg text-white/85 max-w-2xl leading-[1.55]">
+            <p className="font-sans text-sm sm:text-base lg:text-lg text-white/85 max-w-2xl leading-[1.55]">
               Dalam 20 detik, CardiaEdge mengekstrak BPM, HRV (RMSSD, SDNN, pNN50, LF/HF), dan Autonomic Stress Score
               langsung di browser tanpa smartwatch dan tanpa mengunggah satu frame video pun.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <button
                 type="button"
                 onClick={handleStartScan}
-                className="h-12 px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center hover:brightness-105 transition-all cursor-pointer"
+                className="h-11 sm:h-12 px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center hover:brightness-105 transition-all cursor-pointer"
               >
                 Mulai scan 20 detik
               </button>
 
               <Link
                 href={isAuthenticated ? '/dashboard' : '/auth'}
-                className="h-12 px-6 rounded-full border border-white/35 bg-white/10 backdrop-blur-sm text-white text-sm font-medium inline-flex items-center gap-2.5 hover:bg-white/20 transition-colors"
+                className="h-11 sm:h-12 px-6 rounded-full border border-white/35 bg-white/10 backdrop-blur-sm text-white text-sm font-medium inline-flex items-center gap-2.5 hover:bg-white/20 transition-colors"
               >
                 <CoralFourDots />
                 <span>{isAuthenticated ? 'Buka Dashboard' : 'Masuk atau daftar'}</span>
@@ -160,8 +185,11 @@ export function PolpharmaHero() {
           </div>
         </div>
 
-        {/* Bottom-Left Scroll Cue */}
-        <div className="relative z-10 max-w-[1680px] w-full mx-auto px-5 sm:px-10 pb-8 flex items-center justify-between">
+        {/* Bottom-Left Scroll Cue (selalu muat utuh di layar laptop, ikut memudar saat mulai scroll) */}
+        <div
+          ref={cueRef}
+          className="relative z-10 shrink-0 max-w-[1680px] w-full mx-auto px-5 sm:px-10 pt-2 pb-6 sm:pb-8 flex items-center justify-between"
+        >
           <a
             href="#intro-statement"
             onClick={(e) => {

@@ -9,7 +9,7 @@ Dokumen ini merangkum arsitektur sinyal rPPG, asal dataset HRV, metodologi kalib
 | Atribut | Nilai |
 | :--- | :--- |
 | **Nama Sistem** | CardiaEdge Autonomic Stress & Profile Engine |
-| **Versi Model** | `2026-11-25` (`random_state = 42`) |
+| **Versi Model** | `2026-12-08` (`random_state = 42`) |
 | **Komponen** | 1) Edge rPPG Browser Engine (POS + HRV), 2) K-Means Profile Clustering (`k = 4`), 3) Random Forest Stress Predictor, 4) Aturan Keselamatan Deterministik |
 | **Tujuan Penggunaan** | Skrining kebugaran kardiovaskular & kesadaran stres otonom secara non-kontak untuk gaya hidup sehat (SDG 3). |
 | **Larangan Penggunaan** | **Bukan alat diagnosis medis**, bukan pengganti EKG klinis, dan tidak digunakan untuk mendiagnosis aritmia, hipertensi, atau gangguan kejiwaan. |
@@ -79,13 +79,13 @@ Model memproses **8 fitur** (7 numerik + 1 kategorikal), dengan rentang aktual d
 
 | Fitur | Tipe | Batas API (`rancangan.md`) | Min Data Latih (`metrics.json`) | Max Data Latih (`metrics.json`) | Keterangan |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `heart_rate_bpm` | float | `40 – 180` | `46,4` | `158,0` | Denyut jantung (BPM) |
-| `rmssd_ms` | float | `5 – 150` | `6,3` | `89,1` | Variabilitas antar-detak berurutan (ms) |
-| `sdnn_ms` | float | `8 – 180` | `10,0` | `114,3` | Standar deviasi interval NN (ms) |
-| `pnn50_pct` | float | `0 – 80` | `0,0` | `58,6` | Persentase selisih IBI > 50 ms (%) |
-| `lf_hf_ratio` | float | `0,2 – 8,0` | `0,25` | `6,71` | Rasio daya Low/High Frequency |
-| `sleep_hours` | float | `2 – 12` | `2,5` | `10,0` | Durasi tidur malam terakhir (jam) |
-| `caffeine_cups` | int | `0 – 8` | `0,0` | `4,0` | Asupan kafein hari ini (cangkir) |
+| `heart_rate_bpm` | float | `40 – 180` | `48,2` | `157,9` | Denyut jantung (BPM) |
+| `rmssd_ms` | float | `5 – 150` | `6,0` | `128,1` | Variabilitas antar-detak berurutan (ms) |
+| `sdnn_ms` | float | `8 – 180` | `12,2` | `141,0` | Standar deviasi interval NN (ms) |
+| `pnn50_pct` | float | `0 – 80` | `0,0` | `70,0` | Persentase selisih IBI > 50 ms (%) |
+| `lf_hf_ratio` | float | `0,2 – 8,0` | `0,25` | `6,77` | Rasio daya Low/High Frequency |
+| `sleep_hours` | float | `2 – 12` | `2,5` | `10,5` | Durasi tidur malam terakhir (jam) |
+| `caffeine_cups` | int | `0 – 8` | `0,0` | `8,0` | Asupan kafein hari ini (cangkir) |
 | `activity_context` | enum | 5 kategori | — | — | `Istirahat`, `Kerja/Belajar`, `Setelah Kafein`, `Kurang Tidur`, `Pasca Olahraga` |
 
 ---
@@ -98,13 +98,13 @@ Model memproses **8 fitur** (7 numerik + 1 kategorikal), dengan rentang aktual d
 
 | $k$ | Inertia | Silhouette Score |
 | :--- | :--- | :--- |
-| `2` | `26256,3` | `0,6054` |
-| `3` | `17500,4` | `0,4558` |
-| **`4` (Dipilih)** | **`13391,2`** | **`0,4782`** *(uji: `0,4789`)* |
-| `5` | `12132,7` | `0,3533` |
-| `6` | `11057,7` | `0,2985` |
-| `7` | `10127,8` | `0,2839` |
-| `8` | `9604,1` | `0,2591` |
+| `2` | `29615,4` | `0,5735` |
+| `3` | `22115,0` | `0,4016` |
+| **`4` (Dipilih)** | **`17588,5`** | **`0,4280`** *(uji: `0,4228`)* |
+| `5` | `15265,2` | `0,3442` |
+| `6` | `13250,7` | `0,3436` |
+| `7` | `12004,1` | `0,3227` |
+| `8` | `11338,7` | `0,3215` |
 
 `k = 4` dipilih karena memberikan *silhouette score* lebih tinggi daripada `k = 3` dan `k = 5..8` sekaligus memetakan 4 fenotipe otonom yang bermakna secara klinis.
 
@@ -112,39 +112,40 @@ Model memproses **8 fitur** (7 numerik + 1 kategorikal), dengan rentang aktual d
 
 | ID | Profil Otonom | HR (bpm) | RMSSD (ms) | SDNN (ms) | pNN50 (%) | LF/HF | Tidur (jam) | Kafein |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `0` | **Fight-or-Flight Overload** | `94,61` *(z +1,291)* | `17,42` *(z -1,155)* | `26,94` *(z -1,012)* | `3,37` *(z -0,991)* | `4,47` *(z +1,633)* | `5,40` *(z -0,646)* | `2,43` *(z +0,560)* |
-| `1` | **Rest-and-Digest Balanced** | `63,54` *(z -1,202)* | `62,25` *(z +1,265)* | `73,50` *(z +1,244)* | `33,63` *(z +1,285)* | `0,83` *(z -1,083)* | `8,01` *(z +1,145)* | `0,25` *(z -1,151)* |
-| `2` | **Stimulated & Tense** | `84,48` *(z +0,478)* | `35,63` *(z -0,172)* | `44,84` *(z -0,145)* | `13,03` *(z -0,265)* | `2,13` *(z -0,117)* | `6,30` *(z -0,024)* | `2,74` *(z +0,808)* |
-| `3` | **Exhausted & Depleted** | `78,88` *(z +0,029)* | `24,13` *(z -0,793)* | `28,33` *(z -0,945)* | `5,47` *(z -0,834)* | `2,94` *(z +0,485)* | `4,39` *(z -1,337)* | `1,85` *(z +0,110)* |
+| `0` | **Exhausted & Depleted** | `78,91` *(z +0,022)* | `24,18` *(z -0,741)* | `28,47` *(z -0,889)* | `5,52` *(z -0,796)* | `2,94` *(z +0,487)* | `4,42` *(z -1,321)* | `1,96` *(z -0,066)* |
+| `1` | **Rest-and-Digest Balanced** | `63,47` *(z -1,192)* | `73,12` *(z +1,261)* | `78,53` *(z +1,223)* | `36,29` *(z +1,258)* | `0,84` *(z -1,082)* | `8,00` *(z +1,145)* | `0,36` *(z -0,950)* |
+| `2` | **Fight-or-Flight Overload** | `95,56` *(z +1,331)* | `17,40` *(z -1,018)* | `26,99` *(z -0,952)* | `3,38` *(z -0,939)* | `4,48` *(z +1,635)* | `5,40` *(z -0,645)* | `3,32` *(z +0,686)* |
+| `3` | **Stimulated & Tense** | `84,40` *(z +0,454)* | `35,49` *(z -0,278)* | `45,13` *(z -0,187)* | `13,13` *(z -0,288)* | `2,13` *(z -0,120)* | `6,30` *(z -0,025)* | `3,23` *(z +0,634)* |
 
 ### 5.2 Random Forest Stress Predictor
 - **Konfigurasi:** `RandomForestRegressor(n_estimators=200, max_depth=10, min_samples_leaf=5, random_state=42)` dengan `StandardScaler` + `OneHotEncoder(handle_unknown="ignore")` pada 8 fitur (`rf_preprocessor.joblib`, `rf_stress.joblib`). Parameter `min_samples_leaf=5` menjaga kurva respons *What-If Recovery Simulator* tetap halus.
 
 | Evaluasi | $R^2$ | MAE (skala 0–100) | RMSE |
 | :--- | :--- | :--- | :--- |
-| **Test Split 20% (`n = 3.300`)** | **`0,9588`** | **`4,77`** | **`6,11`** |
-| **5-Fold Cross Validation (Train 80%)** | **`0,9585 ± 0,0013`** | **`4,72`** | — |
-| **Baseline `LinearRegression` (Test 20%)** | `0,9401` | `5,81` | — |
-| **External Unseen SWELL Test (`n = 3.300`)** | **`0,9611`** | **`4,59`** | — |
+| **Test Split 20% (`n = 3.300`)** | **`0,9615`** | **`4,66`** | **`6,05`** |
+| **5-Fold Cross Validation (Train 80%)** | **`0,9607 ± 0,0022`** | **`4,67`** | — |
+| **Baseline `LinearRegression` (Test 20%)** | `0,9398` | `6,01` | — |
+| **External Unseen SWELL Test (`n = 3.300`)** | **`0,9617`** | **`4,64`** | — |
 
-Random Forest mengungguli baseline linear (`MAE 4,77` vs `5,81` poin) karena menangkap hubungan non-linear antar fitur HRV dan konteks aktivitas.
+Random Forest mengungguli baseline linear (`MAE 4,66` vs `6,01` poin) karena menangkap hubungan non-linear antar fitur HRV dan konteks aktivitas.
 
 - **Permutation Importance (Kontribusi Fitur):**
-  1. `lf_hf_ratio`: `0,6707`
-  2. `rmssd_ms`: `0,1364`
-  3. `activity_context`: `0,1004`
-  4. `sleep_hours`: `0,0721`
-  5. `heart_rate_bpm`: `0,0301`
-  6. `caffeine_cups`: `0,0011`
-  7. `sdnn_ms`: `0,0006`
-  8. `pnn50_pct`: `0,0003`
+  1. `lf_hf_ratio`: `0,6328`
+  2. `activity_context`: `0,0941`
+  3. `rmssd_ms`: `0,0940`
+  4. `sleep_hours`: `0,0575`
+  5. `heart_rate_bpm`: `0,0502`
+  6. `caffeine_cups`: `0,0079`
+  7. `sdnn_ms`: `0,0004`
+  8. `pnn50_pct`: `0,0002`
 
 ### 5.3 Verifikasi Sanity Check Otomatis
-- **Monotonic Recovery Check** (`RMSSD +20 ms`, `HR -15 bpm`, `LF/HF -1,5`, `tidur 5 → 7,5 jam`): `delta_score = -47,5` (**lolos**, skor stres turun signifikan).
-- **Skenario `Pasca Olahraga` (`HR = 136 bpm`):** `stress_score = 27,0`, `risk_level = Low` (tidak memicu *false alarm*).
+- **Monotonic Recovery Check** (`RMSSD +20 ms`, `HR -15 bpm`, `LF/HF -1,5`, `tidur 5 → 7,5 jam`): `delta_score = -52,0` (**lolos**, skor stres turun signifikan).
+- **Caffeine Sensitivity Check** (`kafein 6 → 0 cangkir`): `delta_score = -4,6` (**lolos**).
+- **Skenario `Pasca Olahraga` (`HR = 136 bpm`):** `stress_score = 28,3`, `risk_level = Low` (tidak memicu *false alarm*).
 - **3 Preset Demo:**
-  - *Mahasiswa Begadang (Fight-or-Flight)* → `stress_score = 95,0`, Profil `Fight-or-Flight Overload`, Risk `Severe`
-  - *Pekerja Tertekan Deadline* → `stress_score = 47,3`, Profil `Stimulated & Tense`, Risk `Moderate`
+  - *Mahasiswa Begadang (Fight-or-Flight)* → `stress_score = 95,5`, Profil `Fight-or-Flight Overload`, Risk `Severe`
+  - *Pekerja Tertekan Deadline* → `stress_score = 48,7`, Profil `Stimulated & Tense`, Risk `Moderate`
   - *Kondisi Rileks (Rest-and-Digest)* → `stress_score = 11,3`, Profil `Rest-and-Digest Balanced`, Risk `Low`
 
 ---

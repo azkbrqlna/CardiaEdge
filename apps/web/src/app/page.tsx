@@ -2,6 +2,7 @@ import { SmoothScrollProvider } from '@/components/landing/SmoothScrollProvider'
 import { LandingNavbar } from '@/components/landing/LandingNavbar';
 import { PolpharmaHero } from '@/components/landing/PolpharmaHero';
 import { PolpharmaScrollSections } from '@/components/landing/PolpharmaScrollSections';
+import { IsometricStackSection } from '@/components/landing/IsometricStackSection';
 import { PolpharmaDataSections } from '@/components/landing/PolpharmaDataSections';
 
 export default function HomePage() {
@@ -12,6 +13,7 @@ export default function HomePage() {
         <main className="flex-1">
           <PolpharmaHero />
           <PolpharmaScrollSections />
+          <IsometricStackSection />
           <PolpharmaDataSections />
         </main>
       </div>

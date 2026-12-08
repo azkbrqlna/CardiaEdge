@@ -1,90 +1,90 @@
 {
   "0": {
-    "profile_name": "Fight-or-Flight Overload",
-    "profile_summary": "Sistem saraf simpatetik dominan dengan lonjakan rasio LF/HF dan variabilitas detak rendah, menandakan tubuh sedang berada dalam respons stres akut.",
+    "profile_name": "Exhausted & Depleted",
+    "profile_summary": "Durasi tidur singkat menekan cadangan pemulihan otonom sehingga SDNN dan daya adaptasi detak jantung terhadap stres menurun.",
     "centroid_raw": {
-      "heart_rate_bpm": 94.61,
-      "rmssd_ms": 17.42,
-      "sdnn_ms": 26.94,
-      "pnn50_pct": 3.37,
-      "lf_hf_ratio": 4.47,
-      "sleep_hours": 5.4,
-      "caffeine_cups": 2.43
+      "heart_rate_bpm": 78.91,
+      "rmssd_ms": 24.18,
+      "sdnn_ms": 28.47,
+      "pnn50_pct": 5.52,
+      "lf_hf_ratio": 2.94,
+      "sleep_hours": 4.42,
+      "caffeine_cups": 1.96
     },
     "centroid_z": {
-      "heart_rate_bpm": 1.291,
-      "rmssd_ms": -1.155,
-      "sdnn_ms": -1.012,
-      "pnn50_pct": -0.991,
-      "lf_hf_ratio": 1.633,
-      "sleep_hours": -0.646,
-      "caffeine_cups": 0.56
+      "heart_rate_bpm": 0.022,
+      "rmssd_ms": -0.741,
+      "sdnn_ms": -0.889,
+      "pnn50_pct": -0.796,
+      "lf_hf_ratio": 0.487,
+      "sleep_hours": -1.321,
+      "caffeine_cups": -0.066
     }
   },
   "1": {
     "profile_name": "Rest-and-Digest Balanced",
     "profile_summary": "Tonus parasimpatetik dominan dengan variabilitas detak jantung sehat, menandakan tubuh berada dalam kondisi pulih dan tenang.",
     "centroid_raw": {
-      "heart_rate_bpm": 63.54,
-      "rmssd_ms": 62.25,
-      "sdnn_ms": 73.5,
-      "pnn50_pct": 33.63,
-      "lf_hf_ratio": 0.83,
-      "sleep_hours": 8.01,
-      "caffeine_cups": 0.25
+      "heart_rate_bpm": 63.47,
+      "rmssd_ms": 73.12,
+      "sdnn_ms": 78.53,
+      "pnn50_pct": 36.29,
+      "lf_hf_ratio": 0.84,
+      "sleep_hours": 8.0,
+      "caffeine_cups": 0.36
     },
     "centroid_z": {
-      "heart_rate_bpm": -1.202,
-      "rmssd_ms": 1.265,
-      "sdnn_ms": 1.244,
-      "pnn50_pct": 1.285,
-      "lf_hf_ratio": -1.083,
+      "heart_rate_bpm": -1.192,
+      "rmssd_ms": 1.261,
+      "sdnn_ms": 1.223,
+      "pnn50_pct": 1.258,
+      "lf_hf_ratio": -1.082,
       "sleep_hours": 1.145,
-      "caffeine_cups": -1.151
+      "caffeine_cups": -0.95
     }
   },
   "2": {
-    "profile_name": "Stimulated & Tense",
-    "profile_summary": "Stimulasi kerja intens atau kafein menjaga denyut jantung tetap terjaga; jeda napas singkat akan membantu menurunkan ketegangan.",
+    "profile_name": "Fight-or-Flight Overload",
+    "profile_summary": "Sistem saraf simpatetik dominan dengan lonjakan rasio LF/HF dan variabilitas detak rendah, menandakan tubuh sedang berada dalam respons stres akut.",
     "centroid_raw": {
-      "heart_rate_bpm": 84.48,
-      "rmssd_ms": 35.63,
-      "sdnn_ms": 44.84,
-      "pnn50_pct": 13.03,
-      "lf_hf_ratio": 2.13,
-      "sleep_hours": 6.3,
-      "caffeine_cups": 2.74
+      "heart_rate_bpm": 95.56,
+      "rmssd_ms": 17.4,
+      "sdnn_ms": 26.99,
+      "pnn50_pct": 3.38,
+      "lf_hf_ratio": 4.48,
+      "sleep_hours": 5.4,
+      "caffeine_cups": 3.32
     },
     "centroid_z": {
-      "heart_rate_bpm": 0.478,
-      "rmssd_ms": -0.172,
-      "sdnn_ms": -0.145,
-      "pnn50_pct": -0.265,
-      "lf_hf_ratio": -0.117,
-      "sleep_hours": -0.024,
-      "caffeine_cups": 0.808
+      "heart_rate_bpm": 1.331,
+      "rmssd_ms": -1.018,
+      "sdnn_ms": -0.952,
+      "pnn50_pct": -0.939,
+      "lf_hf_ratio": 1.635,
+      "sleep_hours": -0.645,
+      "caffeine_cups": 0.686
     }
   },
   "3": {
-    "profile_name": "Exhausted & Depleted",
-    "profile_summary": "Durasi tidur singkat menekan cadangan pemulihan otonom sehingga SDNN dan daya adaptasi detak jantung terhadap stres menurun.",
+    "profile_name": "Stimulated & Tense",
+    "profile_summary": "Stimulasi kerja intens atau kafein menjaga denyut jantung tetap terjaga; jeda napas singkat akan membantu menurunkan ketegangan.",
     "centroid_raw": {
-      "heart_rate_bpm": 78.88,
-      "rmssd_ms": 24.13,
-      "sdnn_ms": 28.33,
-      "pnn50_pct": 5.47,
-      "lf_hf_ratio": 2.94,
-      "sleep_hours": 4.39,
-      "caffeine_cups": 1.85
+      "heart_rate_bpm": 84.4,
+      "rmssd_ms": 35.49,
+      "sdnn_ms": 45.13,
+      "pnn50_pct": 13.13,
+      "lf_hf_ratio": 2.13,
+      "sleep_hours": 6.3,
+      "caffeine_cups": 3.23
     },
     "centroid_z": {
-      "heart_rate_bpm": 0.029,
-      "rmssd_ms": -0.793,
-      "sdnn_ms": -0.945,
-      "pnn50_pct": -0.834,
-      "lf_hf_ratio": 0.485,
-      "sleep_hours": -1.337,
-      "caffeine_cups": 0.11
+      "heart_rate_bpm": 0.454,
+      "rmssd_ms": -0.278,
+      "sdnn_ms": -0.187,
+      "pnn50_pct": -0.288,
+      "lf_hf_ratio": -0.12,
+      "sleep_hours": -0.025,
+      "caffeine_cups": 0.634
     }
   }
 }

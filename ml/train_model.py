@@ -160,12 +160,12 @@ def build_calibrated_dataset(
     for i in range(n):
         p = phenotype[i]
         if p == "rest":
-            rmssd_ms[i] = 52.0 + u_rmssd[i] * 26.0 + rng.normal(0, 5.0)
-            sdnn_ms[i] = 66.0 + u_sdrr[i] * 32.0 + rng.normal(0, 6.0)
-            pnn50_pct[i] = 28.0 + u_pnn50[i] * 22.0 + rng.normal(0, 3.5)
+            rmssd_ms[i] = 52.0 + u_rmssd[i] * 54.0 + rng.normal(0, 8.0)
+            sdnn_ms[i] = 66.0 + u_sdrr[i] * 54.0 + rng.normal(0, 8.0)
+            pnn50_pct[i] = 28.0 + u_pnn50[i] * 32.0 + rng.normal(0, 4.5)
             lf_hf_ratio[i] = 0.65 + u_lf_hf[i] * 0.65 + rng.normal(0, 0.14)
-            sleep_hours[i] = 8.0 + rng.normal(0, 0.55)
-            caffeine_cups[i] = int(rng.choice([0, 1], p=[0.75, 0.25]))
+            sleep_hours[i] = 8.0 + rng.normal(0, 0.6)
+            caffeine_cups[i] = int(rng.choice([0, 1, 2], p=[0.70, 0.24, 0.06]))
             heart_rate_bpm[i] = 63.0 + hr_dev[i] + rng.normal(0, 4.0)
             activity_context[i] = "Istirahat" if rng.random() < 0.78 else "Kerja/Belajar"
         elif p == "stimulated":
@@ -174,8 +174,10 @@ def build_calibrated_dataset(
             pnn50_pct[i] = 10.0 + u_pnn50[i] * 10.0 + rng.normal(0, 2.5)
             lf_hf_ratio[i] = 1.75 + u_lf_hf[i] * 1.1 + rng.normal(0, 0.22)
             sleep_hours[i] = 6.3 + rng.normal(0, 0.55)
-            caffeine_cups[i] = int(rng.choice([2, 3, 4], p=[0.45, 0.35, 0.20]))
-            heart_rate_bpm[i] = 81.0 + caffeine_cups[i] * 1.4 + hr_dev[i] + rng.normal(0, 4.0)
+            caffeine_cups[i] = int(
+                rng.choice([1, 2, 3, 4, 5, 6, 7, 8], p=[0.10, 0.30, 0.26, 0.16, 0.08, 0.05, 0.03, 0.02])
+            )
+            heart_rate_bpm[i] = 80.0 + caffeine_cups[i] * 1.4 + hr_dev[i] + rng.normal(0, 4.0)
             activity_context[i] = "Setelah Kafein" if caffeine_cups[i] >= 3 and rng.random() < 0.65 else "Kerja/Belajar"
         elif p == "exhausted":
             rmssd_ms[i] = 19.0 + u_rmssd[i] * 11.0 + rng.normal(0, 3.5)
@@ -183,7 +185,7 @@ def build_calibrated_dataset(
             pnn50_pct[i] = 3.5 + u_pnn50[i] * 6.0 + rng.normal(0, 1.8)
             lf_hf_ratio[i] = 2.45 + u_lf_hf[i] * 1.2 + rng.normal(0, 0.28)
             sleep_hours[i] = 4.4 + rng.normal(0, 0.55)
-            caffeine_cups[i] = int(rng.choice([1, 2, 3], p=[0.35, 0.45, 0.20]))
+            caffeine_cups[i] = int(rng.choice([0, 1, 2, 3, 4, 5], p=[0.08, 0.27, 0.35, 0.18, 0.08, 0.04]))
             heart_rate_bpm[i] = 80.0 + hr_dev[i] + rng.normal(0, 4.5)
             activity_context[i] = "Kurang Tidur" if sleep_hours[i] < 5.5 else "Kerja/Belajar"
         else:  # fight_or_flight
@@ -192,8 +194,10 @@ def build_calibrated_dataset(
             pnn50_pct[i] = 2.0 + u_pnn50[i] * 4.5 + rng.normal(0, 1.2)
             lf_hf_ratio[i] = 3.55 + u_lf_hf[i] * 2.2 + rng.normal(0, 0.35)
             sleep_hours[i] = 5.4 + rng.normal(0, 0.70)
-            caffeine_cups[i] = int(rng.choice([1, 2, 3, 4], p=[0.20, 0.35, 0.30, 0.15]))
-            heart_rate_bpm[i] = 96.0 + hr_dev[i] + rng.normal(0, 4.5)
+            caffeine_cups[i] = int(
+                rng.choice([1, 2, 3, 4, 5, 6, 7, 8], p=[0.12, 0.25, 0.26, 0.17, 0.09, 0.05, 0.04, 0.02])
+            )
+            heart_rate_bpm[i] = 95.0 + caffeine_cups[i] * 0.6 + hr_dev[i] + rng.normal(0, 4.5)
             activity_context[i] = "Kurang Tidur" if sleep_hours[i] < 5.0 else (
                 "Setelah Kafein" if caffeine_cups[i] >= 3 and rng.random() < 0.45 else "Kerja/Belajar"
             )
@@ -217,7 +221,7 @@ def build_calibrated_dataset(
     symp_drive = 15.0 * np.tanh((lf_hf_ratio - 1.6) / 1.4)
     sleep_deficit = 4.8 * (np.maximum(0.0, 7.0 - sleep_hours) ** 1.35)
     caffeine_sleep_interaction = np.where(
-        sleep_hours < 6.0, caffeine_cups * 1.9, caffeine_cups * 0.7
+        sleep_hours < 6.0, caffeine_cups * 2.5, caffeine_cups * 1.45
     )
     hr_strain = np.maximum(0.0, heart_rate_bpm - 76.0) * 0.24
     spectral_hidden = 6.0 * (1.0 - u_hf_nu) + 3.0 * (1.0 - u_sampen)
@@ -545,6 +549,14 @@ def main() -> None:
     delta_score = round(s_mod - s_base, 1)
     assert delta_score < 0, f"Sanity check gagal: delta_score={delta_score}"
 
+    caf_high = {**stressed_base, "caffeine_cups": 6, "sleep_hours": 6.5, "lf_hf_ratio": 2.2, "rmssd_ms": 34.0, "activity_context": "Kerja/Belajar"}
+    caf_zero = {**caf_high, "caffeine_cups": 0}
+    s_caf_hi, _, _ = predict_one(caf_high)
+    s_caf_lo, _, _ = predict_one(caf_zero)
+    caffeine_delta = round(s_caf_lo - s_caf_hi, 1)
+    print(f"   Check [Caffeine 6->0 cups] -> {s_caf_hi} -> {s_caf_lo} (delta={caffeine_delta})")
+    assert caffeine_delta < 0, f"Sanity check kafein gagal: caffeine_delta={caffeine_delta}"
+
     presets = {
         "Mahasiswa Begadang (Fight-or-Flight)": {
             "heart_rate_bpm": 96.0,
@@ -645,6 +657,7 @@ def main() -> None:
         "sanity_checks": {
             "monotonic_recovery_delta": delta_score,
             "monotonic_passed": True,
+            "caffeine_6_to_0_delta": caffeine_delta,
             "post_exercise_hr136_score": post_ex_sc,
             "post_exercise_hr136_risk": post_ex_rk,
             "presets": preset_results,

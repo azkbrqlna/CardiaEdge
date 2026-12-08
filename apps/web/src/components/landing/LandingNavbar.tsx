@@ -9,6 +9,7 @@ import { useSession } from '@/lib/useSession';
 const SECTION_LINKS = [
   { href: '#teknologi', label: 'Teknologi' },
   { href: '#privasi', label: 'Privasi' },
+  { href: '#arsitektur', label: 'Arsitektur' },
   { href: '#alur', label: 'Cara Kerja' },
   { href: '#profil-otonom', label: 'Profil Otonom' },
   { href: '#audit-ilmiah', label: 'Riset' },
@@ -161,10 +162,10 @@ export function LandingNavbar() {
                       isActive
                         ? isLight
                           ? 'bg-[#004B47] text-white border border-[#004B47]'
-                          : 'bg-white text-[#004B47] border border-white'
+                          : 'bg-[#FFFFFF] text-[#083532] border border-[#FFFFFF] font-semibold'
                         : isLight
                         ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15 hover:bg-[#E8F3F1]'
-                        : 'bg-[#004B47]/65 text-white border border-white/15 hover:bg-[#004B47]/90'
+                        : 'bg-[#004B47]/70 text-white border border-white/15 hover:bg-[#004B47]/95'
                     }`}
                   >
                     {item.label}
@@ -232,22 +233,22 @@ export function LandingNavbar() {
       </div>
 
       {mobileOpen && (
-        <div className="pointer-events-auto lg:hidden mx-5 mt-1 p-3 rounded-2xl bg-white text-[#0A3D3A] border border-[#004B47]/15 shadow-lg flex flex-col gap-1">
+        <div className="pointer-events-auto lg:hidden mx-5 mt-1 p-3 rounded-2xl bg-[#FFFFFF] dark:bg-[#13171D] text-[#083532] dark:text-[#F4F4F5] border border-[#004B47]/15 dark:border-white/12 shadow-lg flex flex-col gap-1">
           {SECTION_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={(e) => handleSectionClick(e, item.href.slice(1))}
-              className="min-h-[44px] px-4 rounded-xl flex items-center text-sm font-medium hover:bg-[#E8F3F1]"
+              className="min-h-[44px] px-4 rounded-xl flex items-center text-sm font-medium hover:bg-[#E8F3F1] dark:hover:bg-white/[0.06]"
             >
               {item.label}
             </a>
           ))}
-          <div className="my-1 border-t border-[#004B47]/10" />
+          <div className="my-1 border-t border-[#004B47]/10 dark:border-white/10" />
           <Link
             href={isAuthenticated ? '/dashboard' : '/auth'}
             onClick={() => setMobileOpen(false)}
-            className="min-h-[44px] px-4 rounded-xl flex items-center text-sm font-semibold text-[#004B47] hover:bg-[#E8F3F1]"
+            className="min-h-[44px] px-4 rounded-xl flex items-center text-sm font-semibold text-[#004B47] dark:text-[#5EEAD4] hover:bg-[#E8F3F1] dark:hover:bg-white/[0.06]"
           >
             {isAuthenticated ? 'Buka Dashboard' : 'Masuk / Daftar ke Dashboard'}
           </Link>

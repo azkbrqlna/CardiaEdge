@@ -174,6 +174,44 @@ body {
   }
 }
 
+@keyframes ceIsoFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes ceIsoPlateWave {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes ceIsoSheen {
+  0% {
+    transform: translateX(-260px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  55% {
+    transform: translateX(260px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(260px);
+    opacity: 0;
+  }
+}
+
 /* Mode Malam (Obsidian Deep) untuk seluruh halaman Workspace */
 :root.dark .workspace-shell {
   background-color: #0E1013;
@@ -271,7 +309,9 @@ body {
   color: #F4F4F5;
 }
 
-:root.dark .landing-shell .bg-white,
+:root.dark .landing-shell section.bg-white,
+:root.dark .landing-shell article.bg-white,
+:root.dark .landing-shell div.bg-white,
 :root.dark .landing-shell .bg-white\/95 {
   background-color: #13171D;
   color: #F4F4F5;
@@ -295,14 +335,17 @@ body {
 :root.dark .landing-shell .text-\[\#0A3D3A\]\/75,
 :root.dark .landing-shell .text-\[\#0A3D3A\]\/70,
 :root.dark .landing-shell .text-\[\#0A3D3A\]\/65,
-:root.dark .landing-shell .text-\[\#0A3D3A\]\/60 {
+:root.dark .landing-shell .text-\[\#0A3D3A\]\/60,
+:root.dark .landing-shell .text-\[\#5F7371\],
+:root.dark .landing-shell .text-\[\#435755\] {
   color: #A1A1AA;
 }
 
 :root.dark .landing-shell .border-\[\#004B47\]\/10,
 :root.dark .landing-shell .border-\[\#004B47\]\/15,
 :root.dark .landing-shell .border-\[\#004B47\]\/20,
-:root.dark .landing-shell .border-\[\#004B47\]\/25 {
+:root.dark .landing-shell .border-\[\#004B47\]\/25,
+:root.dark .landing-shell .divide-\[\#004B47\]\/15 {
   border-color: rgba(255, 255, 255, 0.12);
 }
 
