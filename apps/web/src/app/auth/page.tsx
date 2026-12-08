@@ -42,11 +42,10 @@ function Feedback({ tone, children }: { tone: 'error' | 'success'; children: Rea
   return (
     <div
       role={isError ? 'alert' : 'status'}
-      className={`p-3.5 rounded-2xl text-xs flex items-start gap-3 border transition-colors ${
-        isError
+      className={`p-3.5 rounded-2xl text-xs flex items-start gap-3 border transition-colors ${isError
           ? 'bg-[#FF5A52]/10 border-[#FF5A52]/30 text-[#991B1B] dark:text-[#FCA5A5]'
           : 'bg-[#0FA8A3]/12 border-[#0FA8A3]/35 text-[#0A3D3A] dark:text-[#DDEEEC]'
-      }`}
+        }`}
     >
       <Icon
         className={`w-4 h-4 shrink-0 mt-0.5 ${isError ? 'text-[#FF5A52]' : 'text-[#0FA8A3]'}`}
@@ -106,9 +105,8 @@ function TextField({
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={`w-full h-11 pl-10 ${
-            trailing ? 'pr-11' : 'pr-4'
-          } rounded-xl border border-[#004B47]/15 bg-white text-sm text-[#0A3D3A] placeholder:text-[#0A3D3A]/40 focus:outline-none focus:ring-2 focus:ring-[#0FA8A3] focus:border-transparent transition-all disabled:opacity-60`}
+          className={`w-full h-11 pl-10 ${trailing ? 'pr-11' : 'pr-4'
+            } rounded-xl border border-[#004B47]/15 bg-white text-sm text-[#0A3D3A] placeholder:text-[#0A3D3A]/40 focus:outline-none focus:ring-2 focus:ring-[#0FA8A3] focus:border-transparent transition-all disabled:opacity-60`}
         />
         {trailing && <div className="absolute right-2.5 top-1/2 -translate-y-1/2">{trailing}</div>}
       </div>
@@ -307,14 +305,6 @@ function AuthContent() {
 
         {/* Top Brand + Back Link */}
         <div className="relative z-10 flex flex-col items-start gap-3">
-          <Link href="/" className="inline-flex items-center gap-2.5 text-white">
-            <span className="relative w-8 h-8 flex items-center justify-center">
-              <span aria-hidden="true" className="absolute inset-0 rounded-[9px] border border-white/45" />
-              <span aria-hidden="true" className="w-3 h-3 rounded-full bg-[#0FA8A3]" />
-            </span>
-            <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
-          </Link>
-
           <Link
             href="/"
             className="min-h-[44px] px-4 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-[#DDEEEC] hover:bg-white/20 hover:text-white inline-flex items-center gap-1.5 transition-colors"
@@ -425,11 +415,10 @@ function AuthContent() {
               role="tab"
               aria-selected={tab === 'login'}
               onClick={() => switchTab('login')}
-              className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                tab === 'login'
+              className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${tab === 'login'
                   ? 'bg-[#004B47] text-white dark:bg-[#2DD4BF] dark:text-[#0E1013]'
                   : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
-              }`}
+                }`}
             >
               Masuk
             </button>
@@ -438,11 +427,10 @@ function AuthContent() {
               role="tab"
               aria-selected={tab === 'register'}
               onClick={() => switchTab('register')}
-              className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                tab === 'register'
+              className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${tab === 'register'
                   ? 'bg-[#004B47] text-white dark:bg-[#2DD4BF] dark:text-[#0E1013]'
                   : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
-              }`}
+                }`}
             >
               Daftar Akun
             </button>
