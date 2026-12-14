@@ -1,90 +1,90 @@
 {
   "0": {
-    "profile_name": "Exhausted & Depleted",
-    "profile_summary": "Durasi tidur singkat menekan cadangan pemulihan otonom sehingga SDNN dan daya adaptasi detak jantung terhadap stres menurun.",
-    "centroid_raw": {
-      "heart_rate_bpm": 78.91,
-      "rmssd_ms": 24.18,
-      "sdnn_ms": 28.47,
-      "pnn50_pct": 5.52,
-      "lf_hf_ratio": 2.94,
-      "sleep_hours": 4.42,
-      "caffeine_cups": 1.96
-    },
-    "centroid_z": {
-      "heart_rate_bpm": 0.022,
-      "rmssd_ms": -0.741,
-      "sdnn_ms": -0.889,
-      "pnn50_pct": -0.796,
-      "lf_hf_ratio": 0.487,
-      "sleep_hours": -1.321,
-      "caffeine_cups": -0.066
-    }
-  },
-  "1": {
     "profile_name": "Rest-and-Digest Balanced",
     "profile_summary": "Tonus parasimpatetik dominan dengan variabilitas detak jantung sehat, menandakan tubuh berada dalam kondisi pulih dan tenang.",
     "centroid_raw": {
-      "heart_rate_bpm": 63.47,
-      "rmssd_ms": 73.12,
-      "sdnn_ms": 78.53,
-      "pnn50_pct": 36.29,
-      "lf_hf_ratio": 0.84,
+      "heart_rate_bpm": 63.51,
+      "rmssd_ms": 73.31,
+      "sdnn_ms": 78.55,
+      "pnn50_pct": 36.37,
+      "lf_hf_ratio": 0.83,
       "sleep_hours": 8.0,
-      "caffeine_cups": 0.36
+      "caffeine_cups": 0.35
     },
     "centroid_z": {
-      "heart_rate_bpm": -1.192,
-      "rmssd_ms": 1.261,
-      "sdnn_ms": 1.223,
-      "pnn50_pct": 1.258,
-      "lf_hf_ratio": -1.082,
-      "sleep_hours": 1.145,
-      "caffeine_cups": -0.95
+      "heart_rate_bpm": -1.197,
+      "rmssd_ms": 1.268,
+      "sdnn_ms": 1.232,
+      "pnn50_pct": 1.265,
+      "lf_hf_ratio": -1.087,
+      "sleep_hours": 1.152,
+      "caffeine_cups": -0.962
     }
   },
-  "2": {
+  "1": {
     "profile_name": "Fight-or-Flight Overload",
     "profile_summary": "Sistem saraf simpatetik dominan dengan lonjakan rasio LF/HF dan variabilitas detak rendah, menandakan tubuh sedang berada dalam respons stres akut.",
     "centroid_raw": {
-      "heart_rate_bpm": 95.56,
-      "rmssd_ms": 17.4,
-      "sdnn_ms": 26.99,
-      "pnn50_pct": 3.38,
+      "heart_rate_bpm": 95.38,
+      "rmssd_ms": 17.46,
+      "sdnn_ms": 27.07,
+      "pnn50_pct": 3.37,
       "lf_hf_ratio": 4.48,
-      "sleep_hours": 5.4,
-      "caffeine_cups": 3.32
+      "sleep_hours": 5.38,
+      "caffeine_cups": 3.31
     },
     "centroid_z": {
       "heart_rate_bpm": 1.331,
-      "rmssd_ms": -1.018,
-      "sdnn_ms": -0.952,
-      "pnn50_pct": -0.939,
-      "lf_hf_ratio": 1.635,
-      "sleep_hours": -0.645,
+      "rmssd_ms": -1.009,
+      "sdnn_ms": -0.948,
+      "pnn50_pct": -0.933,
+      "lf_hf_ratio": 1.639,
+      "sleep_hours": -0.646,
       "caffeine_cups": 0.686
     }
   },
-  "3": {
+  "2": {
     "profile_name": "Stimulated & Tense",
     "profile_summary": "Stimulasi kerja intens atau kafein menjaga denyut jantung tetap terjaga; jeda napas singkat akan membantu menurunkan ketegangan.",
     "centroid_raw": {
-      "heart_rate_bpm": 84.4,
+      "heart_rate_bpm": 84.2,
       "rmssd_ms": 35.49,
-      "sdnn_ms": 45.13,
-      "pnn50_pct": 13.13,
+      "sdnn_ms": 45.11,
+      "pnn50_pct": 13.11,
       "lf_hf_ratio": 2.13,
       "sleep_hours": 6.3,
-      "caffeine_cups": 3.23
+      "caffeine_cups": 3.19
     },
     "centroid_z": {
-      "heart_rate_bpm": 0.454,
-      "rmssd_ms": -0.278,
-      "sdnn_ms": -0.187,
-      "pnn50_pct": -0.288,
-      "lf_hf_ratio": -0.12,
-      "sleep_hours": -0.025,
-      "caffeine_cups": 0.634
+      "heart_rate_bpm": 0.445,
+      "rmssd_ms": -0.274,
+      "sdnn_ms": -0.184,
+      "pnn50_pct": -0.285,
+      "lf_hf_ratio": -0.118,
+      "sleep_hours": -0.018,
+      "caffeine_cups": 0.622
+    }
+  },
+  "3": {
+    "profile_name": "Exhausted & Depleted",
+    "profile_summary": "Durasi tidur singkat menekan cadangan pemulihan otonom sehingga SDNN dan daya adaptasi detak jantung terhadap stres menurun.",
+    "centroid_raw": {
+      "heart_rate_bpm": 78.86,
+      "rmssd_ms": 24.1,
+      "sdnn_ms": 28.5,
+      "pnn50_pct": 5.55,
+      "lf_hf_ratio": 2.92,
+      "sleep_hours": 4.41,
+      "caffeine_cups": 1.99
+    },
+    "centroid_z": {
+      "heart_rate_bpm": 0.021,
+      "rmssd_ms": -0.738,
+      "sdnn_ms": -0.887,
+      "pnn50_pct": -0.788,
+      "lf_hf_ratio": 0.471,
+      "sleep_hours": -1.316,
+      "caffeine_cups": -0.052
     }
   }
 }

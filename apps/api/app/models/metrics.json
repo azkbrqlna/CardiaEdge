@@ -1,5 +1,5 @@
 {
-  "model_version": "2026-12-08",
+  "model_version": "2026-12-13",
   "random_state": 42,
   "dataset": {
     "source": "SWELL-KW HRV (qiriro/swell-heart-rate-variability-hrv)",
@@ -11,81 +11,83 @@
   "clustering": {
     "algorithm": "KMeans",
     "n_clusters": 4,
-    "silhouette_score_test": 0.4228,
+    "silhouette_score_test": 0.4263,
     "k_sweep": {
       "2": {
-        "inertia": 29615.4,
-        "silhouette": 0.5735
+        "inertia": 29751.1,
+        "silhouette": 0.5727
       },
       "3": {
-        "inertia": 22115.0,
-        "silhouette": 0.4016
+        "inertia": 22279.3,
+        "silhouette": 0.3987
       },
       "4": {
-        "inertia": 17588.5,
-        "silhouette": 0.428
+        "inertia": 17730.5,
+        "silhouette": 0.4265
       },
       "5": {
-        "inertia": 15265.2,
-        "silhouette": 0.3442
+        "inertia": 15362.3,
+        "silhouette": 0.3511
       },
       "6": {
-        "inertia": 13250.7,
-        "silhouette": 0.3436
+        "inertia": 13352.8,
+        "silhouette": 0.3261
       },
       "7": {
-        "inertia": 12004.1,
-        "silhouette": 0.3227
+        "inertia": 12120.4,
+        "silhouette": 0.3178
       },
       "8": {
-        "inertia": 11338.7,
-        "silhouette": 0.3215
+        "inertia": 11404.6,
+        "silhouette": 0.3108
       }
     }
   },
   "regression": {
     "algorithm": "RandomForestRegressor(n_estimators=200, max_depth=10, min_samples_leaf=5)",
-    "test_20pct_r2": 0.9615,
-    "test_20pct_mae": 4.66,
-    "test_20pct_rmse": 6.05,
-    "cv5_r2_mean": 0.9607,
-    "cv5_r2_std": 0.0022,
-    "cv5_mae_mean": 4.67,
-    "baseline_linear_r2": 0.9398,
-    "baseline_linear_mae": 6.01,
-    "external_unseen_swell_r2": 0.9617,
+    "train_80pct_r2": 0.9702,
+    "train_80pct_mae": 4.06,
+    "test_20pct_r2": 0.9634,
+    "test_20pct_mae": 4.61,
+    "test_20pct_rmse": 5.96,
+    "cv5_r2_mean": 0.9603,
+    "cv5_r2_std": 0.0018,
+    "cv5_mae_mean": 4.69,
+    "baseline_linear_r2": 0.9403,
+    "baseline_linear_mae": 6.07,
+    "external_unseen_swell_r2": 0.9616,
     "external_unseen_swell_mae": 4.64
   },
   "permutation_importance": {
-    "lf_hf_ratio": 0.6328,
-    "activity_context": 0.0941,
-    "rmssd_ms": 0.094,
-    "sleep_hours": 0.0575,
-    "heart_rate_bpm": 0.0502,
-    "caffeine_cups": 0.0079,
+    "lf_hf_ratio": 0.6629,
+    "activity_context": 0.1106,
+    "rmssd_ms": 0.1007,
+    "sleep_hours": 0.0585,
+    "heart_rate_bpm": 0.0212,
+    "caffeine_cups": 0.0096,
     "sdnn_ms": 0.0004,
-    "pnn50_pct": 0.0002
+    "pnn50_pct": 0.0004
   },
   "feature_ranges": {
     "heart_rate_bpm": {
-      "min": 48.2,
-      "max": 157.9
+      "min": 47.9,
+      "max": 158.0
     },
     "rmssd_ms": {
       "min": 6.0,
-      "max": 128.1
+      "max": 134.4
     },
     "sdnn_ms": {
-      "min": 12.2,
-      "max": 141.0
+      "min": 10.5,
+      "max": 145.9
     },
     "pnn50_pct": {
       "min": 0.0,
-      "max": 70.0
+      "max": 69.9
     },
     "lf_hf_ratio": {
       "min": 0.25,
-      "max": 6.77
+      "max": 6.65
     },
     "sleep_hours": {
       "min": 2.5,
@@ -97,24 +99,24 @@
     }
   },
   "sanity_checks": {
-    "monotonic_recovery_delta": -52.0,
+    "monotonic_recovery_delta": -54.5,
     "monotonic_passed": true,
-    "caffeine_6_to_0_delta": -4.6,
-    "post_exercise_hr136_score": 28.3,
+    "caffeine_6_to_0_delta": -8.2,
+    "post_exercise_hr136_score": 26.9,
     "post_exercise_hr136_risk": "Low",
     "presets": {
       "Mahasiswa Begadang (Fight-or-Flight)": {
-        "stress_score": 95.5,
+        "stress_score": 96.1,
         "profile_name": "Fight-or-Flight Overload",
         "risk_level": "Severe"
       },
       "Pekerja Tertekan Deadline": {
-        "stress_score": 48.7,
+        "stress_score": 48.5,
         "profile_name": "Stimulated & Tense",
         "risk_level": "Moderate"
       },
       "Kondisi Rileks (Rest-and-Digest)": {
-        "stress_score": 11.3,
+        "stress_score": 11.7,
         "profile_name": "Rest-and-Digest Balanced",
         "risk_level": "Low"
       }

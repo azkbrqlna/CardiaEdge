@@ -13,45 +13,45 @@ import type { StoredScan } from '@/lib/types';
 
 type ViewMode = 'simple' | 'scientific';
 
-// Metrik evaluasi aktual dari apps/api/app/models/metrics.json (model_version: 2026-12-08)
+// Metrik evaluasi aktual dari apps/api/app/models/metrics.json (model_version: 2026-12-13)
 const FEATURE_IMPORTANCE = [
   {
     label: 'Rasio LF/HF (Simpatetik / Parasimpatetik)',
     simpleLabel: 'Keseimbangan saraf tegang vs rileks',
-    pct: 63.3,
+    pct: 66.3,
   },
   {
     label: 'Konteks Aktivitas',
     simpleLabel: 'Aktivitas sebelum memindai',
-    pct: 9.4,
+    pct: 11.1,
   },
   {
     label: 'RMSSD (Variabilitas Vagal)',
     simpleLabel: 'Kecepatan tubuh kembali tenang',
-    pct: 9.4,
+    pct: 10.1,
   },
   {
     label: 'Durasi Tidur Semalam',
     simpleLabel: 'Kualitas & durasi tidurmu',
-    pct: 5.8,
+    pct: 5.9,
   },
   {
     label: 'Denyut Jantung (BPM)',
     simpleLabel: 'Kecepatan detak jantung',
-    pct: 5.0,
+    pct: 2.1,
   },
   {
     label: 'Asupan Kafein (Cangkir)',
     simpleLabel: 'Stimulasi kopi atau teh harian',
-    pct: 0.8,
+    pct: 1.0,
   },
 ] as const;
 
 const MODEL_STATS = [
-  { label: 'Random Forest R²', value: '0.9615', note: 'vs Linear Baseline 0.9398' },
-  { label: 'Test MAE', value: '4.66', note: 'Skala skor stres 0–100' },
-  { label: 'External SWELL R²', value: '0.9617', note: '3.300 data unseen' },
-  { label: 'K-Means Silhouette', value: '0.4228', note: '4 profil otonom' },
+  { label: 'Random Forest R²', value: '0.9634', note: 'Train 0.9702 · Linear 0.9403' },
+  { label: 'Test MAE', value: '4.61', note: 'Train 4.06 · Skala 0–100' },
+  { label: 'External SWELL R²', value: '0.9616', note: '3.300 data unseen' },
+  { label: 'K-Means Silhouette', value: '0.4263', note: '4 profil otonom' },
 ] as const;
 
 function buildFftSpectrumPoints(targetBpm: number, noiseLevel: number) {

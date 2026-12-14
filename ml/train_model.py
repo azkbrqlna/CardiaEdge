@@ -377,19 +377,25 @@ def main() -> None:
     swell_train_raw = load_stratified_swell(train_csv, per_condition=5000, seed=RANDOM_STATE)
     swell_test_raw = load_stratified_swell(test_csv, per_condition=1000, seed=RANDOM_STATE + 1)
 
-    refs = fit_calibration_refs(swell_train_raw)
-    df_train_full = build_calibrated_dataset(swell_train_raw, refs, n_exercise=1500, seed=RANDOM_STATE)
+    # 2. Split 80:20 pada data mentah SWELL TERLEBIH DAHULU sebelum menghitung kuantil kalibrasi
+    #    (mencegah preprocessing/quantile leakage ke split test 20% maupun external unseen test)
+    swell_tr_raw, swell_te_raw = train_test_split(
+        swell_train_raw,
+        test_size=0.20,
+        random_state=RANDOM_STATE,
+        stratify=swell_train_raw["condition"],
+    )
+    swell_tr_raw = swell_tr_raw.reset_index(drop=True)
+    swell_te_raw = swell_te_raw.reset_index(drop=True)
+
+    refs = fit_calibration_refs(swell_tr_raw)
+    df_tr = build_calibrated_dataset(swell_tr_raw, refs, n_exercise=1200, seed=RANDOM_STATE)
+    df_te = build_calibrated_dataset(swell_te_raw, refs, n_exercise=300, seed=RANDOM_STATE + 3)
     df_ext_test = build_calibrated_dataset(swell_test_raw, refs, n_exercise=300, seed=RANDOM_STATE + 7)
 
-    # 2. 80:20 split on df_train_full
-    train_idx, test_idx = train_test_split(
-        df_train_full.index.to_numpy(), test_size=0.20, random_state=RANDOM_STATE
-    )
-    df_tr = df_train_full.loc[train_idx].reset_index(drop=True)
-    df_te = df_train_full.loc[test_idx].reset_index(drop=True)
     X_train, y_train = df_tr[ALL_FEATURES], df_tr["stress_score"]
     X_test, y_test = df_te[ALL_FEATURES], df_te["stress_score"]
-    print(f"2. Split 80:20 selesai -> train={len(X_train)}, test={len(X_test)}, ext_swell_test={len(df_ext_test)}")
+    print(f"2. Split 80:20 bebas leakage selesai -> train={len(X_train)}, test={len(X_test)}, ext_swell_test={len(df_ext_test)}")
 
     # 3. K-Means (k=4) on 7 numerical features (fitted on baseline/work resting states so
     #    post-exercise elevated HR doesn't hijack the Fight-or-Flight Overload cluster)
@@ -441,6 +447,10 @@ def main() -> None:
         n_jobs=-1,
     )
     rf_stress.fit(X_rf_train, y_train)
+
+    y_pred_train = np.clip(rf_stress.predict(X_rf_train), 0.0, 100.0)
+    rf_train_r2 = float(r2_score(y_train, y_pred_train))
+    rf_train_mae = float(mean_absolute_error(y_train, y_pred_train))
 
     y_pred_test = np.clip(rf_stress.predict(X_rf_test), 0.0, 100.0)
     rf_r2 = float(r2_score(y_test, y_pred_test))
@@ -510,7 +520,8 @@ def main() -> None:
         )
     }
 
-    print(f"4. RF Test 20% -> R2={rf_r2:.4f}, MAE={rf_mae:.2f}, RMSE={rf_rmse:.2f}")
+    print(f"4. RF Train 80% -> R2={rf_train_r2:.4f}, MAE={rf_train_mae:.2f}")
+    print(f"   RF Test 20%  -> R2={rf_r2:.4f}, MAE={rf_mae:.2f}, RMSE={rf_rmse:.2f}")
     print(f"   LR Baseline  -> R2={lr_r2:.4f}, MAE={lr_mae:.2f}")
     print(f"   5-Fold CV    -> R2={cv_r2_mean:.4f} ± {cv_r2_std:.4f}, MAE={cv_mae_mean:.2f}")
     print(f"   SWELL Unseen -> R2={ext_r2:.4f}, MAE={ext_mae:.2f}")
@@ -641,6 +652,8 @@ def main() -> None:
         },
         "regression": {
             "algorithm": "RandomForestRegressor(n_estimators=200, max_depth=10, min_samples_leaf=5)",
+            "train_80pct_r2": round(rf_train_r2, 4),
+            "train_80pct_mae": round(rf_train_mae, 2),
             "test_20pct_r2": round(rf_r2, 4),
             "test_20pct_mae": round(rf_mae, 2),
             "test_20pct_rmse": round(rf_rmse, 2),
