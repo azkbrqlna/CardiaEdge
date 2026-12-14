@@ -121,8 +121,9 @@ jobs:
             echo "==> Container status:"
             docker compose -f docker-compose.vps.yml ps
 
-            echo "==> Running live health checks..."
-            curl --fail --silent --show-error --retry 6 --retry-delay 5 https://cardiaedge.my.id/ai/health
+            echo "==> Running live health checks (via local Caddy TLS)..."
+            sleep 5
+            curl --fail --silent --show-error --retry 6 --retry-delay 5 --resolve cardiaedge.my.id:443:127.0.0.1 https://cardiaedge.my.id/ai/health
             echo ""
-            curl --fail --silent --show-error --head --retry 6 --retry-delay 5 https://cardiaedge.my.id | head -n 5
+            curl --fail --silent --show-error --head --retry 6 --retry-delay 5 --resolve cardiaedge.my.id:443:127.0.0.1 https://cardiaedge.my.id | head -n 5
           REMOTE_EOF
