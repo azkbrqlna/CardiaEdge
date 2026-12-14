@@ -1,0 +1,128 @@
+name: CardiaEdge CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-test:
+    name: API ML & FastAPI Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: apps/api/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pytest suite
+        run: pytest tests -v
+
+  web-check:
+    name: Web Unit Tests, Lint & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run rPPG DSP & streak unit tests
+        run: node --test src/lib/rppg/rppg.test.ts src/lib/streak.test.ts
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Verify production build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: /ai
+          NEXT_PUBLIC_USE_MOCK_API: "false"
+        run: npm run build
+
+  deploy:
+    name: Deploy to VPS (cardiaedge.my.id)
+    needs: [api-test, web-check]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cardiaedge-production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Validate deployment secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "Missing required secrets: VPS_HOST, VPS_USER, or VPS_SSH_KEY."
+            exit 1
+          fi
+
+      - name: Deploy via SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/vps_deploy_key
+          chmod 600 ~/.ssh/vps_deploy_key
+
+          ssh -i ~/.ssh/vps_deploy_key -p "$VPS_PORT" -o StrictHostKeyChecking=accept-new "$VPS_USER@$VPS_HOST" <<'REMOTE_EOF'
+            set -euo pipefail
+            cd /opt/cardiaedge
+
+            echo "==> Pulling latest main..."
+            git fetch origin main
+            git reset --hard origin/main
+
+            echo "==> Rebuilding and restarting containers..."
+            docker compose -f docker-compose.vps.yml up -d --build
+
+            echo "==> Ensuring Caddy bridge network is connected..."
+            docker network connect cardiaedge-proxy zynconic-caddy 2>/dev/null || true
+
+            echo "==> Cleaning up dangling Docker images..."
+            docker image prune -f
+
+            echo "==> Container status:"
+            docker compose -f docker-compose.vps.yml ps
+
+            echo "==> Running live health checks..."
+            curl --fail --silent --show-error --retry 6 --retry-delay 5 https://cardiaedge.my.id/ai/health
+            echo ""
+            curl --fail --silent --show-error --head --retry 6 --retry-delay 5 https://cardiaedge.my.id | head -n 5
+          REMOTE_EOF
