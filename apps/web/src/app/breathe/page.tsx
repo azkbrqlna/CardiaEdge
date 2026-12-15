@@ -426,7 +426,7 @@ function BreatheContent() {
       headerRight={
         <Link
           href="/recovery"
-          className="h-10 px-5 rounded-full bg-[#004B47] text-white text-xs font-medium inline-flex items-center gap-2 hover:bg-[#063936] transition-colors"
+          className="w-full md:w-auto min-h-[44px] px-5 rounded-full bg-[#004B47] text-white text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-[#063936] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Pemulihan</span>
@@ -435,7 +435,7 @@ function BreatheContent() {
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Interactive Breathing Pacer */}
-        <div className="lg:col-span-7 rounded-3xl bg-[#004B47] text-white p-6 sm:p-10 flex flex-col items-center text-center space-y-7">
+        <div className="lg:col-span-7 rounded-3xl bg-[#004B47] text-white p-5 sm:p-10 flex flex-col items-center text-center space-y-5 sm:space-y-7">
           <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#DDEEEC]/80">
             <span className="tabular-nums">SIKLUS #{cycleCount + (running ? 1 : 0)}</span>
             {livePulseOn && (
@@ -451,7 +451,7 @@ function BreatheContent() {
           </div>
 
           {/* Animated Pacer Ring (sinkron 60fps dengan durasi tarik/tahan/hembus, hormati prefers-reduced-motion) */}
-          <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+          <div className="relative w-56 h-56 sm:w-72 sm:h-72 flex items-center justify-center">
             {/* Outer Phase Progress SVG Ring */}
             <svg
               viewBox="0 0 256 256"
@@ -513,20 +513,20 @@ function BreatheContent() {
             </div>
           </div>
 
-          <div className="space-y-1.5 min-h-[60px]">
-            <h2 className="font-editorial font-normal text-3xl text-white">
+          <div className="space-y-1.5 min-h-[56px]">
+            <h2 className="font-editorial font-normal text-2xl sm:text-3xl text-white">
               {hasStarted ? activePhase.label : protocol.name}
             </h2>
-            <p className="text-sm text-[#DDEEEC]/80">
+            <p className="text-xs sm:text-sm text-[#DDEEEC]/80">
               {hasStarted ? activePhase.hint : 'Tekan Mulai untuk mengikuti ritme lingkaran.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="w-full flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setRunning((r) => !r)}
-              className="h-11 px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 cursor-pointer"
+              className="min-h-[44px] px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:brightness-105 cursor-pointer"
             >
               {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               <span>{running ? 'Jeda' : 'Mulai'}</span>
@@ -538,7 +538,7 @@ function BreatheContent() {
                 setRunning(false);
                 setElapsedMs(0);
               }}
-              className="h-11 px-5 rounded-full bg-white/10 border border-white/20 text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-white/15 cursor-pointer"
+              className="min-h-[44px] px-5 rounded-full bg-white/10 border border-white/20 text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-white/15 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Reset</span>
@@ -548,7 +548,7 @@ function BreatheContent() {
               type="button"
               onClick={() => setSoundOn((s) => !s)}
               aria-label={soundOn ? 'Matikan suara transisi' : 'Nyalakan suara transisi'}
-              className="h-11 w-11 rounded-full bg-white/10 border border-white/20 text-white inline-flex items-center justify-center hover:bg-white/15 cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-full bg-white/10 border border-white/20 text-white inline-flex items-center justify-center hover:bg-white/15 cursor-pointer"
             >
               {soundOn ? (
                 <Volume2 className="w-4 h-4 text-[#0FA8A3]" />
@@ -563,7 +563,7 @@ function BreatheContent() {
                 setLiveBpm(null);
                 setLivePulseOn((p) => !p);
               }}
-              className={`h-11 px-4 rounded-full border text-xs font-medium inline-flex items-center gap-2 cursor-pointer transition-colors ${
+              className={`min-h-[44px] px-4 rounded-full border text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                 livePulseOn
                   ? 'bg-[#0FA8A3] text-[#004B47] border-[#0FA8A3]'
                   : 'bg-white/10 text-white border-white/20 hover:bg-white/15'
@@ -627,7 +627,7 @@ function BreatheContent() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-sm text-[#0A3D3A]">{p.name}</span>
-                    <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#004B47] text-white">
+                    <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#004B47] text-white shrink-0">
                       {p.phases.map((ph) => ph.seconds).join('-')}s
                     </span>
                   </div>

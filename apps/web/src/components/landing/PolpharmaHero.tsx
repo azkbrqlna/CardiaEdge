@@ -136,25 +136,25 @@ export function PolpharmaHero() {
         <div
           ref={topCircleRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -top-40 right-[8%] w-[340px] h-[340px] sm:w-[540px] sm:h-[540px] rounded-full bg-[#004B47]/45 border border-white/10 will-change-transform"
+          className="pointer-events-none absolute -top-28 sm:-top-40 right-[-40px] sm:right-[8%] w-[260px] h-[260px] sm:w-[540px] sm:h-[540px] rounded-full bg-[#004B47]/45 border border-white/10 will-change-transform"
         />
         <div
           ref={bottomCircleRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-44 left-[12%] w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] rounded-full bg-white/18 border border-white/25 backdrop-blur-[2px] will-change-transform"
+          className="pointer-events-none absolute -bottom-32 sm:-bottom-44 left-[-30px] sm:left-[12%] w-[250px] h-[250px] sm:w-[500px] sm:h-[500px] rounded-full bg-white/18 border border-white/25 backdrop-blur-[2px] will-change-transform"
         />
 
         {/* Center Editorial Display */}
         <div
           ref={headlineRef}
-          className="relative z-10 max-w-[1680px] w-full mx-auto px-5 sm:px-10 pt-24 pb-4 flex-1 min-h-0 flex flex-col justify-center will-change-transform"
+          className="relative z-10 max-w-[1680px] w-full mx-auto px-4 sm:px-10 pt-20 sm:pt-24 pb-3 sm:pb-4 flex-1 min-h-0 flex flex-col justify-center will-change-transform"
         >
           <div className="max-w-5xl space-y-4 sm:space-y-5">
             <Eyebrow light>PulseCam rPPG · Skrining Kardiovaskular &amp; Otonom</Eyebrow>
 
             <h1
-              className="font-editorial font-normal text-white tracking-[-0.02em] leading-[1.04]"
-              style={{ fontSize: 'clamp(2.25rem, min(5.2vw, 7.6vh), 4.75rem)' }}
+              className="font-editorial font-normal text-white tracking-[-0.02em] leading-[1.06] sm:leading-[1.04]"
+              style={{ fontSize: 'clamp(1.95rem, min(6.2vw, 7.2vh), 4.75rem)' }}
             >
               Membaca ritme jantung, memetakan{' '}
               <span className="italic text-[#DDEEEC]">stres otonom</span> dari kamera biasa.
@@ -165,18 +165,18 @@ export function PolpharmaHero() {
               langsung di browser tanpa smartwatch dan tanpa mengunggah satu frame video pun.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1">
               <button
                 type="button"
                 onClick={handleStartScan}
-                className="h-11 sm:h-12 px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center hover:brightness-105 transition-all cursor-pointer"
+                className="w-full sm:w-auto min-h-[46px] sm:h-12 px-7 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center justify-center hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
               >
                 Mulai scan 20 detik
               </button>
 
               <Link
                 href={isAuthenticated ? '/dashboard' : '/auth'}
-                className="h-11 sm:h-12 px-6 rounded-full border border-white/35 bg-white/10 backdrop-blur-sm text-white text-sm font-medium inline-flex items-center gap-2.5 hover:bg-white/20 transition-colors"
+                className="w-full sm:w-auto min-h-[46px] sm:h-12 px-6 rounded-full border border-white/35 bg-white/10 backdrop-blur-sm text-white text-sm font-medium inline-flex items-center justify-center gap-2.5 hover:bg-white/20 active:scale-[0.98] transition-colors"
               >
                 <CoralFourDots />
                 <span>{isAuthenticated ? 'Buka Dashboard' : 'Masuk atau daftar'}</span>
@@ -188,7 +188,7 @@ export function PolpharmaHero() {
         {/* Bottom-Left Scroll Cue (selalu muat utuh di layar laptop, ikut memudar saat mulai scroll) */}
         <div
           ref={cueRef}
-          className="relative z-10 shrink-0 max-w-[1680px] w-full mx-auto px-5 sm:px-10 pt-2 pb-6 sm:pb-8 flex items-center justify-between"
+          className="relative z-10 shrink-0 max-w-[1680px] w-full mx-auto px-4 sm:px-10 pt-2 pb-5 sm:pb-8 flex items-center justify-between gap-3"
         >
           <a
             href="#intro-statement"
@@ -200,9 +200,9 @@ export function PolpharmaHero() {
                 window.scrollTo({ top, behavior: 'smooth' });
               }
             }}
-            className="inline-flex items-center gap-3 text-xs font-sans uppercase tracking-[0.1em] text-white/90 hover:text-white transition-colors"
+            className="min-h-[44px] inline-flex items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs font-sans uppercase tracking-[0.1em] text-white/90 hover:text-white transition-colors"
           >
-            <span className="w-10 h-10 rounded-full border border-white/40 flex items-center justify-center">
+            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/40 flex items-center justify-center shrink-0">
               <ArrowDown className="w-4 h-4" aria-hidden="true" />
             </span>
             <span>Gulir untuk jelajahi</span>

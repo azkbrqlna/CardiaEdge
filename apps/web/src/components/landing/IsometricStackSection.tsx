@@ -90,10 +90,11 @@ export function IsometricStackSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(true);
   const [progress, setProgress] = useState<number>(0);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
 
-  const activeIdx = hoveredIdx;
+  const activeIdx = isDesktopViewport ? hoveredIdx : hoveredIdx ?? selectedIdx;
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -114,6 +115,7 @@ export function IsometricStackSection() {
       const rect = sectionRef.current.getBoundingClientRect();
       const vh = window.innerHeight;
       const isDesktop = window.innerWidth >= 1024;
+      setIsDesktopViewport(isDesktop);
 
       if (isDesktop) {
         const scrollable = Math.max(1, sectionRef.current.offsetHeight - vh);
@@ -250,11 +252,11 @@ export function IsometricStackSection() {
       data-nav-theme="light"
       className="scroll-mt-16 relative lg:h-[240vh] bg-[#E6F1EF] dark:bg-[#091114] text-[#153D3A] dark:text-white border-y border-[#153D3A]/10 dark:border-white/[0.06]"
     >
-      <div className="lg:sticky lg:top-0 lg:min-h-[100svh] flex items-center py-20 lg:py-16 px-5 sm:px-10 overflow-hidden">
+      <div className="lg:sticky lg:top-0 lg:min-h-[100svh] flex items-center py-14 sm:py-20 lg:py-16 px-4 sm:px-10 overflow-hidden">
         {/* Subtle ambient soft-teal radial depth behind stack */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full blur-3xl transition-opacity duration-500"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[540px] sm:h-[540px] rounded-full blur-3xl transition-opacity duration-500"
           style={{
             opacity: 0.16 + explodeT * 0.12,
             background:
@@ -262,15 +264,15 @@ export function IsometricStackSection() {
           }}
         />
 
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto space-y-10 lg:space-y-8">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto space-y-7 sm:space-y-10 lg:space-y-8">
           {/* Section Heading */}
-          <div className="max-w-2xl mx-auto text-center space-y-3">
+          <div className="max-w-2xl mx-auto text-center space-y-2.5 sm:space-y-3">
             <div className="flex justify-center">
               <Eyebrow>Arsitektur 4 Lapisan CardiaEdge</Eyebrow>
             </div>
             <h2
-              className="font-editorial font-normal leading-[1.08] tracking-[-0.02em] text-[#153D3A] dark:text-white"
-              style={{ fontSize: 'clamp(1.85rem, 3.4vw, 2.9rem)' }}
+              className="font-editorial font-normal leading-[1.1] sm:leading-[1.08] tracking-[-0.02em] text-[#153D3A] dark:text-white"
+              style={{ fontSize: 'clamp(1.65rem, 3.4vw, 2.9rem)' }}
             >
               Dari optik kamera ke{' '}
               <span className="italic text-[#0D6E68] dark:text-[#5EEAD4]">pemulihan terukur</span>{' '}
@@ -279,7 +281,7 @@ export function IsometricStackSection() {
           </div>
 
           {/* Desktop 3-Column Architectural Layout + Mobile Stacked Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-6 items-center">
             {/* Left Callouts (Desktop: Layer 1 upper-left & Layer 3 lower-left) */}
             <div className="hidden lg:flex lg:col-span-4 flex-col justify-between h-[520px] py-14 pr-12 xl:pr-16">
               {renderCallout(STACK_LAYERS[1], 'mt-8')}
@@ -291,8 +293,8 @@ export function IsometricStackSection() {
               <div
                 className={
                   reducedMotion
-                    ? 'w-full max-w-[360px] sm:max-w-[410px]'
-                    : 'w-full max-w-[360px] sm:max-w-[410px] animate-[ceIsoFloat_5.6s_ease-in-out_infinite]'
+                    ? 'w-full max-w-[270px] sm:max-w-[380px] lg:max-w-[410px]'
+                    : 'w-full max-w-[270px] sm:max-w-[380px] lg:max-w-[410px] animate-[ceIsoFloat_5.6s_ease-in-out_infinite]'
                 }
               >
                 <svg
@@ -540,16 +542,16 @@ export function IsometricStackSection() {
             </div>
 
             {/* Mobile & Tablet Callout List */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 lg:hidden">
               {STACK_LAYERS.map((layer) => {
                 const isSelected = selectedIdx === layer.index;
                 return (
                   <div
                     key={layer.index}
                     onClick={() => setSelectedIdx(layer.index)}
-                    className={`p-5 rounded-2xl border transition-colors cursor-pointer space-y-2.5 ${
+                    className={`p-4 sm:p-5 rounded-2xl border transition-colors cursor-pointer space-y-2 ${
                       isSelected
-                        ? 'bg-[#F5FAF9] border-[#0D7A74]/45 dark:bg-[#0F2426] dark:border-[#5EEAD4]/55'
+                        ? 'bg-[#F5FAF9] border-[#0D7A74]/50 dark:bg-[#0F2426] dark:border-[#5EEAD4]/55'
                         : 'bg-[#F5FAF9]/65 border-[#153D3A]/12 hover:border-[#153D3A]/25 dark:bg-white/[0.03] dark:border-white/10 dark:hover:border-white/25'
                     }`}
                   >
@@ -564,7 +566,8 @@ export function IsometricStackSection() {
                     </p>
                     <Link
                       href={layer.href}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0E544F] hover:text-[#083B38] dark:text-white dark:hover:text-[#5EEAD4] pt-1"
+                      onClick={(e) => e.stopPropagation()}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E544F] hover:text-[#083B38] dark:text-white dark:hover:text-[#5EEAD4]"
                     >
                       <span>{layer.ctaLabel}</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-[#0D7A74] dark:text-[#5EEAD4]" aria-hidden="true" />

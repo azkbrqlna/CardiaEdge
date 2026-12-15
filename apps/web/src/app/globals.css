@@ -47,12 +47,24 @@
   color-scheme: dark;
 }
 
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type="range"] {
+  min-height: 36px;
+  cursor: pointer;
 }
 
 .font-display {
@@ -351,6 +363,7 @@ body {
 
 @media print {
   .workspace-shell aside,
+  .workspace-shell nav[aria-label="Navigasi cepat mobile"],
   .workspace-shell button,
   .print\:hidden {
     display: none !important;

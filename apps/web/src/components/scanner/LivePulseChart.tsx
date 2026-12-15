@@ -107,26 +107,30 @@ export const LivePulseChart = React.forwardRef<LivePulseChartHandle, LivePulseCh
     );
 
     return (
-      <div className="rounded-2xl bg-[#062E2B] border border-white/10 p-4 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[11px] font-mono text-[#DDEEEC]/80">
+      <div className="rounded-2xl bg-[#062E2B] border border-white/10 p-3.5 sm:p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[10px] sm:text-[11px] font-mono text-[#DDEEEC]/80 min-w-0">
             <span
-              className={`w-2 h-2 rounded-full ${scanning ? 'bg-[#FF5A52]' : 'bg-[#5EEAD4]'}`}
+              className={`w-2 h-2 rounded-full shrink-0 ${scanning ? 'bg-[#FF5A52]' : 'bg-[#5EEAD4]'}`}
               aria-hidden="true"
             />
-            <span>LIVE BVP MONITOR (CHART.JS · 30 HZ)</span>
+            <span className="truncate">
+              LIVE BVP <span className="hidden sm:inline">MONITOR (CHART.JS · </span>
+              <span className="sm:hidden">· </span>30 HZ
+              <span className="hidden sm:inline">)</span>
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {projectorMode && bpm !== null && (
-              <span className="font-mono text-lg font-bold tabular-nums text-[#5EEAD4]">
+              <span className="font-mono text-base sm:text-lg font-bold tabular-nums text-[#5EEAD4]">
                 {bpm} BPM
               </span>
             )}
             <button
               type="button"
               onClick={onToggleProjector}
-              className="min-h-[44px] px-3.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-[#DDEEEC] inline-flex items-center gap-1.5 hover:bg-white/20 cursor-pointer"
+              className="min-h-[40px] sm:min-h-[44px] px-3 sm:px-3.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs font-medium text-[#DDEEEC] inline-flex items-center gap-1.5 hover:bg-white/20 cursor-pointer"
             >
               {projectorMode ? (
                 <>

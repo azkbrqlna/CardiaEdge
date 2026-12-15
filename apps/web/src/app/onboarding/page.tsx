@@ -40,11 +40,11 @@ const AGE_GROUPS: readonly {
   baselineHrv: string;
   bpmRange: string;
 }[] = [
-  { value: '18-24', label: '18 – 24 tahun', baselineHrv: '45–75 ms', bpmRange: '60–82 BPM' },
-  { value: '25-34', label: '25 – 34 tahun', baselineHrv: '38–65 ms', bpmRange: '58–80 BPM' },
-  { value: '35-44', label: '35 – 44 tahun', baselineHrv: '30–55 ms', bpmRange: '60–82 BPM' },
-  { value: '45+', label: '45 tahun ke atas', baselineHrv: '24–48 ms', bpmRange: '60–85 BPM' },
-];
+    { value: '18-24', label: '18 – 24 tahun', baselineHrv: '45–75 ms', bpmRange: '60–82 BPM' },
+    { value: '25-34', label: '25 – 34 tahun', baselineHrv: '38–65 ms', bpmRange: '58–80 BPM' },
+    { value: '35-44', label: '35 – 44 tahun', baselineHrv: '30–55 ms', bpmRange: '60–82 BPM' },
+    { value: '45+', label: '45 tahun ke atas', baselineHrv: '24–48 ms', bpmRange: '60–85 BPM' },
+  ];
 
 const ACTIVITY_META: Record<
   ActivityContext,
@@ -88,11 +88,11 @@ const EXERCISE_OPTIONS: readonly {
   level: number;
   icon: IconComponent;
 }[] = [
-  { value: 'Jarang', desc: 'Aktivitas ringan / duduk dominan', level: 1, icon: Armchair },
-  { value: '1-2x/minggu', desc: 'Olahraga santai akhir pekan', level: 2, icon: Footprints },
-  { value: '3-4x/minggu', desc: 'Latihan rutin kebugaran', level: 3, icon: Dumbbell },
-  { value: '5+x/minggu', desc: 'Intensitas tinggi / atletik', level: 4, icon: HeartPulse },
-];
+    { value: 'Jarang', desc: 'Aktivitas ringan / duduk dominan', level: 1, icon: Armchair },
+    { value: '1-2x/minggu', desc: 'Olahraga santai akhir pekan', level: 2, icon: Footprints },
+    { value: '3-4x/minggu', desc: 'Latihan rutin kebugaran', level: 3, icon: Dumbbell },
+    { value: '5+x/minggu', desc: 'Intensitas tinggi / atletik', level: 4, icon: HeartPulse },
+  ];
 
 const GOAL_OPTIONS: readonly {
   value: PrimaryGoal;
@@ -100,31 +100,31 @@ const GOAL_OPTIONS: readonly {
   icon: IconComponent;
   stageHint: string;
 }[] = [
-  {
-    value: 'Kelola Stres',
-    desc: 'Deteksi dini beban simpatetik & regulasi napas cepat',
-    icon: Wind,
-    stageHint: 'Fokus pada penurunan ketegangan saraf lewat Cyclic Sighing & kontrol pemicu.',
-  },
-  {
-    value: 'Perbaiki Tidur',
-    desc: 'Pantau kesiapan pemulihan malam & ritme sirkadian',
-    icon: Moon,
-    stageHint: 'Fokus pada evaluasi kualitas istirahat & relaksasi 4-7-8 menjelang malam.',
-  },
-  {
-    value: 'Fokus Kerja/Kuliah',
-    desc: 'Jaga kestabilan otonom di tengah tenggat waktu',
-    icon: Target,
-    stageHint: 'Fokus pada keseimbangan kognitif lewat Box Breathing 4-4-4-4 & jeda mikro.',
-  },
-  {
-    value: 'Kebugaran Jantung',
-    desc: 'Lacak tren resting BPM & tonus vagal mingguan',
-    icon: HeartPulse,
-    stageHint: 'Fokus pada pelacakan tren RMSSD, SDNN, dan kesiapan pemulihan jangka panjang.',
-  },
-];
+    {
+      value: 'Kelola Stres',
+      desc: 'Deteksi dini beban simpatetik & regulasi napas cepat',
+      icon: Wind,
+      stageHint: 'Fokus pada penurunan ketegangan saraf lewat Cyclic Sighing & kontrol pemicu.',
+    },
+    {
+      value: 'Perbaiki Tidur',
+      desc: 'Pantau kesiapan pemulihan malam & ritme sirkadian',
+      icon: Moon,
+      stageHint: 'Fokus pada evaluasi kualitas istirahat & relaksasi 4-7-8 menjelang malam.',
+    },
+    {
+      value: 'Fokus Kerja/Kuliah',
+      desc: 'Jaga kestabilan otonom di tengah tenggat waktu',
+      icon: Target,
+      stageHint: 'Fokus pada keseimbangan kognitif lewat Box Breathing 4-4-4-4 & jeda mikro.',
+    },
+    {
+      value: 'Kebugaran Jantung',
+      desc: 'Lacak tren resting BPM & tonus vagal mingguan',
+      icon: HeartPulse,
+      stageHint: 'Fokus pada pelacakan tren RMSSD, SDNN, dan kesiapan pemulihan jangka panjang.',
+    },
+  ];
 
 const SLEEP_PRESETS = [5, 6, 7, 8, 9] as const;
 const CAFFEINE_PRESETS = [0, 1, 2, 3, 4] as const;
@@ -221,7 +221,7 @@ export default function OnboardingPage() {
   const sleepCirc = 2 * Math.PI * sleepRadius;
 
   return (
-    <div className="workspace-shell h-screen h-dvh w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#E8F3F1] text-[#0A3D3A] transition-colors duration-300">
+    <div className="workspace-shell min-h-dvh lg:h-dvh w-full lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#E8F3F1] text-[#0A3D3A] transition-colors duration-300">
       {/* Left Column: Dynamic Context-Synced Visual Stage */}
       <aside className="hidden lg:flex lg:col-span-5 relative bg-[#004B47] text-white p-10 lg:p-12 flex-col justify-between overflow-hidden h-full">
         <div aria-hidden="true" className="absolute inset-0">
@@ -342,13 +342,12 @@ export default function OnboardingPage() {
                     <div
                       key={bar}
                       style={{ height: `${heightPx}px` }}
-                      className={`w-4 rounded-full transition-all duration-300 ${
-                        active
+                      className={`w-4 rounded-full transition-all duration-300 ${active
                           ? bar >= 4
                             ? 'bg-[#F87171]'
                             : 'bg-[#5EEAD4]'
                           : 'bg-white/15'
-                      }`}
+                        }`}
                     />
                   );
                 })}
@@ -363,8 +362,8 @@ export default function OnboardingPage() {
                   {caffeineCups === 0
                     ? 'Bebas stimulan kafein, pembacaan denyut lebih stabil sepanjang hari.'
                     : caffeineCups <= 2
-                    ? 'Asupan moderat, minim gangguan variabilitas detak.'
-                    : 'Asupan tinggi dapat menaikkan BPM istirahat sementara.'}
+                      ? 'Asupan moderat, minim gangguan variabilitas detak.'
+                      : 'Asupan tinggi dapat menaikkan BPM istirahat sementara.'}
                 </p>
               </div>
             </>
@@ -400,11 +399,10 @@ export default function OnboardingPage() {
                     <div
                       key={ring}
                       style={{ width: `${size}px`, height: `${size}px` }}
-                      className={`absolute rounded-full border transition-all duration-500 ${
-                        active
+                      className={`absolute rounded-full border transition-all duration-500 ${active
                           ? 'border-[#5EEAD4]/70 bg-[#5EEAD4]/[0.07]'
                           : 'border-white/12'
-                      }`}
+                        }`}
                     />
                   );
                 })}
@@ -477,7 +475,7 @@ export default function OnboardingPage() {
       </aside>
 
       {/* Right Column: Interactive Calibration Flow */}
-      <main className="lg:col-span-7 h-full overflow-y-auto px-6 sm:px-10 lg:px-16 py-6 sm:py-8 flex flex-col justify-between">
+      <main className="lg:col-span-7 min-h-dvh lg:min-h-0 lg:h-full lg:overflow-y-auto px-4 sm:px-10 lg:px-16 py-5 sm:py-8 flex flex-col justify-between">
         {/* Top Bar: Stepper + Theme Toggle */}
         <div className="w-full max-w-lg mx-auto space-y-3 shrink-0">
           <div className="flex items-center justify-between gap-3">
@@ -519,13 +517,12 @@ export default function OnboardingPage() {
                   className="py-2 cursor-pointer group"
                 >
                   <span
-                    className={`block h-1.5 rounded-full transition-all duration-300 ${
-                      current
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${current
                         ? 'bg-[#0FA8A3] dark:bg-[#5EEAD4]'
                         : reached
-                        ? 'bg-[#004B47]/55 dark:bg-[#5EEAD4]/45'
-                        : 'bg-[#D5E7E4] dark:bg-white/12 group-hover:bg-[#0FA8A3]/40'
-                    }`}
+                          ? 'bg-[#004B47]/55 dark:bg-[#5EEAD4]/45'
+                          : 'bg-[#D5E7E4] dark:bg-white/12 group-hover:bg-[#0FA8A3]/40'
+                      }`}
                   />
                 </button>
               );
@@ -568,18 +565,16 @@ export default function OnboardingPage() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setAgeGroup(item.value)}
-                      className={`p-4 min-h-[72px] rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] flex items-center justify-between gap-3 ${
-                        selected
+                      className={`p-4 min-h-[72px] rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] flex items-center justify-between gap-3 ${selected
                           ? 'bg-[#004B47] text-white border-[#004B47] dark:border-[#5EEAD4]/60'
                           : 'bg-white/85 text-[#0A3D3A] border-[#004B47]/15 hover:border-[#0FA8A3]'
-                      }`}
+                        }`}
                     >
                       <div>
                         <div className="font-semibold text-sm">{item.label}</div>
                         <div
-                          className={`text-xs font-mono mt-0.5 ${
-                            selected ? 'text-[#DDEEEC]/80' : 'text-[#0A3D3A]/60'
-                          }`}
+                          className={`text-xs font-mono mt-0.5 ${selected ? 'text-[#DDEEEC]/80' : 'text-[#0A3D3A]/60'
+                            }`}
                         >
                           HRV {item.baselineHrv}
                         </div>
@@ -615,11 +610,10 @@ export default function OnboardingPage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setSleepHours(hrs)}
-                      className={`min-h-[44px] px-4 rounded-full border text-xs font-mono font-semibold transition-colors cursor-pointer ${
-                        active
+                      className={`min-h-[44px] px-4 rounded-full border text-xs font-mono font-semibold transition-colors cursor-pointer ${active
                           ? 'bg-[#004B47] text-white border-[#004B47] dark:border-[#5EEAD4]/60'
                           : 'bg-white/80 text-[#0A3D3A] border-[#004B47]/15 hover:border-[#0FA8A3]'
-                      }`}
+                        }`}
                     >
                       {hrs} jam
                     </button>
@@ -678,11 +672,10 @@ export default function OnboardingPage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setCaffeineCups(cups)}
-                      className={`min-h-[44px] px-4 rounded-full border text-xs font-mono font-semibold transition-colors cursor-pointer ${
-                        active
+                      className={`min-h-[44px] px-4 rounded-full border text-xs font-mono font-semibold transition-colors cursor-pointer ${active
                           ? 'bg-[#004B47] text-white border-[#004B47] dark:border-[#5EEAD4]/60'
                           : 'bg-white/80 text-[#0A3D3A] border-[#004B47]/15 hover:border-[#0FA8A3]'
-                      }`}
+                        }`}
                     >
                       {cups === 0 ? '0 (Tidak)' : `${cups} cangkir`}
                     </button>
@@ -743,27 +736,24 @@ export default function OnboardingPage() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setActivityContext(ctx)}
-                      className={`w-full p-3.5 min-h-[60px] rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3.5 ${
-                        selected
+                      className={`w-full p-3.5 min-h-[60px] rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3.5 ${selected
                           ? 'bg-[#004B47] text-white border-[#004B47] dark:border-[#5EEAD4]/60'
                           : 'bg-white/85 text-[#0A3D3A] border-[#004B47]/15 hover:border-[#0FA8A3]'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <Icon
-                          className={`w-5 h-5 shrink-0 ${
-                            selected
+                          className={`w-5 h-5 shrink-0 ${selected
                               ? 'text-[#5EEAD4]'
                               : 'text-[#004B47] dark:text-[#5EEAD4]'
-                          }`}
+                            }`}
                           aria-hidden={true}
                         />
                         <div className="min-w-0">
                           <div className="font-semibold text-sm">{ctx}</div>
                           <div
-                            className={`text-xs mt-0.5 leading-snug ${
-                              selected ? 'text-[#DDEEEC]/80' : 'text-[#0A3D3A]/65'
-                            }`}
+                            className={`text-xs mt-0.5 leading-snug ${selected ? 'text-[#DDEEEC]/80' : 'text-[#0A3D3A]/65'
+                              }`}
                           >
                             {meta.desc}
                           </div>
@@ -800,19 +790,17 @@ export default function OnboardingPage() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setExerciseFreq(opt.value)}
-                      className={`p-4 min-h-[96px] rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] space-y-2 ${
-                        selected
+                      className={`p-4 min-h-[96px] rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] space-y-2 ${selected
                           ? 'bg-[#004B47] text-white border-[#004B47] dark:border-[#5EEAD4]/60'
                           : 'bg-white/85 text-[#0A3D3A] border-[#004B47]/15 hover:border-[#0FA8A3]'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <Icon
-                          className={`w-5 h-5 shrink-0 ${
-                            selected
+                          className={`w-5 h-5 shrink-0 ${selected
                               ? 'text-[#5EEAD4]'
                               : 'text-[#004B47] dark:text-[#5EEAD4]'
-                          }`}
+                            }`}
                           aria-hidden={true}
                         />
                         {selected && <Check className="w-4 h-4 text-[#5EEAD4]" aria-hidden="true" />}
@@ -820,9 +808,8 @@ export default function OnboardingPage() {
                       <div>
                         <div className="font-semibold text-sm">{opt.value}</div>
                         <p
-                          className={`text-xs mt-0.5 leading-snug ${
-                            selected ? 'text-[#DDEEEC]/80' : 'text-[#0A3D3A]/65'
-                          }`}
+                          className={`text-xs mt-0.5 leading-snug ${selected ? 'text-[#DDEEEC]/80' : 'text-[#0A3D3A]/65'
+                            }`}
                         >
                           {opt.desc}
                         </p>
@@ -855,27 +842,24 @@ export default function OnboardingPage() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setPrimaryGoal(goal.value)}
-                      className={`w-full p-3.5 min-h-[64px] rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3.5 ${
-                        selected
+                      className={`w-full p-3.5 min-h-[64px] rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3.5 ${selected
                           ? 'bg-[#004B47] text-white border-[#004B47] dark:border-[#5EEAD4]/60'
                           : 'bg-white/85 text-[#0A3D3A] border-[#004B47]/15 hover:border-[#0FA8A3]'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <Icon
-                          className={`w-5 h-5 shrink-0 ${
-                            selected
+                          className={`w-5 h-5 shrink-0 ${selected
                               ? 'text-[#5EEAD4]'
                               : 'text-[#004B47] dark:text-[#5EEAD4]'
-                          }`}
+                            }`}
                           aria-hidden={true}
                         />
                         <div className="min-w-0">
                           <div className="font-semibold text-sm">{goal.value}</div>
                           <div
-                            className={`text-xs mt-0.5 leading-snug ${
-                              selected ? 'text-[#DDEEEC]/80' : 'text-[#0A3D3A]/65'
-                            }`}
+                            className={`text-xs mt-0.5 leading-snug ${selected ? 'text-[#DDEEEC]/80' : 'text-[#0A3D3A]/65'
+                              }`}
                           >
                             {goal.desc}
                           </div>
@@ -892,25 +876,25 @@ export default function OnboardingPage() {
           )}
 
           {/* Step Navigation Buttons */}
-          <div className="flex items-center justify-between gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 pt-2">
             {step > 0 ? (
               <button
                 type="button"
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
-                className="h-12 px-5 rounded-full bg-white/80 border border-[#004B47]/15 text-sm font-medium text-[#0A3D3A] inline-flex items-center gap-2 hover:bg-white cursor-pointer active:scale-[0.98]"
+                className="w-full sm:w-auto min-h-[48px] px-5 rounded-full bg-white/80 border border-[#004B47]/15 text-sm font-medium text-[#0A3D3A] inline-flex items-center justify-center gap-2 hover:bg-white cursor-pointer active:scale-[0.98]"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <span>Sebelumnya</span>
               </button>
             ) : (
-              <div />
+              <div className="hidden sm:block" />
             )}
 
             {step < TOTAL_STEPS - 1 ? (
               <button
                 type="button"
                 onClick={() => setStep((s) => Math.min(TOTAL_STEPS - 1, s + 1))}
-                className="h-12 px-7 rounded-full bg-[#004B47] text-white text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#063936] cursor-pointer active:scale-[0.98] transition-all"
+                className="w-full sm:w-auto min-h-[48px] px-7 rounded-full bg-[#004B47] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#063936] cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>Lanjutkan</span>
               </button>
@@ -919,7 +903,7 @@ export default function OnboardingPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
-                className="h-12 px-7 rounded-full bg-[#C9382E] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-105 disabled:opacity-50 cursor-pointer active:scale-[0.98] transition-all"
+                className="w-full sm:w-auto min-h-[48px] px-7 rounded-full bg-[#C9382E] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:brightness-105 disabled:opacity-50 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>{submitting ? 'Menyimpan...' : 'Simpan & Masuk Dashboard'}</span>
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
@@ -929,7 +913,7 @@ export default function OnboardingPage() {
         </div>
 
         {/* Footer Disclaimer */}
-        <div className="w-full max-w-lg mx-auto flex items-center justify-between text-[11px] text-[#0A3D3A]/65 pt-2 shrink-0">
+        <div className="w-full max-w-lg mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#0A3D3A]/65 pt-4 shrink-0">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-[#0FA8A3]" aria-hidden="true" />
             <span>Disimpan privat untuk kalibrasi scan.</span>

@@ -105,10 +105,10 @@ function TextField({
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={`w-full h-11 pl-10 ${trailing ? 'pr-11' : 'pr-4'
+          className={`w-full min-h-[46px] pl-10 ${trailing ? 'pr-12' : 'pr-4'
             } rounded-xl border border-[#004B47]/15 bg-white text-sm text-[#0A3D3A] placeholder:text-[#0A3D3A]/40 focus:outline-none focus:ring-2 focus:ring-[#0FA8A3] focus:border-transparent transition-all disabled:opacity-60`}
         />
-        {trailing && <div className="absolute right-2.5 top-1/2 -translate-y-1/2">{trailing}</div>}
+        {trailing && <div className="absolute right-1 top-1/2 -translate-y-1/2">{trailing}</div>}
       </div>
       {hint && (
         <p id={`${id}-hint`} className="text-[11px] text-[#0A3D3A]/65 leading-tight">
@@ -243,7 +243,7 @@ function AuthContent() {
     <button
       type="button"
       onClick={onToggle}
-      className="text-[#004B47]/60 hover:text-[#004B47] dark:text-[#A1A1AA] dark:hover:text-white p-1.5 rounded-lg transition-colors cursor-pointer"
+      className="min-h-[44px] min-w-[44px] text-[#004B47]/60 hover:text-[#004B47] dark:text-[#A1A1AA] dark:hover:text-white rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer"
       aria-label={visible ? labelShown : labelHidden}
       aria-pressed={visible}
       aria-controls={id}
@@ -280,7 +280,7 @@ function AuthContent() {
   }
 
   return (
-    <div className="h-screen h-dvh w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#E8F3F1] text-[#0A3D3A]">
+    <div className="min-h-dvh lg:h-dvh w-full lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#E8F3F1] text-[#0A3D3A]">
       {/* Left Column: Editorial Deep Teal Visual Showcase (fixed, no scroll) */}
       <aside className="hidden lg:flex lg:col-span-5 relative bg-[#004B47] text-white p-10 lg:p-12 flex-col justify-between overflow-hidden h-full">
         {/* Background Editorial Photo + Deep Teal Gradient */}
@@ -350,8 +350,8 @@ function AuthContent() {
         </div>
       </aside>
 
-      {/* Right Column: Soft Mint Canvas (only this pane scrolls if needed) */}
-      <main className="lg:col-span-7 h-full overflow-y-auto px-6 sm:px-10 lg:px-14 py-6 sm:py-8 flex flex-col justify-between">
+      {/* Right Column: Soft Mint Canvas (mobile scrolls naturally, desktop pane scrolls if needed) */}
+      <main className="lg:col-span-7 min-h-dvh lg:min-h-0 lg:h-full lg:overflow-y-auto px-4 sm:px-10 lg:px-14 py-5 sm:py-8 flex flex-col justify-between">
         {/* Mobile Brand + Theme + Back Row */}
         <div className="flex lg:hidden items-center justify-between gap-3 pb-4 shrink-0">
           <Link href="/" className="inline-flex items-center gap-2 text-[#004B47]">
@@ -415,7 +415,7 @@ function AuthContent() {
               role="tab"
               aria-selected={tab === 'login'}
               onClick={() => switchTab('login')}
-              className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${tab === 'login'
+              className={`min-h-[44px] rounded-full text-xs font-semibold transition-colors cursor-pointer ${tab === 'login'
                   ? 'bg-[#004B47] text-white dark:bg-[#2DD4BF] dark:text-[#0E1013]'
                   : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
                 }`}
@@ -427,7 +427,7 @@ function AuthContent() {
               role="tab"
               aria-selected={tab === 'register'}
               onClick={() => switchTab('register')}
-              className={`h-10 rounded-full text-xs font-semibold transition-colors cursor-pointer ${tab === 'register'
+              className={`min-h-[44px] rounded-full text-xs font-semibold transition-colors cursor-pointer ${tab === 'register'
                   ? 'bg-[#004B47] text-white dark:bg-[#2DD4BF] dark:text-[#0E1013]'
                   : 'text-[#0A3D3A]/75 hover:text-[#0A3D3A]'
                 }`}
@@ -595,7 +595,7 @@ function toMessage(error: unknown, fallback: string): string {
 
 export default function AuthPage() {
   return (
-    <div className="workspace-shell h-screen h-dvh w-full overflow-hidden bg-[#E8F3F1] text-[#0A3D3A] selection:bg-[#004B47] selection:text-white transition-colors duration-300">
+    <div className="workspace-shell min-h-dvh lg:h-dvh w-full lg:overflow-hidden bg-[#E8F3F1] text-[#0A3D3A] selection:bg-[#004B47] selection:text-white transition-colors duration-300">
       <React.Suspense
         fallback={
           <PulseLoadingScreen

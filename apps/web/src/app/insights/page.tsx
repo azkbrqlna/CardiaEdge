@@ -201,7 +201,7 @@ function InsightsContent() {
         <div
           role="tablist"
           aria-label="Mode tampilan Wawasan & Sains"
-          className="inline-flex p-1 rounded-full bg-[#004B47]/[0.08]"
+          className="w-full md:w-auto grid grid-cols-2 md:inline-flex p-1 rounded-full bg-[#004B47]/[0.08]"
         >
           <button
             type="button"
@@ -239,13 +239,13 @@ function InsightsContent() {
           className="space-y-12 animate-[editorialReveal_450ms_cubic-bezier(0.22,1,0.36,1)_both]"
         >
           {/* 1. Penjelasan Ramah Cara Kerja Kamera */}
-          <section className="rounded-3xl bg-[#004B47] text-white p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <section className="rounded-3xl bg-[#004B47] text-white p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             <div className="lg:col-span-8 space-y-3">
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#5EEAD4]">
-                <Activity className="w-4 h-4" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.12em] text-[#5EEAD4]">
+                <Activity className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Kenapa Kamera Bisa Baca Detak Jantung?</span>
               </div>
-              <h2 className="font-editorial font-normal text-3xl text-white">
+              <h2 className="font-editorial font-normal text-2xl sm:text-3xl text-white">
                 Setiap detak jantung mengubah warna kulit wajah secara sangat halus.
               </h2>
               <p className="text-sm text-[#DDEEEC]/85 leading-relaxed">
@@ -381,14 +381,14 @@ function InsightsContent() {
           className="space-y-12 animate-[editorialReveal_450ms_cubic-bezier(0.22,1,0.36,1)_both]"
         >
           {/* 1. LIVE INTERACTIVE FFT POWER SPECTRUM STAGE */}
-          <section className="rounded-3xl bg-[#004B47] text-white p-7 sm:p-10 space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <section className="rounded-3xl bg-[#004B47] text-white p-5 sm:p-8 lg:p-10 space-y-5 sm:space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5">
               <div className="space-y-2 max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#5EEAD4]">
-                  <Cpu className="w-4 h-4" aria-hidden="true" />
+                <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.12em] text-[#5EEAD4]">
+                  <Cpu className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Simulasi Langsung Engine POS + Bandpass (0.7–3.5 Hz) + FFT</span>
                 </div>
-                <h2 className="font-editorial font-normal text-3xl text-white">
+                <h2 className="font-editorial font-normal text-2xl sm:text-3xl text-white">
                   Spektrum Daya Frekuensi Jantung
                 </h2>
                 <p className="text-xs sm:text-sm text-[#DDEEEC]/80 leading-relaxed">
@@ -398,18 +398,18 @@ function InsightsContent() {
                 </p>
               </div>
 
-              <div className="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-right shrink-0">
+              <div className="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-left lg:text-right shrink-0">
                 <div className="text-[10px] font-mono uppercase text-[#DDEEEC]/70">Puncak FFT</div>
-                <div className="font-mono text-xl font-bold tabular-nums text-[#5EEAD4]">
+                <div className="font-mono text-lg sm:text-xl font-bold tabular-nums text-[#5EEAD4]">
                   {spectrum.peakFreq.toFixed(2)} Hz · {spectrum.detectedBpm} BPM
                 </div>
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 overflow-hidden">
               <svg
                 viewBox={`0 0 ${svgW} ${svgH}`}
-                className="w-full h-48 sm:h-56 overflow-visible"
+                className="w-full h-44 sm:h-56"
                 role="img"
                 aria-label={`Spektrum FFT mendeteksi puncak ${spectrum.peakFreq.toFixed(2)} Hz atau ${spectrum.detectedBpm} BPM`}
               >
@@ -514,14 +514,17 @@ function InsightsContent() {
           {/* 2. MODEL EVALUATION STRIP (ACTUAL metrics.json) */}
           <section
             aria-label="Evaluasi Model Machine Learning"
-            className="border-y border-[#004B47]/12 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-[#004B47]/10"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-0 lg:border-y lg:border-[#004B47]/12 lg:divide-x lg:divide-[#004B47]/10"
           >
             {MODEL_STATS.map((st) => (
-              <div key={st.label} className="py-6 px-4 sm:px-6 space-y-1">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-[#0A3D3A]/60">
+              <div
+                key={st.label}
+                className="p-4 sm:p-5 lg:py-6 lg:px-6 rounded-2xl lg:rounded-none border lg:border-0 border-[#004B47]/12 bg-white/70 lg:bg-transparent space-y-1"
+              >
+                <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#0A3D3A]/60">
                   {st.label}
                 </div>
-                <div className="font-mono text-3xl font-bold tabular-nums text-[#004B47]">
+                <div className="font-mono text-2xl sm:text-3xl font-bold tabular-nums text-[#004B47]">
                   {st.value}
                 </div>
                 <div className="text-[11px] text-[#0A3D3A]/60">{st.note}</div>

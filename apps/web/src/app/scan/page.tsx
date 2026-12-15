@@ -753,16 +753,16 @@ function ScanContent() {
       }
       subtitle="Kamera mendeteksi dan memasking area dahi serta kedua pipi secara real-time di browser. Jika wajah keluar dari bingkai, pemindaian otomatis terjeda hingga wajah kembali terdeteksi."
       headerRight={
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={toggleRoi}
-            className="h-10 px-4 rounded-full bg-white border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-2 hover:bg-[#E8F3F1] cursor-pointer"
+            className="min-h-[44px] px-4 rounded-full bg-white border border-[#004B47]/15 text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-2 hover:bg-[#E8F3F1] cursor-pointer"
           >
             {showRoi ? <Eye className="w-4 h-4 text-[#0FA8A3]" /> : <EyeOff className="w-4 h-4" />}
             <span>{showRoi ? 'Masking ROI Aktif' : 'Masking ROI Disembunyikan'}</span>
           </button>
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#E8F3F1] border border-[#004B47]/15 px-4 py-2 text-xs text-[#004B47] font-medium">
+          <div className="min-h-[44px] inline-flex items-center gap-2 rounded-full bg-[#E8F3F1] border border-[#004B47]/15 px-4 py-2 text-xs text-[#004B47] font-medium">
             <ShieldCheck className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
             <span>Zero-Video-Upload</span>
           </div>
@@ -773,9 +773,9 @@ function ScanContent() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: Camera Viewport with Live Polygon Mask + Chart.js Monitor */}
         <div className={projectorMode ? 'lg:col-span-12 space-y-5' : 'lg:col-span-7 space-y-5'}>
-          <div className="rounded-3xl bg-[#004B47] text-white p-5 sm:p-6 space-y-5">
+          <div className="rounded-3xl bg-[#004B47] text-white p-4 sm:p-6 space-y-4 sm:space-y-5">
             {!projectorMode && (
-              <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#062E2B] border border-white/15 flex items-center justify-center">
+              <div className="relative aspect-[3/4] sm:aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#062E2B] border border-white/15 flex items-center justify-center">
                 {cameraState === 'denied' ? (
                   <div className="p-6 text-center max-w-md space-y-4">
                     <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 mx-auto flex items-center justify-center">
@@ -873,9 +873,9 @@ function ScanContent() {
                 )}
 
                 {/* Live Overlay HUD */}
-                <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
+                <div className="absolute top-2.5 left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-3 z-20 flex flex-wrap items-start justify-between gap-1.5 sm:gap-2">
                   <span
-                    className={`px-3 py-1 rounded-full backdrop-blur-md border text-[11px] font-mono tabular-nums inline-flex items-center gap-1.5 ${
+                    className={`px-2.5 sm:px-3 py-1 rounded-full backdrop-blur-md border text-[10px] sm:text-[11px] font-mono tabular-nums inline-flex items-center gap-1.5 max-w-full ${
                       isAutoPaused || isSeverelyOccluded
                         ? 'bg-[#C9382E]/95 border-[#C9382E] text-white'
                         : isPartiallyOccluded && !savedScan
@@ -924,15 +924,15 @@ function ScanContent() {
                     )}
                   </span>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     {liveSqi !== null && (
-                      <span className="px-2.5 py-1 rounded-full bg-[#004B47]/85 backdrop-blur-md border border-white/15 text-[11px] font-mono tabular-nums text-[#DDEEEC]">
+                      <span className="px-2 sm:px-2.5 py-1 rounded-full bg-[#004B47]/85 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] font-mono tabular-nums text-[#DDEEEC]">
                         SQI {liveSqi}%
                       </span>
                     )}
                     <span
                       aria-live="polite"
-                      className="px-3 py-1 rounded-full bg-[#004B47]/85 backdrop-blur-md border border-white/15 text-xs font-mono tabular-nums text-[#5EEAD4] font-semibold"
+                      className="px-2.5 sm:px-3 py-1 rounded-full bg-[#004B47]/85 backdrop-blur-md border border-white/15 text-[11px] sm:text-xs font-mono tabular-nums text-[#5EEAD4] font-semibold"
                     >
                       {liveBpm ? `${liveBpm} BPM` : '-- BPM'}
                     </span>
@@ -965,14 +965,14 @@ function ScanContent() {
 
             {/* Live 3-Zone Vital Status Strip (Dahi, Pipi Kiri, Pipi Kanan) */}
             {!projectorMode && cameraState === 'ready' && !savedScan && (
-              <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono">
                 {(['forehead', 'leftCheek', 'rightCheek'] as const).map((key) => {
                   const st = roiStatus[key];
                   const occluded = faceDetected && st.occluded;
                   return (
                     <div
                       key={key}
-                      className={`px-3 py-2 rounded-xl border flex items-center justify-between gap-1.5 transition-colors ${
+                      className={`px-2.5 py-2 sm:px-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-1.5 transition-colors ${
                         !faceDetected
                           ? 'bg-white/[0.05] border-white/10 text-[#DDEEEC]/65'
                           : occluded
@@ -980,7 +980,7 @@ function ScanContent() {
                             : 'bg-[#0FA8A3]/15 border-[#5EEAD4]/35 text-[#E6FAF7]'
                       }`}
                     >
-                      <span className="truncate font-semibold">{ROI_LABELS_ID[key]}</span>
+                      <span className="truncate font-semibold max-w-full">{ROI_LABELS_ID[key]}</span>
                       <span className="inline-flex items-center gap-1 shrink-0 text-[10px]">
                         <span
                           aria-hidden="true"
@@ -1034,14 +1034,14 @@ function ScanContent() {
             </div>
 
             {/* Scan Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 disabled={scanning || analyzing || cameraState === 'denied'}
                 onClick={() => void handleStartScan()}
-                className="h-11 px-6 rounded-full bg-[#C9382E] text-white text-sm font-semibold inline-flex items-center gap-2 hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
+                className="w-full sm:w-auto min-h-[46px] px-6 rounded-full bg-[#C9382E] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
               >
-                <Play className="w-4 h-4" aria-hidden="true" />
+                <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
                   {isAutoPaused
                     ? isSeverelyOccluded
@@ -1068,7 +1068,7 @@ function ScanContent() {
                       void startCamera();
                     }
                   }}
-                  className="h-11 px-5 rounded-full bg-white/10 border border-white/20 text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-white/15 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-5 rounded-full bg-white/10 border border-white/20 text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-white/15 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   <span>Reset</span>
@@ -1180,15 +1180,15 @@ function ScanContent() {
               </div>
 
               <ul className="divide-y divide-[#004B47]/10 border-y border-[#004B47]/10 text-xs text-[#0A3D3A]/80">
-                <li className="py-3 flex items-center justify-between gap-3">
+                <li className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
                   <span className="font-semibold text-[#0A3D3A]">Zona Dahi</span>
                   <span>Stabil dari kedipan mata &amp; ekspresi mulut</span>
                 </li>
-                <li className="py-3 flex items-center justify-between gap-3">
+                <li className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
                   <span className="font-semibold text-[#0A3D3A]">Pipi Kiri &amp; Kanan</span>
                   <span>Kepadatan pembuluh darah kapiler tinggi</span>
                 </li>
-                <li className="py-3 flex items-center justify-between gap-3">
+                <li className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-3">
                   <span className="font-semibold text-[#0A3D3A]">Auto-Pause Pintar</span>
                   <span>Otomatis jeda bila wajah keluar bingkai</span>
                 </li>
@@ -1229,29 +1229,29 @@ function ScanContent() {
             {savedScan.result.profile_summary}
           </p>
 
-          <div className="border-y border-[#004B47]/12 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#004B47]/10">
-            <div className="py-4 px-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-0 sm:border-y sm:border-[#004B47]/12 sm:divide-x sm:divide-[#004B47]/10">
+            <div className="p-4 sm:py-4 sm:px-4 rounded-2xl sm:rounded-none border sm:border-0 border-[#004B47]/12 bg-white/70 sm:bg-transparent">
               <div className="text-xs text-[#0A3D3A]/65">Skor Stres Otonom</div>
               <div className="font-mono text-2xl font-bold tabular-nums text-[#004B47]">
                 {savedScan.result.stress_score}
                 <span className="text-xs font-normal text-[#0A3D3A]/60">/100</span>
               </div>
             </div>
-            <div className="py-4 px-4">
+            <div className="p-4 sm:py-4 sm:px-4 rounded-2xl sm:rounded-none border sm:border-0 border-[#004B47]/12 bg-white/70 sm:bg-transparent">
               <div className="text-xs text-[#0A3D3A]/65">Denyut Jantung</div>
               <div className="font-mono text-2xl font-bold tabular-nums text-[#004B47]">
                 {savedScan.input.heart_rate_bpm}
                 <span className="text-xs font-normal text-[#0A3D3A]/60"> BPM</span>
               </div>
             </div>
-            <div className="py-4 px-4">
+            <div className="p-4 sm:py-4 sm:px-4 rounded-2xl sm:rounded-none border sm:border-0 border-[#004B47]/12 bg-white/70 sm:bg-transparent">
               <div className="text-xs text-[#0A3D3A]/65">HRV (RMSSD)</div>
               <div className="font-mono text-2xl font-bold tabular-nums text-[#004B47]">
                 {savedScan.input.rmssd_ms}
                 <span className="text-xs font-normal text-[#0A3D3A]/60"> ms</span>
               </div>
             </div>
-            <div className="py-4 px-4">
+            <div className="p-4 sm:py-4 sm:px-4 rounded-2xl sm:rounded-none border sm:border-0 border-[#004B47]/12 bg-white/70 sm:bg-transparent">
               <div className="text-xs text-[#0A3D3A]/65">Kualitas Sinyal</div>
               <div className="font-mono text-2xl font-bold tabular-nums text-[#004B47]">
                 {savedScan.input.signal_quality}%
@@ -1264,7 +1264,7 @@ function ScanContent() {
               <div className="text-[11px] font-mono uppercase tracking-wider text-[#004B47] font-semibold">
                 Perbandingan Dengan Scan Sebelumnya (Before vs After)
               </div>
-              <div className="grid grid-cols-3 gap-4 pt-1">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-1">
                 {(() => {
                   const dStress = Number(
                     (savedScan.result.stress_score - previousScan.result.stress_score).toFixed(1),
@@ -1278,9 +1278,9 @@ function ScanContent() {
                   return (
                     <>
                       <div>
-                        <span className="text-[11px] text-[#0A3D3A]/65 block">Perubahan Stres</span>
+                        <span className="text-[10px] sm:text-[11px] text-[#0A3D3A]/65 block">Perubahan Stres</span>
                         <span
-                          className={`font-mono text-lg font-bold tabular-nums ${
+                          className={`font-mono text-sm sm:text-lg font-bold tabular-nums ${
                             dStress <= 0 ? 'text-[#0FA8A3]' : 'text-[#FF5A52]'
                           }`}
                         >
@@ -1288,9 +1288,9 @@ function ScanContent() {
                         </span>
                       </div>
                       <div>
-                        <span className="text-[11px] text-[#0A3D3A]/65 block">Perubahan BPM</span>
+                        <span className="text-[10px] sm:text-[11px] text-[#0A3D3A]/65 block">Perubahan BPM</span>
                         <span
-                          className={`font-mono text-lg font-bold tabular-nums ${
+                          className={`font-mono text-sm sm:text-lg font-bold tabular-nums ${
                             dBpm <= 0 ? 'text-[#0FA8A3]' : 'text-[#FF5A52]'
                           }`}
                         >
@@ -1298,9 +1298,9 @@ function ScanContent() {
                         </span>
                       </div>
                       <div>
-                        <span className="text-[11px] text-[#0A3D3A]/65 block">Perubahan RMSSD</span>
+                        <span className="text-[10px] sm:text-[11px] text-[#0A3D3A]/65 block">Perubahan RMSSD</span>
                         <span
-                          className={`font-mono text-lg font-bold tabular-nums ${
+                          className={`font-mono text-sm sm:text-lg font-bold tabular-nums ${
                             dRmssd >= 0 ? 'text-[#0FA8A3]' : 'text-[#FF5A52]'
                           }`}
                         >
@@ -1325,16 +1325,16 @@ function ScanContent() {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3">
             <Link
               href="/dashboard"
-              className="h-11 px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center gap-2 hover:bg-[#063936] transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-6 rounded-full bg-[#004B47] text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-[#063936] transition-colors"
             >
               <span>Buka Dashboard &amp; Simulator</span>
             </Link>
             <Link
               href="/recovery"
-              className="h-11 px-6 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 transition-all"
+              className="w-full sm:w-auto min-h-[44px] px-6 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:brightness-105 transition-all"
             >
               <span>Buat Protokol Pemulihan</span>
             </Link>

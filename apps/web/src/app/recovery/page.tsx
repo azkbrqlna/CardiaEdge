@@ -86,6 +86,7 @@ function RecoveryContent() {
   const [sleepHours, setSleepHours] = useState(7);
   const [notes, setNotes] = useState('');
   const [checkInSaved, setCheckInSaved] = useState(false);
+  const [selectedHeatmapInfo, setSelectedHeatmapInfo] = useState<string | null>(null);
 
   const generateAndSavePlan = useCallback(async (targetScan: StoredScan): Promise<StoredPlan> => {
     let res;
@@ -267,7 +268,7 @@ function RecoveryContent() {
       headerRight={
         <Link
           href="/breathe"
-          className="h-11 px-6 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center gap-2 hover:brightness-105 transition-all"
+          className="w-full md:w-auto min-h-[44px] px-6 rounded-full bg-[#C9382E] text-white text-sm font-medium inline-flex items-center justify-center gap-2 hover:brightness-105 transition-all"
         >
           <Wind className="w-4 h-4" aria-hidden="true" />
           <span>Buka Studio Napas</span>
@@ -412,8 +413,8 @@ function RecoveryContent() {
                 )}
 
                 {/* Immediate Action Card */}
-                <section className="rounded-3xl bg-[#004B47] text-white p-6 sm:p-8 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                <section className="rounded-3xl bg-[#004B47] text-white p-5 sm:p-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="px-3 py-1 rounded-full bg-[#C9382E] text-white text-xs font-semibold">
                         Aksi Seketika · {plan.immediate_action.duration_minutes} Menit
@@ -434,7 +435,7 @@ function RecoveryContent() {
                   </div>
 
                   <div>
-                    <h2 className="font-editorial font-normal text-3xl text-white">
+                    <h2 className="font-editorial font-normal text-2xl sm:text-3xl text-white">
                       {plan.immediate_action.title}
                     </h2>
                     <p className="text-xs sm:text-sm text-[#DDEEEC]/85 mt-1.5 leading-relaxed">
@@ -444,7 +445,7 @@ function RecoveryContent() {
 
                   <ol className="space-y-2.5">
                     {plan.immediate_action.steps.map((step, i) => (
-                      <li key={step} className="flex items-start gap-3 text-sm text-white/95">
+                      <li key={step} className="flex items-start gap-3 text-xs sm:text-sm text-white/95">
                         <span className="w-6 h-6 rounded-full bg-white/15 text-xs font-mono flex items-center justify-center shrink-0 mt-0.5">
                           {i + 1}
                         </span>
@@ -455,7 +456,7 @@ function RecoveryContent() {
 
                   <Link
                     href={`/breathe?protocol=${resolveBreatheProtocol(plan.immediate_action.technique)}`}
-                    className="min-h-[44px] px-5 rounded-full bg-white text-[#004B47] text-xs font-semibold inline-flex items-center gap-2 hover:bg-[#DDEEEC] transition-colors"
+                    className="w-full sm:w-auto min-h-[44px] px-5 rounded-full bg-white text-[#004B47] text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#DDEEEC] transition-colors"
                   >
                     <Wind className="w-4 h-4 text-[#0FA8A3]" aria-hidden="true" />
                     <span>Praktikkan di Studio Napas</span>
@@ -537,12 +538,12 @@ function RecoveryContent() {
                                   </p>
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
                                   <button
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void handleToggleDay(day.id, true)}
-                                    className="min-h-[44px] px-4 rounded-full bg-[#004B47] text-white text-xs font-semibold inline-flex items-center gap-2 hover:bg-[#063936] dark:bg-[#0D3B38] dark:text-[#5EEAD4] dark:border dark:border-[#5EEAD4]/40 dark:hover:bg-[#134E4A] disabled:opacity-60 cursor-pointer transition-colors"
+                                    className="w-full sm:w-auto min-h-[44px] px-4 rounded-full bg-[#004B47] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#063936] dark:bg-[#0D3B38] dark:text-[#5EEAD4] dark:border dark:border-[#5EEAD4]/40 dark:hover:bg-[#134E4A] disabled:opacity-60 cursor-pointer transition-colors"
                                   >
                                     {isBusy ? (
                                       <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -555,7 +556,7 @@ function RecoveryContent() {
                                   {isScanMission ? (
                                     <Link
                                       href="/scan"
-                                      className="min-h-[44px] px-4 rounded-full bg-white/80 border border-[#004B47]/15 text-[#0A3D3A] text-xs font-medium inline-flex items-center gap-2 hover:bg-white transition-colors"
+                                      className="w-full sm:w-auto min-h-[44px] px-4 rounded-full bg-white/80 border border-[#004B47]/15 text-[#0A3D3A] text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-white transition-colors"
                                     >
                                       <Camera className="w-3.5 h-3.5 text-[#0FA8A3]" aria-hidden="true" />
                                       <span>Mulai Scan Baseline</span>
@@ -563,7 +564,7 @@ function RecoveryContent() {
                                   ) : (
                                     <Link
                                       href={`/breathe?protocol=${resolveBreatheProtocol(day.breathing_technique)}`}
-                                      className="min-h-[44px] px-4 rounded-full bg-white/80 border border-[#004B47]/15 text-[#0A3D3A] text-xs font-medium inline-flex items-center gap-2 hover:bg-white transition-colors"
+                                      className="w-full sm:w-auto min-h-[44px] px-4 rounded-full bg-white/80 border border-[#004B47]/15 text-[#0A3D3A] text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-white transition-colors"
                                     >
                                       <Wind className="w-3.5 h-3.5 text-[#0FA8A3]" aria-hidden="true" />
                                       <span>Latihan di Studio Napas</span>
@@ -611,7 +612,7 @@ function RecoveryContent() {
                                         type="button"
                                         disabled={isBusy}
                                         onClick={() => void handleToggleDay(day.id, false)}
-                                        className="text-[11px] font-medium text-[#0A3D3A]/65 hover:text-[#0A3D3A] inline-flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+                                        className="min-h-[36px] px-2.5 -mr-1 rounded-lg text-[11px] font-medium text-[#0A3D3A]/65 hover:text-[#0A3D3A] hover:bg-[#004B47]/[0.06] inline-flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
                                       >
                                         {isBusy ? (
                                           <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
@@ -744,16 +745,27 @@ function RecoveryContent() {
                           ? `${formatIndonesianDate(iso)} · Mood ${entry.mood_score ?? '-'}/5 · Tidur ${entry.sleep_hours ?? '-'}j`
                           : `${formatIndonesianDate(iso)} · Belum ada check-in`;
                         cells.push(
-                          <div
+                          <button
                             key={iso}
+                            type="button"
                             title={title}
-                            className={`aspect-square rounded-[5px] transition-transform hover:scale-110 ${tone}`}
+                            aria-label={title}
+                            onClick={() => setSelectedHeatmapInfo(title)}
+                            className={`aspect-square rounded-[5px] transition-transform hover:scale-110 active:scale-95 cursor-pointer ${tone}`}
                           />,
                         );
                       }
                       return cells;
                     })()}
                   </div>
+                  {selectedHeatmapInfo && (
+                    <p
+                      aria-live="polite"
+                      className="text-[11px] font-mono text-[#004B47] bg-[#0FA8A3]/10 px-3 py-1.5 rounded-lg"
+                    >
+                      {selectedHeatmapInfo}
+                    </p>
+                  )}
                   <div className="flex items-center justify-between text-[10px] font-mono text-[#0A3D3A]/55">
                     <span>30 hari lalu</span>
                     <div className="inline-flex items-center gap-1">

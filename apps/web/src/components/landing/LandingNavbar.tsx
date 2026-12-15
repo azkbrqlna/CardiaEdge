@@ -116,12 +116,12 @@ export function LandingNavbar() {
 
   return (
     <header ref={headerRef} className="fixed top-0 inset-x-0 z-50 pointer-events-none">
-      <div className="max-w-[1680px] mx-auto px-5 sm:px-10 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-[1680px] mx-auto px-3.5 sm:px-10 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo Top-Left */}
         <Link
           href="/"
           onClick={(e) => handleSectionClick(e, null)}
-          className={`pointer-events-auto h-10 pl-1.5 pr-4 rounded-full border inline-flex items-center gap-2.5 transition-colors duration-300 ${
+          className={`pointer-events-auto min-h-[44px] sm:h-10 pl-2 pr-3 sm:pr-4 rounded-full border inline-flex items-center gap-2 sm:gap-2.5 min-w-0 transition-colors duration-300 ${
             isLight
               ? 'bg-white/95 text-[#0A3D3A] border-[#004B47]/15 shadow-xs'
               : 'bg-[#004B47]/85 text-white border-white/15'
@@ -133,11 +133,13 @@ export function LandingNavbar() {
             width={527}
             height={408}
             priority
-            className={`h-5 w-auto shrink-0 transition-[filter] duration-300 ${
+            className={`h-4 sm:h-5 w-auto shrink-0 transition-[filter] duration-300 ${
               isLight ? '' : 'brightness-0 invert'
             }`}
           />
-          <span className="font-sans font-bold text-sm tracking-[-0.02em]">CARDIAEDGE</span>
+          <span className="font-sans font-bold text-xs sm:text-sm tracking-[-0.02em] truncate">
+            CARDIAEDGE
+          </span>
         </Link>
 
         {/* One-Page Section Links + Auth CTA */}
@@ -199,22 +201,22 @@ export function LandingNavbar() {
         </div>
 
         {/* Mobile Controls */}
-        <div className="pointer-events-auto flex lg:hidden items-center gap-2">
+        <div className="pointer-events-auto flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={toggleDarkMode}
             aria-label={darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode malam'}
-            className={`h-10 w-10 rounded-full border inline-flex items-center justify-center transition-colors cursor-pointer ${
+            className={`min-h-[44px] min-w-[44px] rounded-full border inline-flex items-center justify-center transition-colors cursor-pointer active:scale-[0.96] ${
               isLight
                 ? 'bg-white text-[#0A3D3A] border-[#004B47]/15'
-                : 'bg-[#004B47]/75 text-white border-white/15'
+                : 'bg-[#004B47]/85 text-white border-white/15'
             }`}
           >
             {darkMode ? <Sun className="w-4 h-4 text-[#2DD4BF]" /> : <Moon className="w-4 h-4" />}
           </button>
           <Link
             href={isAuthenticated ? '/dashboard' : '/auth'}
-            className="h-10 px-4 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center"
+            className="min-h-[44px] px-3.5 sm:px-4 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center active:scale-[0.98]"
           >
             {isAuthenticated ? 'Dashboard' : 'Masuk'}
           </Link>
@@ -223,10 +225,10 @@ export function LandingNavbar() {
             onClick={() => setMobileOpen((p) => !p)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-            className={`h-10 w-10 rounded-full inline-flex items-center justify-center transition-colors cursor-pointer ${
+            className={`min-h-[44px] min-w-[44px] rounded-full inline-flex items-center justify-center transition-colors cursor-pointer active:scale-[0.96] ${
               isLight
                 ? 'bg-white text-[#0A3D3A] border border-[#004B47]/15'
-                : 'bg-[#004B47]/75 text-white border border-white/15'
+                : 'bg-[#004B47]/85 text-white border border-white/15'
             }`}
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -235,7 +237,7 @@ export function LandingNavbar() {
       </div>
 
       {mobileOpen && (
-        <div className="pointer-events-auto lg:hidden mx-5 mt-1 p-3 rounded-2xl bg-[#FFFFFF] dark:bg-[#13171D] text-[#083532] dark:text-[#F4F4F5] border border-[#004B47]/15 dark:border-white/12 shadow-lg flex flex-col gap-1">
+        <div className="pointer-events-auto lg:hidden mx-3.5 sm:mx-5 mt-1 p-3 rounded-2xl bg-[#FFFFFF] dark:bg-[#13171D] text-[#083532] dark:text-[#F4F4F5] border border-[#004B47]/15 dark:border-white/12 shadow-lg flex flex-col gap-1 max-h-[calc(100dvh-5rem)] overflow-y-auto">
           {SECTION_LINKS.map((item) => (
             <a
               key={item.href}

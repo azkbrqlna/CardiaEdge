@@ -198,21 +198,21 @@ function SettingsContent() {
             </div>
           </div>
 
-          <div className="py-5 border-y border-[#004B47]/12 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <UserCheck className="w-5 h-5 text-[#0FA8A3]" aria-hidden="true" />
-              <div>
-                <div className="text-sm font-semibold text-[#0A3D3A]">
+          <div className="py-5 border-y border-[#004B47]/12 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <UserCheck className="w-5 h-5 text-[#0FA8A3] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-[#0A3D3A] truncate">
                   {user?.full_name || 'Pengguna Terdaftar'}
                 </div>
-                <div className="text-xs text-[#0A3D3A]/70">{user?.email}</div>
+                <div className="text-xs text-[#0A3D3A]/70 truncate">{user?.email}</div>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => void signOut()}
-              className="h-10 px-4 rounded-full bg-[#004B47]/[0.08] text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-[#004B47]/15 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-full bg-[#004B47]/[0.08] text-xs font-medium text-[#0A3D3A] inline-flex items-center gap-1.5 hover:bg-[#004B47]/15 shrink-0 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Keluar</span>
@@ -357,7 +357,7 @@ function SettingsContent() {
             <button
               type="submit"
               disabled={savingProfile}
-              className="h-10 px-5 rounded-full bg-[#004B47] text-white text-xs font-semibold hover:bg-[#063936] active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] px-6 rounded-full bg-[#004B47] text-white text-xs font-semibold inline-flex items-center justify-center hover:bg-[#063936] active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
             >
               {savingProfile ? 'Menyimpan...' : 'Simpan Perubahan Kalibrasi'}
             </button>
@@ -447,14 +447,14 @@ function SettingsContent() {
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => {
                   setConfirmDeleteData(true);
                   setConfirmDeleteAccount(false);
                 }}
-                className="h-10 px-5 rounded-full border border-[#FF5A52]/50 text-[#991B1B] bg-[#FF5A52]/10 text-xs font-semibold inline-flex items-center gap-2 hover:bg-[#FF5A52]/20 cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-5 rounded-full border border-[#FF5A52]/50 text-[#991B1B] bg-[#FF5A52]/10 text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#FF5A52]/20 cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
                 <span>Hapus Semua Data Saya</span>
@@ -467,7 +467,7 @@ function SettingsContent() {
                     setConfirmDeleteAccount(true);
                     setConfirmDeleteData(false);
                   }}
-                  className="h-10 px-5 rounded-full border border-[#991B1B]/30 text-[#991B1B] bg-white text-xs font-semibold inline-flex items-center gap-2 hover:bg-[#FF5A52]/10 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-5 rounded-full border border-[#991B1B]/30 text-[#991B1B] bg-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#FF5A52]/10 cursor-pointer"
                 >
                   <UserX className="w-4 h-4" aria-hidden="true" />
                   <span>Hapus Akun</span>

@@ -234,6 +234,7 @@ function TrendAreaChart({
               <title>
                 {`${dateLabel} · Skor ${formatDecimal(c.scan.result.stress_score)}/100 (${c.scan.result.profile_name})`}
               </title>
+              <circle cx={c.x} cy={c.y} r="14" fill="transparent" />
               {isSelected && (
                 <circle
                   cx={c.x}
@@ -272,10 +273,13 @@ function TrendAreaChart({
           );
         })}
       </svg>
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#0A3D3A]/60">
-        <span>Scan Terawal</span>
-        <span>{ordered.length} rekaman terakhir · klik titik untuk melihat detail</span>
-        <span>Terbaru</span>
+      <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-[#0A3D3A]/60">
+        <span className="shrink-0">Scan Terawal</span>
+        <span className="truncate text-center">
+          <span className="hidden sm:inline">{ordered.length} rekaman terakhir · klik titik untuk melihat detail</span>
+          <span className="sm:hidden">{ordered.length} rekaman · ketuk titik</span>
+        </span>
+        <span className="shrink-0">Terbaru</span>
       </div>
     </div>
   );
@@ -434,12 +438,12 @@ function DashboardContent() {
       }
       subtitle="Pantau skor stres otonom, keseimbangan saraf simpatetik vs parasimpatetik, metrik HRV, dan uji skenario perbaikan gaya hidup secara real-time."
       headerRight={
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           {activeScan && (
             <button
               type="button"
               onClick={() => window.print()}
-              className="h-10 px-4 rounded-full bg-white border border-[#004B47]/15 text-[#0A3D3A] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#E8F3F1] cursor-pointer print:hidden"
+              className="flex-1 sm:flex-none min-h-[44px] px-4 rounded-full bg-white border border-[#004B47]/15 text-[#0A3D3A] text-xs font-medium inline-flex items-center justify-center gap-2 hover:bg-[#E8F3F1] cursor-pointer print:hidden"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Cetak Ringkasan</span>
@@ -447,7 +451,7 @@ function DashboardContent() {
           )}
           <Link
             href="/scan"
-            className="min-h-[44px] px-5 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all print:hidden"
+            className="flex-1 sm:flex-none min-h-[44px] px-5 rounded-full bg-[#C9382E] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all print:hidden"
           >
             <Camera className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Scan Baru</span>
@@ -531,17 +535,17 @@ function DashboardContent() {
           )}
 
           {/* 1. HERO TELEMETRY CENTERPIECE (Deep Teal, Animated Dual Gauge + 4-Axis Radar) */}
-          <section className="relative rounded-3xl bg-[#004B47] text-white p-7 sm:p-10 overflow-hidden print:[print-color-adjust:exact]">
+          <section className="relative rounded-3xl bg-[#004B47] text-white p-5 sm:p-8 lg:p-10 overflow-hidden print:[print-color-adjust:exact]">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-32 -right-24 w-80 h-80 rounded-full border border-white/10 bg-[#0FA8A3]/10"
             />
 
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 items-center">
               {/* Left: Stress Dial + Profile */}
-              <div className="lg:col-span-7 space-y-6">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#DDEEEC]/70">
+              <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                  <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.12em] text-[#DDEEEC]/70">
                     Autonomic Stress Score
                   </span>
                   <span
@@ -553,12 +557,12 @@ function DashboardContent() {
                     <button
                       type="button"
                       onClick={() => handleSelectScan(0)}
-                      className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-mono text-[#5EEAD4] hover:bg-white/15 cursor-pointer print:hidden"
+                      className="min-h-[32px] px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-mono text-[#5EEAD4] hover:bg-white/15 cursor-pointer print:hidden"
                     >
                       Riwayat · Kembali ke terbaru
                     </button>
                   )}
-                  <span className="text-[11px] font-mono text-[#DDEEEC]/65 ml-auto">
+                  <span className="text-[11px] font-mono text-[#DDEEEC]/65 sm:ml-auto">
                     {new Date(activeScan.created_at).toLocaleString('id-ID', {
                       day: '2-digit',
                       month: 'short',
@@ -568,9 +572,9 @@ function DashboardContent() {
                   </span>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-5 sm:gap-6">
                   {/* Radial Score Dial */}
-                  <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                  <div className="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center">
                     <div className="absolute inset-0 rounded-full border border-white/10" />
                     <svg className="w-full h-full -rotate-90" viewBox="0 0 128 128" aria-hidden="true">
                       <circle
@@ -598,7 +602,7 @@ function DashboardContent() {
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="font-mono text-3xl font-bold tabular-nums text-white">
+                      <span className="font-mono text-2xl sm:text-3xl font-bold tabular-nums text-white">
                         {formatDecimal(activeScan.result.stress_score)}
                       </span>
                       <span className="font-mono text-[10px] text-[#DDEEEC]/65">/100</span>
@@ -606,7 +610,7 @@ function DashboardContent() {
                   </div>
 
                   <div className="space-y-2">
-                    <h2 className="font-editorial font-normal text-3xl sm:text-4xl leading-[1.08] text-white">
+                    <h2 className="font-editorial font-normal text-2xl sm:text-4xl leading-[1.08] text-white">
                       {activeScan.result.profile_name}
                     </h2>
                     <p className="text-xs sm:text-sm text-[#DDEEEC]/80 leading-relaxed max-w-lg">
@@ -617,7 +621,7 @@ function DashboardContent() {
 
                 {/* Sympathetic vs Parasympathetic Bar */}
                 <div className="space-y-2 pt-2">
-                  <div className="flex justify-between text-xs font-medium text-[#DDEEEC]">
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs font-medium text-[#DDEEEC]">
                     <span>Simpatetik (Gas) · {activeScan.result.sympathetic_pct}%</span>
                     <span>Parasimpatetik (Rem) · {activeScan.result.parasympathetic_pct}%</span>
                   </div>
@@ -662,10 +666,10 @@ function DashboardContent() {
             </div>
           </section>
 
-          {/* 2. OPEN-CANVAS 6-METRIC HAIRLINE TELEMETRY STRIP (tanpa kotak putih) */}
+          {/* 2. OPEN-CANVAS 6-METRIC HAIRLINE TELEMETRY STRIP (card rapi di mobile/tablet, hairline strip di desktop) */}
           <section
             aria-label="Metrik HRV dan Sinyal rPPG"
-            className="border-y border-[#004B47]/12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[#004B47]/10"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-0 lg:border-y lg:border-[#004B47]/12 lg:divide-x lg:divide-[#004B47]/10"
           >
             {[
               { label: 'Heart Rate', val: `${Math.round(activeScan.input.heart_rate_bpm)}`, unit: 'BPM', note: 'Detak per menit' },
@@ -675,11 +679,14 @@ function DashboardContent() {
               { label: 'LF / HF', val: activeScan.input.lf_hf_ratio.toFixed(2), unit: 'rasio', note: 'Rasio tegang vs tenang' },
               { label: 'Sinyal SQI', val: `${Math.round(activeScan.input.signal_quality)}`, unit: '%', note: 'Kejernihan kamera' },
             ].map((m) => (
-              <div key={m.label} className="py-6 px-4 sm:px-5 space-y-1">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-[#0A3D3A]/60">
+              <div
+                key={m.label}
+                className="p-4 lg:py-6 lg:px-5 rounded-2xl lg:rounded-none border lg:border-0 border-[#004B47]/12 bg-white/70 lg:bg-transparent space-y-1"
+              >
+                <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#0A3D3A]/60">
                   {m.label}
                 </div>
-                <div className="font-mono text-3xl font-bold tabular-nums text-[#004B47]">
+                <div className="font-mono text-2xl sm:text-3xl font-bold tabular-nums text-[#004B47]">
                   {m.val}
                   <span className="text-xs font-normal text-[#0A3D3A]/55 ml-1">{m.unit}</span>
                 </div>
@@ -796,16 +803,16 @@ function DashboardContent() {
                 </ul>
               </div>
 
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
                 <Link
                   href="/recovery"
-                  className="flex-1 min-h-[44px] px-5 rounded-full bg-[#004B47] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#063936] dark:bg-[#0D3B38] dark:text-[#5EEAD4] dark:border dark:border-[#5EEAD4]/35 dark:hover:bg-[#134E4A] active:scale-[0.98] transition-all"
+                  className="w-full sm:flex-1 min-h-[44px] px-5 rounded-full bg-[#004B47] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#063936] dark:bg-[#0D3B38] dark:text-[#5EEAD4] dark:border dark:border-[#5EEAD4]/35 dark:hover:bg-[#134E4A] active:scale-[0.98] transition-all"
                 >
                   <span>Protokol 7 Hari</span>
                 </Link>
                 <Link
                   href={`/breathe?protocol=${recommendBreatheProtocol(activeScan)}`}
-                  className="min-h-[44px] px-5 rounded-full bg-[#004B47]/[0.08] text-[#004B47] text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#004B47]/15 active:scale-[0.98] transition-all"
+                  className="w-full sm:w-auto min-h-[44px] px-5 rounded-full bg-[#004B47]/[0.08] text-[#004B47] text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#004B47]/15 active:scale-[0.98] transition-all"
                 >
                   <Wind className="w-3.5 h-3.5 text-[#0FA8A3]" aria-hidden="true" />
                   <span>Studio Napas</span>
@@ -836,18 +843,18 @@ function DashboardContent() {
                 {activeSimResult ? (
                   <div
                     aria-live="polite"
-                    className={`inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border ${
+                    className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border ${
                       activeSimResult.delta_score <= 0
                         ? 'bg-[#0FA8A3]/15 text-[#004B47] border-[#0FA8A3]/30 dark:bg-[#0D3B38] dark:text-[#5EEAD4] dark:border-[#5EEAD4]/30'
                         : 'bg-[#FF5A52]/15 text-[#991B1B] border-[#FF5A52]/30 dark:text-[#FCA5A5]'
                     }`}
                   >
                     {activeSimResult.delta_score <= 0 ? (
-                      <TrendingDown className="w-4 h-4 text-[#0FA8A3] dark:text-[#5EEAD4]" aria-hidden="true" />
+                      <TrendingDown className="w-4 h-4 text-[#0FA8A3] dark:text-[#5EEAD4] shrink-0" aria-hidden="true" />
                     ) : (
-                      <TrendingUp className="w-4 h-4 text-[#FF5A52]" aria-hidden="true" />
+                      <TrendingUp className="w-4 h-4 text-[#FF5A52] shrink-0" aria-hidden="true" />
                     )}
-                    <span className="font-mono font-bold text-sm tabular-nums">
+                    <span className="font-mono font-bold text-xs sm:text-sm tabular-nums">
                       Proyeksi: {formatDecimal(activeSimResult.modified.stress_score)}/100 (
                       {activeSimResult.delta_score > 0
                         ? `+${formatDecimal(activeSimResult.delta_score)}`
@@ -980,7 +987,7 @@ function DashboardContent() {
               </div>
 
               {/* 4 Open Precision Sliders (tanpa kotak card) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8 pt-2">
                 <div className="space-y-2.5">
                   <div className="flex justify-between text-xs font-medium">
                     <label htmlFor="sim-sleep">Durasi Tidur</label>
