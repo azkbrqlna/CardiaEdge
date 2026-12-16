@@ -361,17 +361,69 @@ input[type="range"] {
   border-color: rgba(255, 255, 255, 0.12);
 }
 
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
 @media print {
+  html,
+  body,
+  :root.dark,
+  :root.dark body {
+    background-color: #FFFFFF !important;
+    color: #0A2E2C !important;
+  }
+
   .workspace-shell aside,
+  .workspace-shell > div > header,
+  .workspace-shell > div > footer,
   .workspace-shell nav[aria-label="Navigasi cepat mobile"],
   .workspace-shell button,
   .print\:hidden {
     display: none !important;
   }
 
-  .workspace-shell {
+  .workspace-shell,
+  :root.dark .workspace-shell {
+    display: block !important;
+    min-height: auto !important;
     background-color: #FFFFFF !important;
-    color: #0A3D3A !important;
+    color: #0A2E2C !important;
+  }
+
+  .workspace-shell main {
+    padding: 0 !important;
+  }
+
+  .workspace-shell main > div {
+    max-width: none !important;
+  }
+
+  .print-summary-sheet,
+  :root.dark .workspace-shell .print-summary-sheet {
+    display: block !important;
+    background-color: #FFFFFF !important;
+    color: #0A2E2C !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    page-break-inside: avoid;
+  }
+
+  :root.dark .workspace-shell .print-summary-sheet .text-\[\#004B47\] {
+    color: #004B47 !important;
+  }
+
+  :root.dark .workspace-shell .print-summary-sheet .text-\[\#991B1B\] {
+    color: #991B1B !important;
+  }
+
+  :root.dark .workspace-shell .print-summary-sheet .border-\[\#004B47\]\/15 {
+    border-color: rgba(0, 75, 71, 0.18) !important;
+  }
+
+  :root.dark .workspace-shell .print-summary-sheet .border-\[\#004B47\]\/20 {
+    border-color: rgba(0, 75, 71, 0.24) !important;
   }
 }
 
