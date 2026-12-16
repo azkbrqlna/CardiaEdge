@@ -410,6 +410,16 @@ input[type="range"] {
     page-break-inside: avoid;
   }
 
+  :root.dark .workspace-shell .print-summary-sheet header {
+    background-color: transparent !important;
+    border-bottom-color: #004B47 !important;
+  }
+
+  :root.dark .workspace-shell .print-summary-sheet footer {
+    background-color: transparent !important;
+    border-top-color: rgba(0, 75, 71, 0.24) !important;
+  }
+
   :root.dark .workspace-shell .print-summary-sheet .text-\[\#004B47\] {
     color: #004B47 !important;
   }
